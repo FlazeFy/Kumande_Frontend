@@ -1,5 +1,5 @@
 "use client"
-import React from 'react'
+import React, { useCallback } from 'react'
 import { useState, useEffect } from "react"
 import { getLocal } from '../../../../modules/storages/local'
 import Swal from 'sweetalert2'
@@ -20,12 +20,8 @@ export default function GetConsumeGallery(props) {
     const [items, setItems] = useState([])
     const token = getLocal("token_key")
 
-    useEffect(() => {
-        fetchGallery()
-    }, [])
-
-    const fetchGallery = () => {
-        fetch(`http://127.0.0.1:8000/api/v1/consume/gallery/${props.slug}`, {
+    const fetchGallery = useCallback(() => {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/consume/gallery/${props.slug}`, {
             method: 'GET',
             headers: {
                 Authorization: `Bearer ${token}`,
@@ -54,7 +50,11 @@ export default function GetConsumeGallery(props) {
                 })
             }
         )
-    }
+    }, [token, props.slug])
+
+    useEffect(() => {
+        fetchGallery()
+    }, [fetchGallery])
 
     if (error) {
         return <ComponentAlertBox message={error.message} type='danger' context={'consume gallery'}/>

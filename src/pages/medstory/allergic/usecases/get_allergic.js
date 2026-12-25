@@ -27,7 +27,7 @@ export default function GetAllergic({ctx}) {
 
 
     const fetchAllergic = useCallback(() => {
-        fetch(`http://127.0.0.1:8000/api/v1/analytic/allergic`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/analytic/allergic`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
@@ -76,7 +76,7 @@ export default function GetAllergic({ctx}) {
         }
 
         try {
-            const response = await Axios.put(`http://127.0.0.1:8000/api/v1/analytic/allergic/${id}`, JSON.stringify(data), {
+            const response = await Axios.put(`${process.env.GATSBY_API_URL}/api/v1/analytic/allergic/${id}`, JSON.stringify(data), {
                 headers: {
                     'Accept': 'application/json',
                     'Content-Type': 'application/json',
@@ -122,7 +122,7 @@ export default function GetAllergic({ctx}) {
         }).then(async (result) => {
             if (result.isConfirmed) {
                 try {
-                    const response = await Axios.delete(`http://127.0.0.1:8000/api/v1/analytic/allergic/${id}`, {
+                    const response = await Axios.delete(`${process.env.GATSBY_API_URL}/api/v1/analytic/allergic/${id}`, {
                         headers: {
                             'Accept': 'application/json',
                             'Content-Type': 'application/json',

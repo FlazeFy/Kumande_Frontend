@@ -78,7 +78,7 @@ export default function PostGallery(props) {
         }
 
         try {
-            let response = await Axios.post("http://127.0.0.1:8000/api/v1/consume/gallery", JSON.stringify(data), {
+            let response = await Axios.post(`${process.env.GATSBY_API_URL}/api/v1/consume/gallery`, JSON.stringify(data), {
                 headers: {
                     'Accept': 'application/json',
                     'Content-Type': 'application/json',

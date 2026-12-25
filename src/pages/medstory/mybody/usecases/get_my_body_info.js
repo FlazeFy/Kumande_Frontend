@@ -31,7 +31,7 @@ export default function GetMyBodyInfo({ctx}) {
     const [itemsGout, setGeneralGout] = useState(null)
     
     const fetchBodyInfo = useCallback(() => {
-        return fetch(`http://127.0.0.1:8000/api/v1/user/body_info`, {
+        return fetch(`${process.env.GATSBY_API_URL}/api/v1/user/body_info`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
@@ -89,7 +89,7 @@ export default function GetMyBodyInfo({ctx}) {
                 date:dateNow,
                 gout:gout
             }
-            let response = await Axios.post("http://127.0.0.1:9000/api/v1/analyze/consume_data/consume_body_relation", JSON.stringify(data), {
+            let response = await Axios.post(`${process.env.GATSBY_ANALYZE_API_URL}/api/v1/analyze/consume_data/consume_body_relation`, JSON.stringify(data), {
                 headers: {
                     'Accept': 'application/json',
                     'Content-Type': 'application/json',

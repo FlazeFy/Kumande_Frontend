@@ -35,7 +35,7 @@ export default function PostTag({fetchTag}) {
                 tag_name: tagName,
             }   
 
-            const response = await Axios.post("http://127.0.0.1:8000/api/v1/tag/add", data, {
+            const response = await Axios.post(`${process.env.GATSBY_API_URL}/api/v1/tag/add`, data, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }

@@ -41,7 +41,7 @@ export default function ManagePayment(props) {
         }
 
         try {
-            const response = await Axios.put(`http://127.0.0.1:8000/api/v1/payment/update/${props.dt.id_payment}`, JSON.stringify(data), {
+            const response = await Axios.put(`${process.env.GATSBY_API_URL}/api/v1/payment/update/${props.dt.id_payment}`, JSON.stringify(data), {
                 headers: {
                     'Accept': 'application/json',
                     'Content-Type': 'application/json',

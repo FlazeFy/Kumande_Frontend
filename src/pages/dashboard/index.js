@@ -15,9 +15,9 @@ const DashboardPage = () => {
         <div id="content" className="p-4 p-md-5">
           <ComponentLeftNavbarToggle/>
           <div id="content-body">
-            <GetTodaySchedule ctx="Today's Schedule"/>
+            {/* <GetTodaySchedule ctx="Today's Schedule"/> */}
             <div style={{marginBottom:"var(--spaceMD)"}}/>
-            <GetAnalyticPaymentMonth ctx="Payment's Analytic (Monthly)"/>
+            {/* <GetAnalyticPaymentMonth ctx="Payment's Analytic (Monthly)"/> */}
             <div style={{marginBottom:"var(--spaceMD)"}}/>
             <div className="row">
               <div className="col-lg-3 col-md-4 col-sm-6">

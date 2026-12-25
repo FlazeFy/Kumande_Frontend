@@ -18,7 +18,7 @@ export default function ComponentSignOut() {
     // Services
     const handleSubmit = async (e) => {
         try {
-            const response = await Axios.post("http://127.0.0.1:8000/api/v1/logout", null, {
+            const response = await Axios.post(`${process.env.GATSBY_API_URL}/api/v1/logout`, null, {
                 headers: {
                     Authorization: `Bearer ${keyToken}`
                 }
@@ -41,7 +41,7 @@ export default function ComponentSignOut() {
 
     return (
         <li>
-            <ComponentModal id="signout_modal" title="Sign Out" on_exit={null} button_class="bg-danger" button_icon={<FontAwesomeIcon icon={faXmark} size="2xl" className='me-2'/>} body={
+            <ComponentModal id="signout_modal" title="Sign Out" on_exit={null} button_class="bg-danger w-100" button_icon={<FontAwesomeIcon icon={faXmark} size="2xl" className='me-2'/>} body={
                 <>
                     <p className="mt-4">Are you sure want to sign out from this account?</p>
                     <button className="btn btn-danger w-100 mb-4" onClick={handleSubmit}>Yes</button>

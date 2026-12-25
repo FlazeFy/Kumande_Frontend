@@ -21,7 +21,7 @@ export default function GetTotalDailyCal({ctx, filter_name}) {
             sessionStorage.setItem(`Line_limit_${filter_name}`, 5);
         }
 
-        fetch(`http://127.0.0.1:8000/api/v1/consume/total/day/cal/month/`+mon+`/year/`+yr, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/consume/total/day/cal/month/`+mon+`/year/`+yr, {
             headers: {
                 Authorization: `Bearer ${token}`
             }

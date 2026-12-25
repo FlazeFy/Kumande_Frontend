@@ -18,7 +18,7 @@ export default function GetListReminder({ctx}) {
     const [items, setItems] = useState(null)
     
     const fetchReminders = useCallback(() => {
-        fetch(`http://127.0.0.1:8000/api/v1/reminder`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/reminder`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
@@ -51,7 +51,7 @@ export default function GetListReminder({ctx}) {
             let response
 
             if(method === 'delete'){            
-                response = await Axios.delete(`http://127.0.0.1:8000/api/v1/reminder/rel/${id}`, {
+                response = await Axios.delete(`${process.env.GATSBY_API_URL}/api/v1/reminder/rel/${id}`, {
                     headers: {
                         'Accept': 'application/json',
                         'Content-Type': 'application/json',
@@ -63,7 +63,7 @@ export default function GetListReminder({ctx}) {
                     reminder_id : id
                 }
             
-                response = await Axios.post("http://127.0.0.1:8000/api/v1/reminder/rel", JSON.stringify(data), {
+                response = await Axios.post(`${process.env.GATSBY_API_URL}/api/v1/reminder/rel`, JSON.stringify(data), {
                     headers: {
                         'Accept': 'application/json',
                         'Content-Type': 'application/json',

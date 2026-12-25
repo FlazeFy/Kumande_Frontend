@@ -49,7 +49,7 @@ export default function PostConsume() {
     const paymentPriceRef = useRef(null)
 
     useEffect(() => {
-        fetch(`http://127.0.0.1:8000/api/v1/tag`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/tag`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
@@ -116,7 +116,7 @@ export default function PostConsume() {
             data.payment_method = paymentMethod
             data.payment_price = paymentPrice
             
-            const response = await Axios.post("http://127.0.0.1:8000/api/v1/consume/create", JSON.stringify(data), {
+            const response = await Axios.post(`${process.env.GATSBY_API_URL}/api/v1/consume/create`, JSON.stringify(data), {
                 headers: {
                     'Accept': 'application/json',
                     'Content-Type': 'application/json',
@@ -186,7 +186,7 @@ export default function PostConsume() {
     }
 
     const handleConsumeName = (slug) => {
-        fetch(`http://127.0.0.1:8000/api/v1/consume/detail/${slug}`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/consume/detail/${slug}`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }

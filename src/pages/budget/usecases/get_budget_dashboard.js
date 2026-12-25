@@ -43,7 +43,7 @@ export default function GetBudgetDashboard({ctx}) {
     },[])
 
     const fetchData = () => {
-        fetch(`http://127.0.0.1:8000/api/v1/budget/dashboard`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/budget/dashboard`, {
             method: 'POST',
             headers: {
                 Authorization: `Bearer ${token}`
@@ -82,7 +82,7 @@ export default function GetBudgetDashboard({ctx}) {
 
             data.firebase_id = await add_firestore(data, 'budget')
             
-            const response = await Axios.post("http://127.0.0.1:8000/api/v1/budget/create", JSON.stringify(data), {
+            const response = await Axios.post(`${process.env.GATSBY_API_URL}/api/v1/budget/create`, JSON.stringify(data), {
                 headers: {
                     'Accept': 'application/json',
                     'Content-Type': 'application/json',
@@ -119,7 +119,7 @@ export default function GetBudgetDashboard({ctx}) {
             setMonthlyItemMonth(month)
             setMonthlyItemYear(year)
 
-            const response = await fetch(`http://127.0.0.1:8000/api/v1/payment/detail/month/${month}/year/${year}?page=`+page, {
+            const response = await fetch(`${process.env.GATSBY_API_URL}/api/v1/payment/detail/month/${month}/year/${year}?page=`+page, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }

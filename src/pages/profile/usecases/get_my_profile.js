@@ -30,7 +30,7 @@ export default function GetMyProfile({ctx}) {
     const [born_at, setBornAt] = useState("")
 
     useEffect(() => {
-        fetch(`http://127.0.0.1:8000/api/v1/user`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/user`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
@@ -70,7 +70,7 @@ export default function GetMyProfile({ctx}) {
                 born_at: born_at
             }
             
-            const response = await Axios.put("http://127.0.0.1:8000/api/v1/user/edit", JSON.stringify(user), {
+            const response = await Axios.put(`${process.env.GATSBY_API_URL}/api/v1/user/edit`, JSON.stringify(user), {
                 headers: {
                     'Accept': 'application/json',
                     'Content-Type': 'application/json',

@@ -4,7 +4,8 @@ const consumeFromTokens = [
   "ShopeeFood",
   "Dine-In",
   "Take Away",
-  "Cooking"
+  "Cooking",
+  "Others"
 ]
   
 export default consumeFromTokens

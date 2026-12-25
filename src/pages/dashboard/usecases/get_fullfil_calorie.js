@@ -19,7 +19,7 @@ export default function GetFullfilCalorie({ctx}) {
     const date = getTodayDate('yyyy-MM-dd')
 
     useEffect(() => {
-        fetch('http://127.0.0.1:8000/api/v1/count/calorie/fulfill/'+date, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/count/calorie/fulfill/`+date, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
@@ -58,7 +58,7 @@ export default function GetFullfilCalorie({ctx}) {
     } else {
         return <div id='today-calorie-holder'>
                 <ComponentButtonContentImg button_title="Today Calories" icon_url='/icons/Calorie.png' button_content={
-                <h4 id="today_calories"><b>{item[0]['total']}</b> / {item[0]['target']} Cal</h4>
+                <h4 id="today_calories"><b>{item['total']}</b> / {item['target']} Cal</h4>
             }/>
         </div>
     }

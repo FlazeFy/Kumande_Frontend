@@ -21,7 +21,7 @@ export default function GetSchedule({ctx, day, category}) {
     const token = getLocal("token_key")
 
     useEffect(() => {
-        fetch(`http://127.0.0.1:8000/api/v1/schedule/day/`+day, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/schedule/day/`+day, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
@@ -66,7 +66,7 @@ export default function GetSchedule({ctx, day, category}) {
         }).then(async (result) => {
             if (result.isConfirmed) {
                 try {
-                    const response = await Axios.delete("http://127.0.0.1:8000/api/v1/schedule/delete/"+id, {
+                    const response = await Axios.delete(`${process.env.GATSBY_API_URL}/api/v1/schedule/delete/`+id, {
                         headers: {
                             Authorization: `Bearer ${token}`
                         }

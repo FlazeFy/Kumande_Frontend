@@ -36,19 +36,19 @@ export default function ComponentContainerConsume({items, type, func, fetchConsu
 
     if(type !== 'mini'){
         return (
-            <div className={type !== 'detail'?'consume-box':'mb-2 container p-4'} onClick={handleClick} style={{borderLeft:getFavorite(items['is_favorite'])}}>
+            <button className={type !== 'detail'?'consume-box':'mb-2 container bg-white text-start p-4'} onClick={handleClick} style={{borderLeft:getFavorite(items['is_favorite'])}}>
                 <div className='d-flex justify-content-between mb-2'>
-                    <div>
+                    <div className='consume-name-holder'>
                         {
                             items['is_favorite'] === 1 && <FontAwesomeIcon icon={faHeart} className='me-2 text-danger' size='lg' title='Favorite'/>
                         }
                         <ComponentTextIcon text_style={{fontWeight:500,fontSize:"var(--textXLG)"}} text_type={items.consume_type} body={items.consume_name}/>
                     </div>
                     {
-                        type !== 'detail' && !is_mobile ?
+                        type !== 'detail' && !is_mobile &&
                             <div style={{fontWeight:"500"}}>
                                 <span className='text-secondary me-3'>{items['consume_from']}</span>
-                                <span className='bgd-success rounded py-2 px-3 text-white'>
+                                <span className='bgd-success rounded py-2 px-3 text-white consume-payment-holder'>
                                 {
                                     items['is_payment'] == null ?
                                         'Free'
@@ -57,18 +57,15 @@ export default function ComponentContainerConsume({items, type, func, fetchConsu
                                 }
                                 </span>
                             </div>
-                        : 
-                            <></>
                     }
                     {
-                        type === 'detail' && <a className='text-secondary me-3'>{items['consume_from']}</a>
+                        type === 'detail' && <span className='text-secondary me-3'>{items['consume_from']}</span>
                     }
                 </div>
                 {
                     items['allergic'] && <ComponentAlertBox message={`You have allergic from this ingredient based on the consume name : ${items['allergic'].map(obj => ucFirstChar(obj.allergic_context)).join(', ')}`} type='allergic'/>
-
                 }
-                <div>{items['consume_comment']}</div>
+                <div className='consume-comment-holder'>{items['consume_comment']}</div>
                 <ComponentBreakLine length={1}/>
                 {
                     type === 'detail' && <hr></hr>
@@ -77,9 +74,9 @@ export default function ComponentContainerConsume({items, type, func, fetchConsu
                     <div className='col'>
                         <ComponentText text_type="mini_sub_heading" body="Detail"/>
                         <div className='d-flex justify-content-start'>
-                            <ComponentButton button_type="provide" button_name={items['consume_detail'][0]['provide']}/>
-                            <ComponentButton button_type="calorie" button_name={items['consume_detail'][0]['calorie']}/>
-                            <ComponentButton button_type="main_ing" button_name={items['consume_detail'][0]['main_ing']}/>
+                            <span className='consume-provide-holder'><ComponentButton button_type="provide" button_name={items['consume_detail'][0]['provide']}/></span>
+                            <span className='consume-calorie-holder'><ComponentButton button_type="calorie" button_name={items['consume_detail'][0]['calorie']}/></span>
+                            <span className='consume-main-ing-holder'><ComponentButton button_type="main_ing" button_name={items['consume_detail'][0]['main_ing']}/></span>
                             {
                                 typeof items['consume_detail'][0]['provide_lat'] !== "undefined" &&
                                     <ComponentButton button_type="primary" button_name={<><FontAwesomeIcon icon={faLocationDot}/> See On Maps</>} url={`https://www.google.com/maps/place/${items['consume_detail'][0]['provide_lat']},${items['consume_detail'][0]['provide_long']}`}/>
@@ -95,15 +92,15 @@ export default function ComponentContainerConsume({items, type, func, fetchConsu
                             {
                                 is_mobile && (
                                     <>
-                                        <a className='bgd-primary rounded-pill py-2 px-3 text-white me-1'>{items['consume_from']}</a>
-                                        <a className='bgd-success rounded-pill py-2 px-3 text-white'>
+                                        <span className='bgd-primary rounded-pill py-2 px-3 text-white me-1 consume-from-holder'>{items['consume_from']}</span>
+                                        <span className='bgd-success rounded-pill py-2 px-3 text-white consume-payment-holder'>
                                             {
                                                 items['is_payment'] == null ?
                                                     'Free'
                                                 :
                                                     `Rp. ${items['payment_price'].toLocaleString()}`
                                             }
-                                        </a>
+                                        </span>
                                     </>
                                 ) 
                             }
@@ -218,7 +215,7 @@ export default function ComponentContainerConsume({items, type, func, fetchConsu
                                                                                 </>
                                                                         }
                                                                     </td>
-                                                                    <td><button className='btn btn-warning'><FontAwesomeIcon icon={faEdit}/></button></td>
+                                                                    <td><button className='btn btn-warning' aria-label='Edit schedule'><FontAwesomeIcon icon={faEdit}/></button></td>
                                                                 </tr>
                                                             )
                                                         })
@@ -249,10 +246,10 @@ export default function ComponentContainerConsume({items, type, func, fetchConsu
                     :
                         
                         <div className="d-flex justify-content-end mt-2">
-                            <a className='text-secondary'><FontAwesomeIcon icon={faCalendar}/> At {convertDatetime(items['created_at'], 'calendar')}</a>
+                            <span className='text-secondary consume-created-at-holder'><FontAwesomeIcon icon={faCalendar}/> At {convertDatetime(items['created_at'], 'calendar')}</span>
                         </div>
                 }
-            </div>
+            </button>
         )
     } else {
         return (
@@ -260,7 +257,7 @@ export default function ComponentContainerConsume({items, type, func, fetchConsu
                 <div className='d-flex justify-content-between mb-1'>
                     <div>
                         {
-                            items.is_favorite == 1 ?
+                            items.is_favorite === 1 ?
                                 <FontAwesomeIcon icon={faHeart} className='me-2 text-danger' size='lg' title='Favorite'/>
                             : 
                                 <></>
@@ -268,18 +265,18 @@ export default function ComponentContainerConsume({items, type, func, fetchConsu
                         <ComponentTextIcon text_style={{fontSize:"var(--textLG)"}} text_type={items.consume_type} body={items.consume_name}/>
                     </div>
                 </div>
-                <a style={{fontWeight:"500", fontSize:"var(--textXMD)"}}>Detail</a>
+                <span style={{fontWeight:"500", fontSize:"var(--textXMD)"}}>Detail</span>
                 <ComponentBreakLine length={1}/>
                 <div className='d-inline'>
-                    <a className='btn btn-success rounded-pill px-3 py-1 me-1 mb-1' style={{fontSize:"var(--textMD)"}}>
+                    <span className='btn btn-success rounded-pill px-3 py-1 me-1 mb-1' style={{fontSize:"var(--textMD)"}}>
                         {items.consume_detail[0]['provide']}
-                    </a>
-                    <a className='btn btn-warning rounded-pill px-3 py-1 me-1 mb-1' style={{fontSize:"var(--textMD)"}}>
+                    </span>
+                    <span className='btn btn-warning rounded-pill px-3 py-1 me-1 mb-1' style={{fontSize:"var(--textMD)"}}>
                         {items.consume_detail[0]['calorie']} Cal
-                    </a>
-                    <a className='btn btn-danger rounded-pill px-3 py-1' style={{fontSize:"var(--textMD)"}}>
+                    </span>
+                    <span className='btn btn-danger rounded-pill px-3 py-1' style={{fontSize:"var(--textMD)"}}>
                         {items.consume_detail[0]['main_ing']}
-                    </a>
+                    </span>
                     {
                         typeof items['consume_detail'][0]['provide_lat'] !== "undefined" ?
                             <a className='btn btn-primary rounded-pill px-3 py-1' style={{fontSize:"var(--textMD)"}} href={`https://www.google.com/maps/place/${items['consume_detail'][0]['provide_lat']},${items['consume_detail'][0]['provide_long']}`}>

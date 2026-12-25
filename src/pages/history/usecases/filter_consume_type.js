@@ -14,7 +14,7 @@ export default function FilterConsumeType(props) {
 
     return (
         <div className={is_mobile ? "form-floating mb-3":"form-floating mb-3 ms-3"}>
-            <select className="form-select" defaultValue={selectedConsumeType} id="floatingSelect" style={{minWidth:"150px"}} onChange={(e) => toogle(e.target.value)} aria-label="Floating label select example">
+            <select className="form-select" defaultValue={selectedConsumeType} id="filter-type-consume" style={{minWidth:"150px"}} onChange={(e) => toogle(e.target.value)} aria-label="Floating label select example">
                 <option value="all">All</option>
                 <option value="food">Food</option>
                 <option value="drink">Drink</option>

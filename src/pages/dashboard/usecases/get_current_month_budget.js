@@ -17,7 +17,7 @@ export default function GetCurrentMonthBudget({ctx}) {
         const now = new Date()
         const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Des']
 
-        fetch(`http://127.0.0.1:8000/api/v1/budget/dashboard`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/budget/dashboard`, {
             method: 'POST',
             headers: {
                 Authorization: `Bearer ${token}`,

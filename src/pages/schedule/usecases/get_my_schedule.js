@@ -43,7 +43,7 @@ export default function GetMySchedule(props) {
     const [scheduleTime, setScheduleTime] = useState("")
 
     const fetchSchedule = useCallback(() => {
-        fetch(`http://127.0.0.1:8000/api/v1/schedule`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/schedule`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
@@ -105,7 +105,7 @@ export default function GetMySchedule(props) {
             storeLocal("Table_filter_max_min_cal","all")
         }
 
-        fetch(`http://127.0.0.1:8000/api/v1/consume/limit/${keyLimit}/order/${keyOrder}/favorite/${keyFav}/type/${keyType}/provide/all/calorie/${keyCalorie}?page=${keyPage}`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/consume/limit/${keyLimit}/order/${keyOrder}/favorite/${keyFav}/type/${keyType}/provide/all/calorie/${keyCalorie}?page=${keyPage}`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
@@ -235,7 +235,7 @@ export default function GetMySchedule(props) {
                 }));
             }
                 
-            const response = await Axios.post("http://127.0.0.1:8000/api/v1/schedule/create", JSON.stringify(data), {
+            const response = await Axios.post(`${process.env.GATSBY_API_URL}/api/v1/schedule/create`, JSON.stringify(data), {
                 headers: {
                     'Accept': 'application/json',
                     'Content-Type': 'application/json',

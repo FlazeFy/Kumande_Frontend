@@ -35,7 +35,7 @@ export default function GetBodyData({ctx}) {
     ]
 
     useEffect(() => {
-        fetch(`http://127.0.0.1:8000/api/v1/count/calorie`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/count/calorie`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }

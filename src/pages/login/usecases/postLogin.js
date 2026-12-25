@@ -68,7 +68,7 @@ export default function PostLogin() {
             data.append('email', email);
             data.append('password', password);
             
-            const response = await Axios.post("http://127.0.0.1:8000/api/v1/login", data, {
+            const response = await Axios.post(`${process.env.GATSBY_API_URL}/api/v1/login`, data, {
                 headers: {
                   'Content-Type': 'multipart/form-data'
                 }

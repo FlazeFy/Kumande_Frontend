@@ -53,7 +53,7 @@ export default function GetAllConsumePagination({ctx}) {
             storeLocal("Table_page_"+ctx,"1")
         }
 
-        fetch(`http://127.0.0.1:8000/api/v1/consume/limit/${keyLimit}/order/${keyOrder}/favorite/${keyFav}/type/${keyType}/provide/all/calorie/${keyCalorie}?page=${keyPage}`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/consume/limit/${keyLimit}/order/${keyOrder}/favorite/${keyFav}/type/${keyType}/provide/all/calorie/${keyCalorie}?page=${keyPage}`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
@@ -124,28 +124,30 @@ export default function GetAllConsumePagination({ctx}) {
                     <FilterConsumeCal ctx="max_min_cal" onchange={fetchConsume}/>
                     <FilterConsumeTag ctx="consume_tag" onchange={fetchConsume}/>
                 </div>
-                {
-                    items.length > 0 ?
-                        items.map((elmt, idx) => {
-                            const curr_date = convertDatetime(elmt.created_at,'calendar').substring(0,11)
+                <div id='consume-holder'>
+                    {
+                        items.length > 0 ?
+                            items.map((elmt, idx) => {
+                                const curr_date = convertDatetime(elmt.created_at,'calendar').substring(0,11)
 
-                            if(date_before === "" || date_before !== curr_date){
-                                date_before = curr_date
-                                return (
-                                    <div key ={idx}>
-                                        <div className='text-center'>
-                                            <h6 style={{fontSize:"var(--textMD)"}} className='bgd-primary text-white p-2 mb-3 rounded d-inline-block mx-auto'>{curr_date}</h6>
+                                if(date_before === "" || date_before !== curr_date){
+                                    date_before = curr_date
+                                    return (
+                                        <div key ={idx}>
+                                            <div className='text-center'>
+                                                <h6 style={{fontSize:"var(--textMD)"}} className='bgd-primary text-white p-2 mb-3 rounded d-inline-block mx-auto'>{curr_date}</h6>
+                                            </div>
+                                            <ComponentContainerConsume items={elmt} type="header"/>
                                         </div>
-                                        <ComponentContainerConsume items={elmt} type="header"/>
-                                    </div>
-                                )
-                            } else {
-                                return <ComponentContainerConsume key ={idx} items={elmt} type="header"/>
-                            }
-                        })
-                    :
-                        <ComponentTextMessageNoData is_with_image={true} url={'/icons/Consume.png'} message="No Consume Found"/>
-                }
+                                    )
+                                } else {
+                                    return <ComponentContainerConsume key ={idx} items={elmt} type="header"/>
+                                }
+                            })
+                        :
+                            <ComponentTextMessageNoData is_with_image={true} url={'/icons/Consume.png'} message="No Consume Found"/>
+                    }
+                </div>
                 {
                     items && consumeMaxPage > 0 &&
                         <div className='d-flex justify-content-start'>

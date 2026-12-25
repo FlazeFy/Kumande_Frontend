@@ -21,7 +21,7 @@ export default function GetAnalyticPaymentMonth({ctx}) {
     const is_mobile = isMobile()
 
     useEffect(() => {
-        fetch('http://127.0.0.1:8000/api/v1/analytic/payment/month/'+mon+'/year/'+yr, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/analytic/payment/month/`+mon+'/year/'+yr, {
             headers: {
                 Authorization: `Bearer ${token}`
             }

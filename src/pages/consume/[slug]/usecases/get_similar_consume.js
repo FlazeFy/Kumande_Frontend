@@ -25,7 +25,7 @@ export default function GetSimilarConsume({ctx, consume_from, consume_type, prov
     const [itemsCreatedAt, setItemsCreatedAt] = useState([])
 
     useEffect(() => {
-        fetch(`http://127.0.0.1:8000/api/v1/consume/by/context/all/all`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/consume/by/context/all/all`, {
             method: 'POST',
             headers: {
                 Authorization: `Bearer ${token}`,

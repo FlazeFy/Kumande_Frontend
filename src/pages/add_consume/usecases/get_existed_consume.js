@@ -13,7 +13,7 @@ export default function GetExistedConsume({ctx}) {
     const token = getLocal("token_key")
     
     useEffect(() => {
-        fetch(`http://127.0.0.1:8000/api/v1/consume/list/select`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/consume/list/select`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }

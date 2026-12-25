@@ -27,7 +27,7 @@ export default function GetListDashboard({ctx}) {
     }
     
     const fetchData = useCallback(() => {
-        fetch(`http://127.0.0.1:8000/api/v1/list/limit/20/order/desc`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/list/limit/20/order/desc`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }

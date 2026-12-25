@@ -21,9 +21,9 @@ export default function GetDailyCalendar(props) {
 
     const getUrl = (type, month, year) => {
         if(type === 'daily_total_spending'){
-            return `http://127.0.0.1:8000/api/v1/payment/total/month/${month}/year/${year}`
+            return `${process.env.GATSBY_API_URL}/api/v1/payment/total/month/${month}/year/${year}`
         } else if (type === 'daily_total_calorie'){
-            return `http://127.0.0.1:8000/api/v1/consume/total/day/cal/month/${month}/year/${year}`
+            return `${process.env.GATSBY_API_URL}/api/v1/consume/total/day/cal/month/${month}/year/${year}`
         } else if (type === 'daily_all_consume'){
             return ``
         }

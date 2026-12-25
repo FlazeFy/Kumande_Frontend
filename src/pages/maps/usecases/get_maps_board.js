@@ -28,7 +28,7 @@ export default function GetMapsboard({ctx}) {
     };
 
     useEffect(() => {
-        fetch(`http://127.0.0.1:2000/api/v1/pin/cafe,restaurant/fcd3f23e-e5aa-11ee-892a-3216422910e9`, {
+        fetch(`${process.env.GATSBY_MAPS_API_URL}/api/v1/pin/cafe,restaurant/fcd3f23e-e5aa-11ee-892a-3216422910e9`, {
             headers: {
                 // Authorization: `Bearer ${token}`
             }

@@ -81,7 +81,7 @@ export default function DocumentPage({ params }){
   },[])
 
   const fetchConsume = () => {
-    fetch('http://127.0.0.1:8000/api/v1/consume/detail/'+params.slug, {
+    fetch(`${process.env.GATSBY_API_URL}/api/v1/consume/detail/`+params.slug, {
       headers: {
           Authorization: `Bearer ${token}`
       }

@@ -34,7 +34,7 @@ export default function EditConsume(props){
     const [selectedTagRemove, setSelectedTagRemove] = useState([])
 
     useEffect(() => {
-        fetch(`http://127.0.0.1:8000/api/v1/tag`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/tag`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
@@ -137,7 +137,7 @@ export default function EditConsume(props){
 
             data.consume_detail = JSON.stringify(consumeDetail)
             
-            const response = await Axios.put(`http://127.0.0.1:8000/api/v1/consume/update/data/${props.data.id}`, JSON.stringify(data), {
+            const response = await Axios.put(`${process.env.GATSBY_API_URL}/api/v1/consume/update/data/${props.data.id}`, JSON.stringify(data), {
                 headers: {
                     'Accept': 'application/json',
                     'Content-Type': 'application/json',

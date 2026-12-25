@@ -22,7 +22,7 @@ export default function DeletePayment(props) {
         }).then(async (result) => {
             if (result.isConfirmed) {
                 try {
-                    let response = await Axios.delete(`http://127.0.0.1:8000/api/v1/payment/delete/${id}`, {
+                    let response = await Axios.delete(`${process.env.GATSBY_API_URL}/api/v1/payment/delete/${id}`, {
                         headers: {
                             'Accept': 'application/json',
                             'Content-Type': 'application/json',

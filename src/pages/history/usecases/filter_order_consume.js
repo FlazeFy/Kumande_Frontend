@@ -9,7 +9,7 @@ export default function FilterOrderConsume(props) {
 
     return (
         <div className="form-floating mb-3">
-            <select className="form-select" defaultValue={getLocal("Table_order_all_consume")} id="floatingSelect" onChange={(e) => toogle(e.target.value)} aria-label="Floating label select example">
+            <select className="form-select" defaultValue={getLocal("Table_order_all_consume")} id="order-consume-history" onChange={(e) => toogle(e.target.value)} aria-label="Floating label select example">
                 <option value="desc">Descending</option>
                 <option value="asc">Ascending</option>
             </select>

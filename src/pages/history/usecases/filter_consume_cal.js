@@ -17,7 +17,7 @@ export default function FilterConsumeCal(props) {
     const is_mobile = isMobile()
     
     useEffect(() => {
-        fetch(`http://127.0.0.1:8000/api/v1/consume/calorie/maxmin`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/consume/calorie/maxmin`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }

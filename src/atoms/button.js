@@ -51,7 +51,7 @@ export default function ComponentButton(props){
         return <a className={"nav-link "+getActive(props.active, props.url.split('/')[2])} href={props.url}>{props.button_name}</a>
     } else if(props.button_type === 'modal'){
         return (
-            <button className={`border-0 w-100 text-white text-start p-2 rounded ${props.class}`} data-bs-toggle="modal" data-bs-target={`#${props.target}`}>
+            <button className={`border-0 text-white text-start p-2 rounded d-inline-block mx-auto ${props.class}`} data-bs-toggle="modal" data-bs-target={`#${props.target}`}>
                 {props.icon} {props.button_name}
             </button>
         )

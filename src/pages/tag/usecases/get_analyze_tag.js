@@ -15,7 +15,7 @@ const GetAnalyzeTag = forwardRef((props, ref) => {
     const modalRef = useRef(null)
 
     const fetchTag = useCallback(() => {
-        fetch(`http://127.0.0.1:8000/api/v1/tag/analyze/${props.dt.tag_slug}`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/tag/analyze/${props.dt.tag_slug}`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }

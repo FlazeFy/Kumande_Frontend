@@ -39,7 +39,7 @@ export default function GetManageBody({ctx}) {
     const [cholesterol, setCholesterol] = useState(null)
     
     const fetchManageBody = useCallback(() => {
-        fetch(`http://127.0.0.1:8000/api/v1/user/my_body_history`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/user/my_body_history`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
@@ -105,7 +105,7 @@ export default function GetManageBody({ctx}) {
 
             data.firebase_id = await add_firestore(data, 'body_info')     
 
-            const response = await Axios.post("http://127.0.0.1:8000/api/v1/count/calorie", data, {
+            const response = await Axios.post(`${process.env.GATSBY_API_URL}/api/v1/count/calorie`, data, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
@@ -143,7 +143,7 @@ export default function GetManageBody({ctx}) {
 
             data.firebase_id = await add_firestore(data, 'body_info')     
 
-            const response = await Axios.post("http://127.0.0.1:8000/api/v1/user/body_info/create", data, {
+            const response = await Axios.post(`${process.env.GATSBY_API_URL}/api/v1/user/body_info/create`, data, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
@@ -182,7 +182,7 @@ export default function GetManageBody({ctx}) {
                         }
                     })
 
-                    const response = await Axios.delete(`http://127.0.0.1:8000/api/v1/count/calorie/${id}`, {
+                    const response = await Axios.delete(`${process.env.GATSBY_API_URL}/api/v1/count/calorie/${id}`, {
                         headers: {
                             Authorization: `Bearer ${token}`
                         }
@@ -222,7 +222,7 @@ export default function GetManageBody({ctx}) {
                         }
                     })
 
-                    const response = await Axios.delete(`http://127.0.0.1:8000/api/v1/user/body_info/delete/${id}`, {
+                    const response = await Axios.delete(`${process.env.GATSBY_API_URL}/api/v1/user/body_info/delete/${id}`, {
                         headers: {
                             Authorization: `Bearer ${token}`
                         }

@@ -30,6 +30,9 @@
     -o-transition: all 0.3s;
     transition: all 0.3s; 
     cursor: pointer;
+    background: transparent !important;
+    text-align: start;
+    border: 0;
 }
 .consume-box:hover {
     transform: scale(1.02);

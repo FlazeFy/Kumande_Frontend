@@ -22,7 +22,7 @@ export default function GetMostConsumeMainIng({ctx}) {
             sessionStorage.setItem(`Pie_limit_${filter_name}`, 5);
         }
 
-        fetch(`http://127.0.0.1:8000/api/v1/consume/total/bymain`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/consume/total/bymain`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }

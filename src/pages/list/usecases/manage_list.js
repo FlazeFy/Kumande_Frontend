@@ -35,7 +35,7 @@ const ManageList = forwardRef((props, ref) => {
     const modalRef = useRef(null)
 
     const fetchDetail = useCallback(() => {
-        fetch(`http://127.0.0.1:8000/api/v1/list/detail/${props.id}`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/list/detail/${props.id}`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
@@ -109,7 +109,7 @@ const ManageList = forwardRef((props, ref) => {
 
     const getConsumeList = () => {
         const ctx =1
-        fetch(`http://127.0.0.1:8000/api/v1/consume/list/select`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/consume/list/select`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
@@ -128,7 +128,7 @@ const ManageList = forwardRef((props, ref) => {
     }
 
     const checkConsumeName = (slug) => {
-        fetch(`http://127.0.0.1:8000/api/v1/list/check/${slug}/${props.id}`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/list/check/${slug}/${props.id}`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
@@ -192,7 +192,7 @@ const ManageList = forwardRef((props, ref) => {
                 list_id: listId,
             }
 
-            const response = await Axios.post("http://127.0.0.1:8000/api/v1/list/createRel", JSON.stringify(data), {
+            const response = await Axios.post(`${process.env.GATSBY_API_URL}/api/v1/list/createRel`, JSON.stringify(data), {
                 headers: {
                     Authorization: `Bearer ${token}`,
                     Accept: 'application/json',
@@ -236,7 +236,7 @@ const ManageList = forwardRef((props, ref) => {
         }).then(async (result) => {
             if (result.isConfirmed) {
                 try {
-                    const response = await Axios.delete(`http://127.0.0.1:8000/api/v1/list/deleteRel/${id}`, {
+                    const response = await Axios.delete(`${process.env.GATSBY_API_URL}/api/v1/list/deleteRel/${id}`, {
                         headers: {
                             Authorization: `Bearer ${token}`,
                             Accept: 'application/json',
@@ -282,7 +282,7 @@ const ManageList = forwardRef((props, ref) => {
                 list_desc:listDesc
             }
 
-            const response = await Axios.put(`http://127.0.0.1:8000/api/v1/list/update/data/${props.id}`, JSON.stringify(data), {
+            const response = await Axios.put(`${process.env.GATSBY_API_URL}/api/v1/list/update/data/${props.id}`, JSON.stringify(data), {
                 headers: {
                     Authorization: `Bearer ${token}`,
                     Accept: 'application/json',
@@ -326,7 +326,7 @@ const ManageList = forwardRef((props, ref) => {
         }).then(async (result) => {
             if (result.isConfirmed) {
                 try {
-                    const response = await Axios.delete(`http://127.0.0.1:8000/api/v1/list/delete/${props.id}`, {
+                    const response = await Axios.delete(`${process.env.GATSBY_API_URL}/api/v1/list/delete/${props.id}`, {
                         headers: {
                             Authorization: `Bearer ${token}`,
                             Accept: 'application/json',
