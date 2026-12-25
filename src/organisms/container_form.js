@@ -31,13 +31,13 @@ export default function ComponentForm({type, props}) {
                                                     <ComponentBreakLine length={1}/>
                                                     <div className='d-flex justify-content-between my-1'>
                                                         <div>
-                                                            <lable className='text-white'>{elmt.min}</lable>
+                                                            <label>{elmt.min}</label>
                                                         </div>
                                                         <div>
-                                                            <lable className='text-white'>{countHalf(elmt.max)}</lable>
+                                                            <label>{countHalf(elmt.max)}</label>
                                                         </div>
                                                         <div>
-                                                            <lable className='text-white'>{elmt.max}</lable>
+                                                            <label>{elmt.max}</label>
                                                         </div>
                                                     </div>
                                                     <input placeholder={elmt.placeholder}
@@ -107,11 +107,11 @@ export default function ComponentForm({type, props}) {
                                 )
                             } else if (elmt.type === 'submit') {
                                 return (
-                                    <div className='col-lg-4 col-md-6 col-sm-12 mx-auto mt-3' key={idx}>
-                                        <button className={elmt.class + " w-100 h-75 mt-2 pb-3 pt-2"} 
+                                    <div className='col-12 mt-2' key={idx}>
+                                        <button className={elmt.class + " w-100"} 
                                             id={elmt.id}
                                             onClick={elmt.handleClick}>
-                                            <FontAwesomeIcon icon={faPaperPlane} color="var(--secondaryBG)"/> {elmt.label}
+                                            <FontAwesomeIcon icon={faPaperPlane}/> {elmt.label}
                                         </button>
                                     </div>
                                 )

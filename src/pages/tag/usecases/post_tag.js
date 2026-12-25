@@ -79,12 +79,12 @@ export default function PostTag({fetchTag}) {
                         <tr>
                             <td colSpan={3}>
                                 <span className='fst-italic text-secondary mb-1'>
-                                    <button className='btn btn-success w-100' style={{borderRadius:"0"}} onClick={(e)=>handleSubmit()}><FontAwesomeIcon icon={faPlus}/> Add New Tag</button>
+                                    <button className='btn btn-success w-100' onClick={(e)=>handleSubmit()}><FontAwesomeIcon icon={faPlus}/> Add New Tag</button>
                                 </span>
                             </td>
                             <td colSpan={1}>
                                 <span className='fst-italic text-secondary mb-1'>
-                                    <button className='btn btn-danger w-100' style={{borderRadius:"0"}} onClick={(e)=>handleCloseNewTag()} aria-label="Close New Tag"><FontAwesomeIcon icon={faXmark}/></button>
+                                    <button className='btn btn-danger w-100' onClick={(e)=>handleCloseNewTag()} aria-label="Close New Tag"><FontAwesomeIcon icon={faXmark}/></button>
                                 </span>
                             </td>
                         </tr>
@@ -93,7 +93,7 @@ export default function PostTag({fetchTag}) {
                     <tr>
                         <td colSpan={4}>
                             <span className='fst-italic text-secondary mb-1'>
-                                <button className='btn btn-success w-100' style={{borderRadius:"0"}} onClick={(e)=>handleAddNewTag()}><FontAwesomeIcon icon={faPlus}/> Add New Tag</button>
+                                <button className='btn btn-success w-100' onClick={(e)=>handleAddNewTag()}><FontAwesomeIcon icon={faPlus}/> Add New Tag</button>
                             </span>
                         </td>
                     </tr>

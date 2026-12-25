@@ -10,9 +10,10 @@ import consumeTypeTokens from '../../../../design_token/variable/consume_type'
 import Swal from 'sweetalert2'
 import { getLocal, storeLocal } from '../../../../modules/storages/local'
 import ComponentAlertBox from '../../../../molecules/alert_box'
-import { getCleanTitleFromCtx } from '../../../../modules/helpers/converter'
+import { getCleanTitleFromCtx, getListData } from '../../../../modules/helpers/converter'
 import ComponentBreakLine from '../../../../atoms/breakline'
 import ComponentTextMessageNoData from '../../../../atoms/text_message_no_data'
+import ComponentLoading from '../../../../atoms/loading'
 
 export default function EditConsume(props){
     //Initial variable
@@ -43,7 +44,7 @@ export default function EditConsume(props){
             .then(
             (result) => {
                 setIsLoaded(true)
-                setItem(result.data) 
+                setItem(getListData(result.data)) 
             },
             (error) => {
                 Swal.fire({
@@ -51,7 +52,7 @@ export default function EditConsume(props){
                     text: 'Something wrong happen. Call the Admin!',
                     icon: 'error',
                 })   
-                if(getLocal("tag_sess") !== undefined){
+                if(getLocal("tag_sess") !== null){
                     setIsLoaded(true)
                     setItem(JSON.parse(getLocal("tag_sess")))
                 } else {
@@ -174,14 +175,11 @@ export default function EditConsume(props){
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(props.ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
         return (
             <div className='container-fluid p-3'>
-                <h2>{getCleanTitleFromCtx(props.ctx)}</h2>
                 <h5>About Consume</h5>
                 <div className="form-floating">
                     <input type="text" className="form-control" defaultValue={props.data.consume_name} onBlur={(e) => setConsumeName(e.target.value)} list="consume_name_list"></input>
@@ -235,8 +233,8 @@ export default function EditConsume(props){
                     <textarea className="form-control" style={{minHeight:"100px"}} onChange={(e) => setConsumeComment(e.target.value)} defaultValue={props.data.consume_comment} placeholder="Leave a comment here" id="floatingTextarea"></textarea>
                     <label htmlFor="floatingTextarea">Comments</label>
                 </div>
-                <div className="mt-2 mx-1 px-3 py-2 rounded mb-3" style={{border: "1.25px solid rgb(223, 226, 230)"}}>
-                    <h6 style={{marginBottom:"var(--spaceSM)",color:"grey",fontSize:"var(--textXMD)"}}>Attached Tags</h6>
+                <div className="mt-2 mx-1 px-3 py-3 rounded mb-3 bg-success-light">
+                    <h6 style={{marginBottom:"var(--spaceSM)",fontSize:"var(--textXMD)"}}>Attached Tags</h6>
                     <ComponentBreakLine length={1}/>
                     {
                         props.data.consume_tag !== null ? (
@@ -267,14 +265,14 @@ export default function EditConsume(props){
                     }
                     {
                         selectedTagAdd.length > 0 && <div>
-                            <h6 style={{marginBottom:"var(--spaceSM)",color:"grey",fontSize:"var(--textXMD)"}}>Selected Tag to <b>Add</b></h6>
+                            <h6 style={{marginBottom:"var(--spaceSM)",fontSize:"var(--textXMD)"}}>Selected Tag to <b>Add</b></h6>
                             <ComponentBreakLine length={1}/>
                             {selectedTagAdd}
                         </div>
                     }
                     {
                         selectedTagRemove.length > 0 && <div>
-                            <h6 style={{marginBottom:"var(--spaceSM)",color:"grey",fontSize:"var(--textXMD)"}}>Selected Tag to <b>Remove</b></h6>
+                            <h6 style={{marginBottom:"var(--spaceSM)",fontSize:"var(--textXMD)"}}>Selected Tag to <b>Remove</b></h6>
                             <ComponentBreakLine length={1}/>
                             {selectedTagRemove}
                         </div>
@@ -310,7 +308,7 @@ export default function EditConsume(props){
                     ) 
                 }
                 <span className='err-msg'>{resMsgAll}</span>
-                <button className='btn btn-success mt-3' onClick={handleSubmit}><FontAwesomeIcon icon={faFloppyDisk}/> Save Changes</button>
+                <button className='btn btn-primary mt-3 d-flex' onClick={handleSubmit}><FontAwesomeIcon icon={faFloppyDisk}/> Save Changes</button>
             </div>
         )
     }

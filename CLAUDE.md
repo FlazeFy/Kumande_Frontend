@@ -34,7 +34,7 @@ Login stores the token in localStorage as `token_key`; requests send it as `Auth
 
 ## Architecture
 
-UI follows atomic design: `src/atoms` → `src/molecules` → `src/organisms` → `src/pages`. Each page has an `index.js` that handles layout (left navbar plus content) and a `usecases/` folder whose components each own one feature, including its API calls, state, and rendering.
+UI follows atomic design: `src/atoms` → `src/molecules` → `src/organisms` → `src/pages`. Each page has an `index.js` that handles layout through `ComponentPageLayout` (`src/organisms/page_layout.js`: top navbar, page title, optional action, content) and a `usecases/` folder whose components each own one feature, including its API calls, state, and rendering.
 
 - Reads mostly use `fetch` in `useEffect`; writes mostly use Axios with SweetAlert2 for feedback. Parents pass a refetch callback (`onchange`, `fetchTag`, etc.) for children to call after a change.
 - The `ctx` prop identifies a component instance. It is used for localStorage keys (`<ctx>_sess` is the cached response shown when a request fails) and, through `getCleanTitleFromCtx`, for display titles. Changing a `ctx` value therefore changes both.
@@ -49,4 +49,4 @@ UI follows atomic design: `src/atoms` → `src/molecules` → `src/organisms` �
 
 ## Styling
 
-Bootstrap 5 classes plus the CSS variables in `src/design_token/styles/global.css` (`--spaceMD`, `--textMD`, `--primaryColor`, ...), often used in inline styles. Global stylesheets must be imported in `gatsby-browser.js`, and also listed in `styleguide.config.js` to appear in the component docs. Shared option lists are in `src/design_token/variable/`.
+Bootstrap 5 classes plus the CSS variables in `src/design_token/styles/global.css` (`--spaceMD`, `--textMD`, `--primaryColor`, ...), often used in inline styles. Global stylesheets must be imported in `gatsby-browser.js`, after Bootstrap so they can override it, and also listed in `styleguide.config.js` to appear in the component docs. Shared option lists are in `src/design_token/variable/`.

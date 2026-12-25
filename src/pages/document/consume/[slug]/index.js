@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { PDFViewer, Page, Text, View, Document, StyleSheet } from '@react-pdf/renderer';
 import { getLocal } from '../../../../modules/storages/local';
+import ComponentPageLayout from '../../../../organisms/page_layout';
 import Swal from 'sweetalert2';
 import { getTodayDate } from '../../../../modules/helpers/generator';
 import ComponentAlertBox from '../../../../molecules/alert_box';
+import ComponentLoading from '../../../../atoms/loading'
 
 const styles = StyleSheet.create({
   page: {
@@ -90,7 +92,11 @@ export default function DocumentPage({ params }){
       .then(
       (result) => {
         setIsLoaded(true)
-        setItem(result.data)        
+        if(result.data){
+          setItem(result.data)
+        } else {
+          setError({ message: result.message ?? "Consume not found" })
+        }
       },
       (error) => {
         setError(error)
@@ -103,17 +109,21 @@ export default function DocumentPage({ params }){
     )
   }
 
+  const layout = {
+    active: "history",
+    title: "Consume Document",
+    caption: "Check the preview, then download or print it.",
+    action: <a className="btn btn-light" href={`/consume/${params.slug}`}>Back</a>
+  }
+
   if (error) {
-    return <ComponentAlertBox message={error.message} type='danger' context={'Detail consume'}/>
+    return <ComponentPageLayout {...layout}><ComponentAlertBox message={error.message} type='danger' context={'Detail consume'}/></ComponentPageLayout>
   } else if (!isLoaded) {
-      return (
-        <div>
-            <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-        </div>
-      )
+      return <ComponentPageLayout {...layout}><ComponentLoading/></ComponentPageLayout>
   } else {
     return (
-      <PDFViewer width="100%" height="800">
+      <ComponentPageLayout {...layout}>
+      <PDFViewer width="100%" height="800" style={{border:"0", borderRadius:"var(--roundedCard)"}}>
         <Document>
           <Page size="A4" style={styles.page}>
             <View style={styles.section}>
@@ -169,6 +179,7 @@ export default function DocumentPage({ params }){
           </Page>
         </Document>
       </PDFViewer>
+      </ComponentPageLayout>
     )
   }
 }

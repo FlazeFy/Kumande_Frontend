@@ -1,21 +1,12 @@
 import * as React from "react"
-import ComponentLeftNavbarToggle from "../../atoms/navbar_toggle"
-import ComponentLeftNavbar from "../../organisms/left_navbar"
+import ComponentPageLayout from "../../organisms/page_layout"
 import PostConsume from "./usecases/post_consume"
 
 const AddConsume = () => {
   return (
-    <main>
-      <div className="wrapper d-flex align-items-stretch">
-        <ComponentLeftNavbar active="history"/>
-        <div id="content" className="p-4 p-md-5">
-          <ComponentLeftNavbarToggle/>
-          <div id="content-body">
-            <PostConsume/>
-          </div>
-        </div>
-      </div>
-    </main>
+    <ComponentPageLayout active="history" title="Add Consume" caption="Type a meal you had before and we will fill in the rest.">
+      <PostConsume/>
+    </ComponentPageLayout>
   )
 }
 

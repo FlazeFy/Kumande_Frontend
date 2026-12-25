@@ -35,6 +35,7 @@ export default function ComponentRadialChart({val, label, custom}) {
         options: {
             chart: {
                 type: 'radialBar',
+                fontFamily: 'Poppins, sans-serif',
             },
             plotOptions: {
                 radialBar: {
@@ -44,6 +45,7 @@ export default function ComponentRadialChart({val, label, custom}) {
                     dataLabels: {
                         name: {
                             show: true,
+                            color: 'var(--blackColor)',
                         },
                         value: {
                             show: custom != null ? true:false,
@@ -77,7 +79,7 @@ export default function ComponentRadialChart({val, label, custom}) {
         chart.options.plotOptions.radialBar.endAngle = 270
         chart.options.plotOptions.radialBar.barLabels = {
             enabled: true,
-            useSeriesColors: true,
+            useSeriesColors: false,
             fontSize: val.length > 3 ? '11px':'12px',
             formatter: function(seriesName, opts) {
                 return custom == null ? seriesName + " : " + opts.w.globals.series[opts.seriesIndex] 

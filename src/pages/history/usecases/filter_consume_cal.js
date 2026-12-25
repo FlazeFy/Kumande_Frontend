@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import MultiRangeSlider from "multi-range-slider-react"
 import { getLocal, storeLocal } from '../../../modules/storages/local'
-import { isMobile } from '../../../modules/helpers/validator'
 import ComponentAlertBox from '../../../molecules/alert_box'
 import { getCleanTitleFromCtx } from '../../../modules/helpers/converter'
+import ComponentLoading from '../../../atoms/loading'
 
 export default function FilterConsumeCal(props) {
     //Initial variable
@@ -14,7 +14,6 @@ export default function FilterConsumeCal(props) {
     const [selectMinValue, setSelectMinValue] = useState(0)
     const [selectMaxValue, setSelectMaxValue] = useState(1000)
     const token = getLocal("token_key")
-    const is_mobile = isMobile()
     
     useEffect(() => {
         fetch(`${process.env.GATSBY_API_URL}/api/v1/consume/calorie/maxmin`, {
@@ -30,7 +29,7 @@ export default function FilterConsumeCal(props) {
                     setMaxValue(result.data.max_calorie)
                     setMinValue(result.data.min_calorie)
 
-                    if(getLocal("Table_filter_"+props.ctx) === undefined){
+                    if(!(getLocal("Table_filter_"+props.ctx) ?? "").includes("-")){
                         setSelectMaxValue(result.data.max_calorie)
                         setSelectMinValue(result.data.min_calorie)
                     }
@@ -38,7 +37,7 @@ export default function FilterConsumeCal(props) {
                 }        
             },
             (error) => {
-                if(getLocal(props.ctx + "_sess") !== undefined){
+                if(getLocal(props.ctx + "_sess") !== null){
                     setIsLoaded(true)
                     const temp = JSON.parse(getLocal(props.ctx + "_sess"))
                     setMaxValue(temp.data.max_calorie)
@@ -50,8 +49,9 @@ export default function FilterConsumeCal(props) {
             }
         )
 
-        if(getLocal("Table_filter_"+props.ctx) !== undefined){
-            const search = getLocal("Table_filter_"+props.ctx).split("-")
+        // The value is "all" until the slider is moved
+        const search = (getLocal("Table_filter_"+props.ctx) ?? "").split("-")
+        if(search.length === 2){
             setSelectMaxValue(search[1])
             setSelectMinValue(search[0])
             setIsLoaded(true)
@@ -74,13 +74,11 @@ export default function FilterConsumeCal(props) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(props.ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
         return (
-            <div className={is_mobile ?'W-100 p-2 rounded mb-2':'w-50 p-2 rounded'} style={{border:"1px solid #DFE2E6"}}>
+            <div className='filter-wide'>
                 <h6 className='text-secondary'>Calorie</h6>
                 <MultiRangeSlider
                     min={minValue}

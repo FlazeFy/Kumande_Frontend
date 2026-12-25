@@ -1,21 +1,12 @@
 import * as React from "react"
-import ComponentLeftNavbarToggle from "../../atoms/navbar_toggle"
-import ComponentLeftNavbar from "../../organisms/left_navbar"
+import ComponentPageLayout from "../../organisms/page_layout"
 import GetBudgetDashboard from "./usecases/get_budget_dashboard"
 
 const BudgetPage = () => {
   return (
-    <main>
-      <div className="wrapper d-flex align-items-stretch">
-        <ComponentLeftNavbar active="budget"/>
-        <div id="content" className="p-4 p-md-5">
-          <ComponentLeftNavbarToggle/>
-          <div id="content-body">
-            <GetBudgetDashboard ctx="budget_dashboard"/>
-          </div>
-        </div>
-      </div>
-    </main>
+    <ComponentPageLayout active="budget" title="Budget" caption="One limit per month. Open a month to see every payment in it.">
+      <GetBudgetDashboard ctx="budget_dashboard"/>
+    </ComponentPageLayout>
   )
 }
 

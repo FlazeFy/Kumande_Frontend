@@ -2,6 +2,7 @@
 import React, { useCallback } from 'react'
 import { useState, useEffect } from "react"
 import { getLocal } from '../../../../modules/storages/local'
+import { getListData } from '../../../../modules/helpers/converter'
 import Swal from 'sweetalert2'
 import ComponentText from '../../../../atoms/text'
 import ComponentTextMessageImageNoData from '../../../../molecules/text_message_image_no_data'
@@ -12,6 +13,7 @@ import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import PostGallery from './post_gallery'
 import ComponentAlertBox from '../../../../molecules/alert_box'
+import ComponentLoading from '../../../../atoms/loading'
 
 export default function GetConsumeGallery(props) {
     //Initial variable
@@ -38,7 +40,7 @@ export default function GetConsumeGallery(props) {
             ({ status, body }) => {
                 setIsLoaded(true)
                 if (status === 200) {
-                    setItems(body.data.data)
+                    setItems(getListData(body.data) ?? [])
                 }
             },
             (error) => {
@@ -60,9 +62,7 @@ export default function GetConsumeGallery(props) {
         return <ComponentAlertBox message={error.message} type='danger' context={'consume gallery'}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
         return (
@@ -71,8 +71,8 @@ export default function GetConsumeGallery(props) {
                     <ComponentText text_type="sub_heading" body="Gallery"/>
                     {
                         items.length > 0 &&
-                            <ComponentModal id={`addGallery`} title={`Add Gallery`} button_class="bgd-primary p-2 text-white"
-                                button_icon={<FontAwesomeIcon icon={faPlus} size="xl" className='me-2'/>}
+                            <ComponentModal id={`addGallery`} title={`Add Gallery`} button_class="btn btn-primary"
+                                button_icon={<FontAwesomeIcon icon={faPlus}/>}
                                 body={<PostGallery consume_id={props.id} onsubmit={fetchGallery}/>}
                             />
                     }
@@ -80,7 +80,7 @@ export default function GetConsumeGallery(props) {
                 <ComponentBreakLine length={1}/>
                 {
                     items.length > 0 ?
-                        <div className='row'>
+                        <div className='row g-3'>
                             {
                                 items.map((dt, idx) => (
                                     <div className='col-lg-4' key={idx}>
@@ -93,8 +93,8 @@ export default function GetConsumeGallery(props) {
                         <div className='text-center'>
                             <ComponentTextMessageImageNoData is_with_image={true} image_url={'/icons/Gallery.png'} body="No Gallery Found"/>
                             <ComponentBreakLine length={1}/>
-                            <ComponentModal id={`addGallery`} title={`Add Gallery`} button_class="bgd-primary p-2 text-white"
-                                button_icon={<FontAwesomeIcon icon={faPlus} size="xl" className='me-2'/>}
+                            <ComponentModal id={`addGallery`} title={`Add Gallery`} button_class="btn btn-primary"
+                                button_icon={<FontAwesomeIcon icon={faPlus}/>}
                                 body={<PostGallery consume_id={props.id} onsubmit={fetchGallery}/>}
                             />
                             <ComponentBreakLine length={2}/>

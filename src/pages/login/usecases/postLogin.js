@@ -49,7 +49,7 @@ export default function PostLogin() {
         },
         {
             type: 'submit',
-            class: 'btn btn-success rounded-pill',
+            class: 'btn btn-primary',
             id:'submit-btn',
             label: 'Sign In',
             placeholder: null,
@@ -115,16 +115,13 @@ export default function PostLogin() {
     }
 
     return (
-        <div className='login-box grid-border' style={{width:"720px", display:"block", marginInline:"auto"}}> 
-            <div className='row'>
-                <div className='col text-white'>
-                    <h4 className=''>Make food scheduling, analyze it, tracking, and choose your meals for tommorow</h4>
-                    <ComponentForm type={"single-line"} props={builder} />
-                </div>
-                <div className='col'>
-                    <img src="/icons/Consume.png" alt="/icons/Consume.png" style={{maxWidth:"50%", minWidth:"300px"}} className="img img-fluid mb-3"/>
-                </div>
-            </div>
+        <div className='login-box'>
+            <h1>Welcome back</h1>
+            <p>Make food scheduling, analyze it, track it, and choose your meals for tomorrow.</p>
+            {/* The form lets Enter press the submit button, handleSubmit does the rest */}
+            <form onSubmit={(e) => e.preventDefault()}>
+                <ComponentForm type={"single-line"} props={builder} />
+            </form>
         </div>
     )
 }

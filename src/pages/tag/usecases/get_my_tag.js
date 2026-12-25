@@ -6,13 +6,14 @@ import Swal from 'sweetalert2'
 import ComponentTextMessageNoData from '../../../atoms/text_message_no_data'
 
 // Component
-import { getCleanTitleFromCtx } from '../../../modules/helpers/converter'
+import { getCleanTitleFromCtx, getListData } from '../../../modules/helpers/converter'
 
 // Modules
 import { getLocal } from '../../../modules/storages/local'
 import ComponentAlertBox from '../../../molecules/alert_box'
 import GetAnalyzeTag from './get_analyze_tag'
 import PostTag from './post_tag'
+import ComponentLoading from '../../../atoms/loading'
 
 export default function GetMyTag({ctx}) {
     //Initial variable
@@ -42,7 +43,7 @@ export default function GetMyTag({ctx}) {
         .then(({ status, result }) => {
             setIsLoaded(true)
             if(status === 200){ 
-                setItems(result.data)
+                setItems(getListData(result.data))
             } else {
                 setItems(null)
 
@@ -56,7 +57,7 @@ export default function GetMyTag({ctx}) {
             }
         })
         .catch(error => {                
-            if(getLocal(ctx + "_sess") !== undefined){
+            if(getLocal(ctx + "_sess") !== null){
                 setIsLoaded(true)
                 setItems(JSON.parse(getLocal(ctx + "_sess")))
             } else {
@@ -74,14 +75,11 @@ export default function GetMyTag({ctx}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
         return (
-            <div className='container shadow p-3'> 
-                <h4>My Tag</h4>
+            <div className='container p-3 table-scroll'> 
                 <table className="table table-bordered table-click">
                     <thead>
                         <tr>
@@ -99,8 +97,8 @@ export default function GetMyTag({ctx}) {
                                         <tr key={idx}>
                                             <td>{dt.tag_name}</td>
                                             <td>{dt.total_used}</td>
-                                            <td><button aria-label="Analyze Chart" className='btn btn-success my-1' data-bs-toggle="modal" data-bs-target="#analyze_tag" onClick={(e) => handleAnalyzeTagData(dt)}><FontAwesomeIcon icon={faChartSimple}/></button></td>
-                                            <td><button aria-label="Edit" className='btn btn-warning my-1'><FontAwesomeIcon icon={faEdit}/></button></td>
+                                            <td><button aria-label="Analyze Chart" className='btn btn-success' data-bs-toggle="modal" data-bs-target="#analyze_tag" onClick={(e) => handleAnalyzeTagData(dt)}><FontAwesomeIcon icon={faChartSimple}/></button></td>
+                                            <td><button aria-label="Edit" className='btn btn-warning'><FontAwesomeIcon icon={faEdit}/></button></td>
                                         </tr>
                                     )
                                 })

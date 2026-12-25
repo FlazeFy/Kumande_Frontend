@@ -8,8 +8,8 @@ import ComponentText from '../atoms/text'
 export default function ComponentContainerMaps(props) {
     const Marker = ({text}) => (
         <div className='position-relative'>
-            <img src="https://maps.google.com/mapfiles/ms/icons/blue-dot.png" alt="https://maps.google.com/mapfiles/ms/icons/blue-dot.png"/>
-            <h6 className='text-white text-center position-absolute' style={{width:"100px", left:"-30px"}}>{text}</h6>
+            <img src="https://maps.google.com/mapfiles/ms/icons/blue-dot.png" alt=""/>
+            <h6 className='maps-label'>{text}</h6>
         </div>
     );
 
@@ -23,7 +23,7 @@ export default function ComponentContainerMaps(props) {
 
     return (
         <>
-            <ComponentText text_type="sub_heading" body={props.container_title}/>
+            {props.container_title && <ComponentText text_type="sub_heading" body={props.container_title}/>}
             <div style={{ height: '400px', width: '100%'}}>
                 <GoogleMapReact 
                     bootstrapURLKeys={{ key: "AIzaSyDXu2ivsJ8Hj6Qg1punir1LR2kY9Q_MSq8" }}

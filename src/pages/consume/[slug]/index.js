@@ -3,9 +3,8 @@ import { useState, useEffect } from "react"
 import { getLocal } from "../../../modules/storages/local"
 import Swal from 'sweetalert2'
 import GetSimilarConsume from "./usecases/get_similar_consume"
-import ComponentLeftNavbar from "../../../organisms/left_navbar"
+import ComponentPageLayout from "../../../organisms/page_layout"
 import ComponentContainerConsume from "../../../organisms/container_consume"
-import ComponentLeftNavbarToggle from "../../../atoms/navbar_toggle"
 import GetConsumeGallery from "./usecases/get_consume_gallery"
 import ComponentAlertBox from "../../../molecules/alert_box"
 import { getCleanTitleFromCtx } from "../../../modules/helpers/converter"
@@ -13,6 +12,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faPrint } from "@fortawesome/free-solid-svg-icons"
 import GetToggleEdit from "./usecases/toggle_edit"
 import EditConsume from "./usecases/edit_consume"
+import ComponentLoading from '../../../atoms/loading'
 
 export default function ConsumeDetail({ params }) {
   //Initial variable
@@ -36,7 +36,11 @@ export default function ConsumeDetail({ params }) {
       .then(
       (result) => {
         setIsLoaded(true)
-        setItem(result.data)        
+        if(result.data){
+          setItem(result.data)
+        } else {
+          setError({ message: result.message ?? "Consume not found" })
+        }
       },
       (error) => {
         Swal.fire({
@@ -44,7 +48,7 @@ export default function ConsumeDetail({ params }) {
           title: "Oops...",
           text: "Something went wrong!",
         })
-        if(getLocal(ctx + "_sess") !== undefined){
+        if(getLocal(ctx + "_sess") !== null){
           setIsLoaded(true)
           setItem(JSON.parse(getLocal(ctx + "_sess")))
         } else {
@@ -56,42 +60,39 @@ export default function ConsumeDetail({ params }) {
   }
 
   if (error) {
-    return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
+    return (
+      <ComponentPageLayout active="history" title="Consume Detail">
+        <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
+      </ComponentPageLayout>
+    )
   } else if (!isLoaded) {
-      return (
-        <div>
-            <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-        </div>
-      )
+    return (
+      <ComponentPageLayout active="history" title="Consume Detail">
+        <ComponentLoading/>
+      </ComponentPageLayout>
+    )
   } else {
     const date = new Date(item.created_at)
     const month = date.getMonth()+1
     const year = date.getFullYear()
   
     return (
-      <main>
-        <div className="wrapper d-flex align-items-stretch">
-          <ComponentLeftNavbar active="history"/>
-          <div id="content" className="p-4 p-md-5">
-            <ComponentLeftNavbarToggle/>
-            <div className="d-flex justify-content-start" style={{marginLeft:"60px",marginTop:"2.5px"}}>
-              <GetToggleEdit onchange={fetchConsume}/>
-              <a className="btn btn-primary" href={`/document/consume/${item.slug_name}`}><FontAwesomeIcon icon={faPrint}/> Preview Doc</a>
-            </div>
-            <div id="content-body">
-              {
-                getLocal('is_edit_consume') === 'true' ?
-                  <EditConsume data={item} ctx='edit_consume' onchange={fetchConsume}/>
-                :
-                  <ComponentContainerConsume fetchConsume={fetchConsume} ctx="consume_detail" items={item} type="detail"/>
-              }
-              <GetConsumeGallery id={item.id} slug={item.slug_name} consume_name={item.consume_name}/>
-              <GetSimilarConsume ctx={`similar_consume`} provide={item.consume_detail[0].provide} main_ing={item.consume_detail[0].main_ing} 
-                consume_from={item.consume_from} consume_type={item.consume_type} month={month} year={year} slug={item.slug_name}/>
-            </div>
-          </div>
-        </div>
-      </main>
+      <ComponentPageLayout active="history" title={item.consume_name} caption={`${item.consume_type} from ${item.consume_from}`} action={
+        <>
+          <GetToggleEdit onchange={fetchConsume}/>
+          <a className="btn btn-primary" href={`/document/consume/${item.slug_name}`}><FontAwesomeIcon icon={faPrint}/> Preview Doc</a>
+        </>
+      }>
+        {
+          getLocal('is_edit_consume') === 'true' ?
+            <EditConsume data={item} ctx='edit_consume' onchange={fetchConsume}/>
+          :
+            <ComponentContainerConsume fetchConsume={fetchConsume} ctx="consume_detail" items={item} type="detail"/>
+        }
+        <GetConsumeGallery id={item.id} slug={item.slug_name} consume_name={item.consume_name}/>
+        <GetSimilarConsume ctx={`similar_consume`} provide={item.consume_detail[0].provide} main_ing={item.consume_detail[0].main_ing} 
+          consume_from={item.consume_from} consume_type={item.consume_type} month={month} year={year} slug={item.slug_name}/>
+      </ComponentPageLayout>
     )
   }
 }

@@ -33,28 +33,45 @@ export default function ComponentLineChart({items, filter_name}) {
             chart: {
                 height: 350,
                 type: 'line',
+                fontFamily: 'Poppins, sans-serif',
+                toolbar: {
+                    show: false
+                },
                 zoom: {
-                enabled: false
+                    enabled: false
                 }
             },
+            colors: ['#00A7EA'],
             dataLabels: {
                 enabled: false
             },
             stroke: {
-                curve: 'smooth'
+                curve: 'straight',
+                width: 2
+            },
+            markers: {
+                size: 4,
+                strokeWidth: 2
             },
             grid: {
-                row: {
-                colors: ['#00A7EA', 'transparent'], 
-                opacity: 0.5
-                },
+                borderColor: 'var(--lineColor)'
+            },
+            xaxis: {
+                axisTicks: {
+                    show: false
+                }
+            },
+            yaxis: {
+                labels: {
+                    formatter: (val) => Math.round(val).toLocaleString()
+                }
             },
         },
     };
 
     return (
-        <div className='custom-tbody' style={{padding:"6px"}}>
-            <div className="me-4">
+        <div className='mt-3'>
+            <div>
                 {
                     filter_name ? 
                         <>
@@ -68,7 +85,7 @@ export default function ComponentLineChart({items, filter_name}) {
                     options={chart.options}
                     series={chart.series}
                     type="line"
-                    // height="800"
+                    height="380"
                 />
             </div>
         </div>

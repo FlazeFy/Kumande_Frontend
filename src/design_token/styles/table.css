@@ -1,35 +1,75 @@
-table {
-    border: 2px solid var(--darkColor) !important;
+.table {
+    --bs-table-bg: transparent;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-bottom: var(--spaceXMD);
+    border: 0;
     text-align: center;
+    color: var(--darkColor);
 }
-th, td {
-    vertical-align: middle !important;
+.table > :not(caption) > * > * {
+    padding: 13px 14px;
+    border-width: 0 0 1.5px;
+    border-color: var(--lineColor);
+    vertical-align: middle;
+    color: inherit;
 }
-table th {
-    background: var(--primaryColor) !important;
-    color: var(--whiteColor) !important;
+.table > tbody > tr:last-child > * {
+    border-bottom: 0;
 }
-.tr-form input, .tr-form select{
-    border-radius: 0;
+.table th, .table thead td {
+    border-bottom: 0 !important;
+    background: var(--primaryMistBG);
+    color: var(--blackColor);
+    font-weight: 600;
+}
+.table thead tr:first-child > :first-child {
+    border-radius: 18px 0 0 18px;
+}
+.table thead tr:first-child > :last-child {
+    border-radius: 0 18px 18px 0;
+}
+.table-scroll {
+    overflow-x: auto;
+}
+.tr-form input, .tr-form select {
+    border-radius: 12px;
     padding: 0;
 }
 
 /* Button */
 .cell-click {
-    cursor: pointer;
-    color: var(--blackColor);
-    width: 100% !important;
-    -webkit-transition: all 0.3s !important;
-    -o-transition: all 0.3s !important;
-    transition: all 0.3s !important; 
-    border: 0;
-    background: var(--whiteColor);
+    width: 100%;
+    min-height: 52px;
     padding: var(--spaceSM);
+    border: 0;
+    border-radius: 16px;
+    background: transparent;
+    color: var(--blackColor);
+    cursor: pointer;
+    transition: background 0.2s;
 }
 .cell-click:hover {
-    background: var(--primaryColor);
-    color: var(--whiteColor);
+    background: var(--primarySoftBG);
 }
 .table-click tbody tr td {
-    padding: 0 !important;
+    padding: 6px !important;
+}
+#table_my_schedule .img-icon-lg {
+    width: 54px;
+    height: 54px;
+}
+#table_my_schedule td:first-child {
+    font-weight: 600;
+    color: var(--blackColor);
+}
+
+/* Data Table */
+.rdt_Table, .rdt_TableHeadRow, .rdt_TableRow, .rdt_Pagination {
+    background: transparent !important;
+    font-family: inherit;
+}
+.rdt_TableCol, .rdt_TableCell {
+    font-size: var(--textMD);
+    color: var(--darkColor);
 }

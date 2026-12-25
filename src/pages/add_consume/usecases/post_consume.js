@@ -10,10 +10,11 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faFloppyDisk } from "@fortawesome/free-solid-svg-icons"
 import { add_firestore } from '../../../modules/firebase/command'
 import GetExistedConsume from './get_existed_consume'
-import { convertDatetime, getCleanTitleFromCtx, numberToPrice } from '../../../modules/helpers/converter'
+import { convertDatetime, getCleanTitleFromCtx, numberToPrice, getListData } from '../../../modules/helpers/converter'
 import consumeFromTokens from '../../../design_token/variable/consume_from'
 import consumeTypeTokens from '../../../design_token/variable/consume_type'
 import ComponentAlertBox from '../../../molecules/alert_box'
+import ComponentLoading from '../../../atoms/loading'
 
 export default function PostConsume() {
     //Initial variable
@@ -58,7 +59,7 @@ export default function PostConsume() {
             .then(
             (result) => {
                 setIsLoaded(true)
-                setItem(result.data) 
+                setItem(getListData(result.data))
             },
             (error) => {
                 Swal.fire({
@@ -66,7 +67,7 @@ export default function PostConsume() {
                     text: 'Something wrong happen. Call the Admin!',
                     icon: 'error',
                 })   
-                if(getLocal("tag_sess") !== undefined){
+                if(getLocal("tag_sess") !== null){
                     setIsLoaded(true)
                     setItem(JSON.parse(getLocal("tag_sess")))
                 } else {
@@ -247,7 +248,7 @@ export default function PostConsume() {
 
                     setExistingHistory(
                         data.payment !== null ?
-                            <div className='row mt-2 ps-1 mx-1 p-1 rounded mb-3' style={{border:"1.25px solid #DFE2E6"}}>
+                            <div className='row mt-2 ps-1 mx-1 p-1 rounded mb-3 bg-success-light'>
                                 <div className='col'>
                                     <h6 className='text-secondary' style={{fontSize:"var(--textMD)"}}>Consume History</h6>
                                     {
@@ -255,7 +256,7 @@ export default function PostConsume() {
                                             <ol>
                                                 {
                                                     data.payment.map((dt, idxHs) => (
-                                                        <li>At {convertDatetime(dt.created_at, 'calendar')} using {dt.payment_method} with ammount Rp. {numberToPrice(dt.payment_price)}</li>
+                                                        <li key={idxHs}>At {convertDatetime(dt.created_at, 'calendar')} using {dt.payment_method} with ammount Rp. {numberToPrice(dt.payment_price)}</li>
                                                     ))
                                                 }
                                             </ol>
@@ -266,11 +267,11 @@ export default function PostConsume() {
                                 <div className='col'>
                                     <h6 className='text-secondary' style={{fontSize:"var(--textMD)"}}>Schedule</h6>
                                     {
-                                        data.schedule.length > 0 ? 
+                                        data.schedule && data.schedule.length > 0 ? 
                                             <ol>
                                                 {
                                                     data.schedule.map((dt, idxHs) => (
-                                                        <li>For {dt.schedule_time[0].day} {dt.schedule_time[0].category} at {dt.schedule_time[0].time}</li>
+                                                        <li key={idxHs}>For {dt.schedule_time[0].day} {dt.schedule_time[0].category} at {dt.schedule_time[0].time}</li>
                                                     ))
                                                 }
                                             </ol>
@@ -287,7 +288,7 @@ export default function PostConsume() {
                 }
             },
             (error) => { 
-                if(getLocal(ctx + "_sess") !== undefined){
+                if(getLocal(ctx + "_sess") !== null){
                     setItem(JSON.parse(getLocal(ctx + "_sess")))
                 } else {
                     setError(error)
@@ -300,14 +301,11 @@ export default function PostConsume() {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
         return (
             <div className='container-fluid p-3'>
-                <h2>Add Consume</h2>
                 <h5>About Consume</h5>
                 <div className="form-floating">
                     <input type="text" className="form-control" ref={consumeNameRef} onBlur={(e) => handleConsumeName(e.target.value)} list="consume_name_list"></input>
@@ -349,7 +347,7 @@ export default function PostConsume() {
                             <select className="form-select" id="floatingSelect" ref={consumeFromRef} onChange={(e) => setConsumeFrom(e.target.value)} aria-label="Floating label select example">
                                 {
                                     consumeFromTokens.map(dt => (
-                                        <option value={dt}>{dt}</option>
+                                        <option value={dt} key={dt}>{dt}</option>
                                     ))
                                 }
                             </select>
@@ -361,7 +359,7 @@ export default function PostConsume() {
                             <select className="form-select" id="floatingSelect" ref={consumeTypeRef} onChange={(e) => setConsumeType(e.target.value)} aria-label="Floating label select example">
                                 {
                                     consumeTypeTokens.map(dt => (
-                                        <option value={dt}>{dt}</option>
+                                        <option value={dt} key={dt}>{dt}</option>
                                     ))
                                 }
                             </select>
@@ -436,7 +434,7 @@ export default function PostConsume() {
                         </div>
                     </div>
                 </div>
-                <button className='btn btn-success mt-3' ref={paymentMethodRef} onClick={handleSubmit}><FontAwesomeIcon icon={faFloppyDisk}/> {paymentMethod === "Gift" || paymentMethod === "Free" ? "Save Consume":"Save Consume & Payment"}</button>
+                <button className='btn btn-primary mt-3' ref={paymentMethodRef} onClick={handleSubmit}><FontAwesomeIcon icon={faFloppyDisk}/> {paymentMethod === "Gift" || paymentMethod === "Free" ? "Save Consume":"Save Consume & Payment"}</button>
             </div>
         )
     }

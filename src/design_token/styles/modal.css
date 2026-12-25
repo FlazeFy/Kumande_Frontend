@@ -1,14 +1,47 @@
-.swal2-popup {
-    border: var(--spaceMini) solid var(--primaryColor) !important;
-    border-radius: var(--roundedLG);
+.modal {
+    color: var(--darkColor);
 }
-.swal2-confirm {
-    background: var(--successBG) !important;
+.modal-content {
+    border: 0;
+    border-radius: var(--roundedCard);
 }
-.swal2-confirm:hover {
-    background: var(--successDarkBG) !important;
+.modal-header {
+    padding: 22px 24px 6px;
+    border: 0;
+    align-items: center;
+    justify-content: space-between;
+}
+.modal-title {
+    font-size: 20px;
+}
+.modal-footer {
+    border: 0;
+}
+.modal-backdrop {
+    --bs-backdrop-bg: var(--blackColor);
 }
 
-.modal {
-    color: var(--blackColor);
+/* Sweet Alert */
+.swal2-popup {
+    border-radius: var(--roundedCard) !important;
+    font-family: inherit !important;
+    color: var(--darkColor) !important;
+}
+.swal2-title {
+    font-size: 24px !important;
+    font-weight: 600 !important;
+    color: var(--blackColor) !important;
+}
+.swal2-styled {
+    min-height: 46px;
+    padding-inline: 26px !important;
+    border-radius: var(--roundedPill) !important;
+    font-weight: 500 !important;
+}
+.swal2-styled.swal2-confirm {
+    background: var(--blackColor) !important;
+}
+.swal2-styled.swal2-cancel {
+    background: var(--canvasBG) !important;
+    color: var(--blackColor) !important;
 }

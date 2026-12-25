@@ -5,6 +5,7 @@ import { getTodayDate } from '../../../modules/helpers/generator'
 import { getLocal, storeLocal } from '../../../modules/storages/local'
 import ComponentAlertBox from '../../../molecules/alert_box'
 import ComponentLineChart from '../../../molecules/line_chart'
+import ComponentLoading from '../../../atoms/loading'
 
 export default function GetTotalDailyCal({ctx, filter_name}) {
     //Initial variable
@@ -35,7 +36,7 @@ export default function GetTotalDailyCal({ctx, filter_name}) {
                 storeLocal(ctx + "_sess",JSON.stringify(item))             
             },
             (error) => {
-                if(getLocal(ctx + "_sess") !== undefined){
+                if(getLocal(ctx + "_sess") !== null){
                     setIsLoaded(true)
                     setItems(JSON.parse(getLocal(ctx + "_sess")))
                 } else {
@@ -50,14 +51,12 @@ export default function GetTotalDailyCal({ctx, filter_name}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
         return (
-            <div className='container shadow p-3'> 
-                <h2>{getCleanTitleFromCtx(ctx)}</h2>
+            <div className='container h-100 p-3'> 
+                <h2 className='card-title'>{getCleanTitleFromCtx(ctx)}</h2>
                 <ComponentLineChart items={items} filter_name={null}/>
             </div>
         )

@@ -14,7 +14,7 @@ export default function ComponentContainerTag(props) {
             <div className='d-flex justify-content-between'>
                 <ComponentText text_type="sub_heading" body={props.container_title}/>
                 {
-                    props.is_editable && <button className='btn btn-primary py-0'><FontAwesomeIcon icon={faEdit}/></button>
+                    props.is_editable && <button className='btn btn-light py-1 px-3'><FontAwesomeIcon icon={faEdit}/></button>
                 }
             </div>
             {

@@ -1,6 +1,5 @@
 import * as React from "react"
-import ComponentLeftNavbarToggle from "../../atoms/navbar_toggle"
-import ComponentLeftNavbar from "../../organisms/left_navbar"
+import ComponentPageLayout from "../../organisms/page_layout"
 import GetBodyData from "./usecases/get_body_data"
 import GetConsumeData from "./usecases/get_consume_data"
 import GetMyProfile from "./usecases/get_my_profile"
@@ -8,32 +7,26 @@ import GetPaymentData from "./usecases/get_payment_data"
 
 const ProfilePage = () => {
   return (
-    <main>
-      <div className="wrapper d-flex align-items-stretch">
-        <ComponentLeftNavbar active="profile"/>
-        <div id="content" className="p-4 p-md-5">
-          <ComponentLeftNavbarToggle/>
-          <div id="content-body">
-            <div className="d-block mx-auto" style={{maxWidth:"1080px"}}>
-              <div className="row">
-                <div className="col-lg-4">
-                  <GetPaymentData ctx="get_spending_data"/>
-                </div>
-                <div className="col-lg-4">
-                  <GetBodyData ctx="get_body_data"/>
-                </div>
-                <div className="col-lg-4">
-                  <GetConsumeData ctx="get_consume_data"/>
-                </div>
-                <div className="col-lg-6">
-                  <GetMyProfile ctx="get_my_profile"/>
-                </div>
-              </div>
+    <ComponentPageLayout active="profile" title="Profile" caption="Your account and a summary of your data.">
+      <div className="row g-3">
+        <div className="col-lg-5">
+          <GetMyProfile ctx="get_my_profile"/>
+        </div>
+        <div className="col-lg-7">
+          <div className="row g-3">
+            <div className="col-md-6">
+              <GetPaymentData ctx="get_spending_data"/>
+            </div>
+            <div className="col-md-6">
+              <GetConsumeData ctx="get_consume_data"/>
+            </div>
+            <div className="col-12">
+              <GetBodyData ctx="get_body_data"/>
             </div>
           </div>
         </div>
       </div>
-    </main>
+    </ComponentPageLayout>
   )
 }
 

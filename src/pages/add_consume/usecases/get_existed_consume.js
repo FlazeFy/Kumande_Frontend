@@ -4,6 +4,7 @@ import { getLocal } from '../../../modules/storages/local'
 import { useState, useEffect } from "react"
 import ComponentAlertBox from '../../../molecules/alert_box'
 import { getCleanTitleFromCtx } from '../../../modules/helpers/converter'
+import ComponentLoading from '../../../atoms/loading'
 
 export default function GetExistedConsume({ctx}) {
     //Initial variable
@@ -25,7 +26,7 @@ export default function GetExistedConsume({ctx}) {
                 setItem(result.data) 
             },
             (error) => {
-                if(getLocal(ctx + "_sess") !== undefined){
+                if(getLocal(ctx + "_sess") !== null){
                     setIsLoaded(true)
                     setItem(JSON.parse(getLocal(ctx + "_sess")))
                 } else {
@@ -40,9 +41,7 @@ export default function GetExistedConsume({ctx}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
         return (
@@ -50,7 +49,7 @@ export default function GetExistedConsume({ctx}) {
                 {
                     item ?
                         item.map((elmt, index) => (
-                            <option value={elmt.slug_name}>{elmt.consume_name}</option>
+                            <option value={elmt.slug_name} key={elmt.slug_name}>{elmt.consume_name}</option>
                         ))
                     :
                         <></>

@@ -1,10 +1,7 @@
 import React from 'react'
-import { isMobile } from '../../../modules/helpers/validator'
 import { storeLocal, getLocal } from '../../../modules/storages/local'
 
 export default function FilterConsumeLimit(props) {
-    const is_mobile = isMobile()
-
     const toogle = (val) => {
         storeLocal("Table_limit_all_consume",val) 
         props.onchange()
@@ -13,8 +10,8 @@ export default function FilterConsumeLimit(props) {
     const selectedConsumeLimit = getLocal("Table_limit_all_consume")
 
     return (
-        <div className={is_mobile ? "form-floating mb-3":"form-floating mb-3 ms-3"}>
-            <select className="form-select" defaultValue={selectedConsumeLimit} id="floatingSelect" style={{minWidth:"150px"}} onChange={(e) => toogle(e.target.value)} aria-label="Floating label select example">
+        <div className="form-floating">
+            <select className="form-select" defaultValue={selectedConsumeLimit} id="floatingSelect" onChange={(e) => toogle(e.target.value)} aria-label="Floating label select example">
                 <option value="10">10</option>
                 <option value="25">25</option>
                 <option value="50">50</option>

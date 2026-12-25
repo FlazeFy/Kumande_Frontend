@@ -1,24 +1,33 @@
 /* Default Text */
 a {
-    text-decoration: none !important;
+    text-decoration: none;
+    color: var(--blackColor);
+}
+p a, li > a.link-inline, .link-inline {
+    text-decoration: underline;
+    text-decoration-color: var(--primaryColor);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
 }
 
 /* Informative Text */
 .err-msg {
+    display: block;
     font-weight: 500;
-    font-style: italic;
     font-size: var(--textMD);
+    color: var(--dangerInkColor);
 }
-label.input{
+label.input {
     float: left;
-    font-size: var(--textLG);
-    margin-bottom: 2px;
+    margin-bottom: 6px;
+    font-size: var(--textXMD);
     font-weight: 500;
+    color: var(--blackColor);
 }
-label.error{
-    font-size: var(--textXSM);
-    color: #D5534C;
+label.error {
     margin: 0;
+    font-size: var(--textSM);
+    color: var(--dangerInkColor);
 }
 
 /* Tag Module */
@@ -26,17 +35,45 @@ label.error{
     display: block;
     margin-right: var(--spaceXXSM);
     margin-bottom: var(--spaceXXSM);
-    background: var(--primaryColor);
-    color: var(--whiteColor) !important;
-    font-size: var(--textXMD);
-    padding: var(--spaceXXSM) var(--spaceSM);
-    border-radius: var(--roundedMD);
+    padding: 4px 14px;
+    border-radius: var(--roundedPill);
+    background: var(--primaryMistBG);
+    font-size: var(--textMD);
+    font-weight: 500;
+    text-decoration: none;
+}
+.tag-filter-holder .alert {
+    width: 100%;
+    margin: 4px 0 0 !important;
+    padding: 8px 14px;
 }
 
 /* Main Text BS5 */
 .text-primary {
-    color: var(--primaryColor) !important;
+    color: var(--blackColor) !important;
 }
 .text-danger {
-    color: var(--dangerBG) !important;
+    color: var(--dangerInkColor) !important;
 }
+.text-danger svg {
+    color: var(--dangerBG);
+}
+.text-secondary {
+    color: var(--darkColor) !important;
+}
+.text-success {
+    color: var(--successInkColor) !important;
+}
+
+/* Alert */
+.alert {
+    border: 0;
+    border-radius: 20px;
+    color: var(--blackColor);
+}
+.alert h4 {
+    font-size: 16px;
+}
+.alert-danger { background: var(--dangerMistBG); }
+.alert-warning { background: var(--warningMistBG); }
+.alert-success { background: var(--successMistBG); }

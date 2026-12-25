@@ -8,6 +8,7 @@ import { getCleanTitleFromCtx } from '../../../modules/helpers/converter'
 // Modules
 import { getLocal, storeLocal } from '../../../modules/storages/local'
 import ComponentAlertBox from '../../../molecules/alert_box'
+import ComponentLoading from '../../../atoms/loading'
 
 export default function GetConsumeData({ctx}) {
     //Initial variable
@@ -31,7 +32,7 @@ export default function GetConsumeData({ctx}) {
                 storeLocal(ctx + "_sess",JSON.stringify(item))             
             },
             (error) => {
-                if(getLocal(ctx + "_sess") !== undefined){
+                if(getLocal(ctx + "_sess") !== null){
                     setIsLoaded(true)
                     setItem(JSON.parse(getLocal(ctx + "_sess")))
                 } else {
@@ -46,9 +47,7 @@ export default function GetConsumeData({ctx}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
         return (

@@ -2,7 +2,8 @@
 import React, { useCallback } from 'react'
 import { useState, useEffect } from "react"
 import { getLocal } from '../../../../modules/storages/local'
-import ComponentRadialChart from '../../../../molecules/radial_chart'
+import ComponentSegmentBar from '../../../../molecules/segment_bar'
+import ComponentVitalCard from '../../../../molecules/vital_card'
 import { convertDatetime, getCleanTitleFromCtx, ucFirstWord } from '../../../../modules/helpers/converter'
 import GetManageBody from './get_manage_body'
 import Swal from 'sweetalert2'
@@ -11,8 +12,14 @@ import GetDataTable from '../../../../modules/templates/get_data_table'
 import { faTriangleExclamation } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import ComponentTextMessageNoData from '../../../../atoms/text_message_no_data'
-import ComponentBreakLine from '../../../../atoms/breakline'
 import ComponentAlertBox from '../../../../molecules/alert_box'
+import ComponentLoading from '../../../../atoms/loading'
+
+const getLevelChip = (level) => {
+    const tone = level === 'Very Low' ? 'calm' : level === 'Low' ? 'good' : level === 'Moderate' ? 'warning' : 'danger'
+
+    return <span className={`level-chip is-${tone}`}>{level}</span>
+}
 
 export default function GetMyBodyInfo({ctx}) {
     //Initial variable
@@ -55,7 +62,7 @@ export default function GetMyBodyInfo({ctx}) {
                 icon: 'error',
             });
     
-            if (getLocal(ctx + "_sess") !== undefined) {
+            if (getLocal(ctx + "_sess") !== null) {
                 const sessionData = JSON.parse(getLocal(ctx + "_sess"))
                 setIsLoaded(true)
                 setItems(sessionData)
@@ -142,33 +149,15 @@ export default function GetMyBodyInfo({ctx}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
-        let bmi_status
-        let glucose_status
-        let gout_status
-        let cholesterol_status
-        let top_gout
-        let bottom_gout
-        let systolic_status
-        let diastolic_status
-        let systolic
-        let diastolic
-
         const columnsBloodPreasure = [
             { name: 'Consume Name', selector: row => ucFirstWord(row.consume_name), sortable: true },
             { name: 'Calorie', selector: row => `${row.calorie} Cal`, sortable: true },
             { name: 'Sodium / 100 g', selector: row => `${row.sodium} mg`, sortable: true },
             { name: 'Status', selector: row => 
-                <div className={
-                    row.sodium_status === 'Very Low' ? 'bgd-primary rounded-pill text-center text-white py-2 px-3' :
-                    row.sodium_status === 'Low' ? 'bgd-success rounded-pill text-center text-white py-2 px-3' :
-                    row.sodium_status === 'Moderate' ? 'bgd-warning rounded-pill text-center text-white py-2 px-3' : 
-                    'bgd-danger rounded-pill text-center text-white py-2 px-3'
-                }>{row.sodium_status}</div>, 
+                getLevelChip(row.sodium_status),
                 sortable: true 
             },
         ];
@@ -177,32 +166,17 @@ export default function GetMyBodyInfo({ctx}) {
             { name: 'Calorie', selector: row => `${row.calorie} Cal`, sortable: true },
             { name: 'Sugar / 100 g', selector: row => `${row.sugar} g`, sortable: true },
             { name: 'Sugar Status', selector: row => 
-                <div className={
-                    row.sugar_status === 'Very Low' ? 'bgd-primary rounded-pill text-center text-white py-2 px-3' :
-                    row.sugar_status === 'Low' ? 'bgd-success rounded-pill text-center text-white py-2 px-3' :
-                    row.sugar_status === 'Moderate' ? 'bgd-warning rounded-pill text-center text-white py-2 px-3' : 
-                    'bgd-danger rounded-pill text-center text-white py-2 px-3'
-                }>{row.sugar_status}</div>, 
+                getLevelChip(row.sugar_status),
                 sortable: true 
             },
             { name: 'Carbohydrates / 100 g', selector: row => `${row.carbohydrate} g`, sortable: true },
             { name: 'Carbohydrates Status', selector: row => 
-                <div className={
-                    row.carbohydrate_status === 'Very Low' ? 'bgd-primary rounded-pill text-center text-white py-2 px-3' :
-                    row.carbohydrate_status === 'Low' ? 'bgd-success rounded-pill text-center text-white py-2 px-3' :
-                    row.carbohydrate_status === 'Moderate' ? 'bgd-warning rounded-pill text-center text-white py-2 px-3' : 
-                    'bgd-danger rounded-pill text-center text-white py-2 px-3'
-                }>{row.carbohydrate_status}</div>, 
+                getLevelChip(row.carbohydrate_status),
                 sortable: true 
             },
             { name: 'Dietary Fiber / 100 g', selector: row => `${row.dietary_fiber} g`, sortable: true },
             { name: 'Dietary Fiber Status', selector: row => 
-                <div className={
-                    row.dietary_fiber_status === 'Very Low' ? 'bgd-primary rounded-pill text-center text-white py-2 px-3' :
-                    row.dietary_fiber_status === 'Low' ? 'bgd-success rounded-pill text-center text-white py-2 px-3' :
-                    row.dietary_fiber_status === 'Moderate' ? 'bgd-warning rounded-pill text-center text-white py-2 px-3' : 
-                    'bgd-danger rounded-pill text-center text-white py-2 px-3'
-                }>{row.dietary_fiber_status}</div>, 
+                getLevelChip(row.dietary_fiber_status),
                 sortable: true 
             },
         ];
@@ -211,261 +185,113 @@ export default function GetMyBodyInfo({ctx}) {
             { name: 'Calorie', selector: row => `${row.calorie} Cal`, sortable: true },
             { name: 'Saturated Fats / 100 g', selector: row => `${row.saturated_fats} g`, sortable: true },
             { name: 'Status', selector: row => 
-                <div className={
-                    row.saturated_fats_status === 'Very Low' ? 'bgd-primary rounded-pill text-center text-white py-2 px-3' :
-                    row.saturated_fats_status === 'Low' ? 'bgd-success rounded-pill text-center text-white py-2 px-3' :
-                    row.saturated_fats_status === 'Moderate' ? 'bgd-warning rounded-pill text-center text-white py-2 px-3' : 
-                    'bgd-danger rounded-pill text-center text-white py-2 px-3'
-                }>{row.saturated_fats_status}</div>, 
+                getLevelChip(row.saturated_fats_status),
                 sortable: true 
             },
         ];
 
-        if(items){
-            // BMI Status (Source : CDC)
-            bmi_status = items.bmi >= 30.0 ? 'Obesity' : 
-                items.bmi >= 25.0 ? 'Overweight':
-                items.bmi >= 18.5 ? 'Healthy Weight':
-                'Underweight'
+        // Null when it was never measured, or zero in the older data
+        const bmi = Number(items?.bmi) || null
+        const glucose = Number(items?.blood_glucose) || null
+        const gout = Number(items?.gout) || null
+        const cholesterol = Number(items?.cholesterol) || null
+        const [systolic, diastolic] = (items?.blood_pressure ?? '').split('/').map(Number)
 
-            // Glucose Status : Fasting (Source : CDC)
-            glucose_status = items.blood_glucose >= 126 ? 'Diabetes' :
-                items.blood_glucose >= 100 ? 'Prediabetes' :
-                items.blood_glucose >= 70 ? 'Normal' :
-                'Low'
+        // BMI Status (Source : CDC)
+        const bmi_status = bmi >= 30.0 ? 'Obesity' : 
+            bmi >= 25.0 ? 'Overweight':
+            bmi >= 18.5 ? 'Healthy Weight':
+            'Underweight'
 
-            // Gout Status : Fasting (Source : https://www.medicalnewstoday.com/articles/uric-acid-level)
-            gout_status = 
-            items.gender === 'male' ?
-                items.gout > 7.0 ? 'High' :
-                    items.gout >= 2.5 ? 'Normal' :
-                    'Low'
-            : items.gender === 'female' ?
-                items.gout > 6.0 ? 'High' :
-                items.gout >= 1.5 ? 'Normal' :
-                'Low' : ''
+        // Glucose Status : Fasting (Source : CDC)
+        const glucose_status = glucose >= 126 ? 'Diabetes' :
+            glucose >= 100 ? 'Prediabetes' :
+            glucose >= 70 ? 'Normal' :
+            'Low'
 
-            // Total Cholesterol Status (Source : https://www.healthline.com/health/high-cholesterol/levels-by-age#adults)
-            // by gender
-            cholesterol_status = items.cholesterol >= 240 ? 'High' :
-                items.cholesterol >= 200 ? 'Pre-High' :
-                items.cholesterol >= 120 ? 'Normal' :
-                'Low'
+        // Gout Status : Fasting (Source : https://www.medicalnewstoday.com/articles/uric-acid-level)
+        const top_gout = items?.gender === 'male' ? 7.0 : 6.0
+        const bottom_gout = items?.gender === 'male' ? 2.5 : 1.5
+        const gout_status = gout > top_gout ? 'High' :
+            gout >= bottom_gout ? 'Normal' :
+            'Low'
 
-            top_gout = items.gender === 'male' ? 7.0 : 6.0
-            bottom_gout = items.gender === 'male' ? 2.5 : 1.5
+        // Total Cholesterol Status (Source : https://www.healthline.com/health/high-cholesterol/levels-by-age#adults)
+        // by gender
+        const cholesterol_status = cholesterol >= 240 ? 'High' :
+            cholesterol >= 200 ? 'Pre-High' :
+            cholesterol >= 120 ? 'Normal' :
+            'Low'
 
-            // Blood Preasure (Source : https://www.health.harvard.edu/heart-health/reading-the-new-blood-pressure-guidelines)
-            const blood_pressure_split = items.blood_pressure.split('/')
-            systolic = blood_pressure_split[0]
-            diastolic = blood_pressure_split[1]
+        // Blood Preasure (Source : https://www.health.harvard.edu/heart-health/reading-the-new-blood-pressure-guidelines)
+        const systolic_status = systolic > 140 ? 'High' :
+            systolic > 120 ? 'Pre-High' :
+            systolic > 90 ? 'Normal' : 'Low'
+        const diastolic_status = diastolic > 90 ? 'High' :
+            diastolic > 80 ? 'Pre-High' :
+            diastolic > 60 ? 'Normal' : 'Low'
 
-            systolic_status = systolic > 140 ? 'High' :
-                systolic > 120 ? 'Pre-High' :
-                systolic > 90 ? 'Normal' : 'Low'
+        const getTone = (status) => 
+            ['High', 'Diabetes', 'Obesity'].includes(status) ? 'danger' :
+            ['Normal', 'Healthy Weight'].includes(status) ? 'good' : 'warning'
+        const getPosition = (val, bottom, top) => (val - bottom) / (top - bottom) * 100
 
-            diastolic_status = diastolic > 90 ? 'High' :
-                diastolic > 80 ? 'Pre-High' :
-                diastolic > 60 ? 'Normal' : 'Low'
-        }
+        // The card shows the more severe of the two
+        const severity = ['good', 'warning', 'danger']
+        const pressure_status = severity.indexOf(getTone(diastolic_status)) > severity.indexOf(getTone(systolic_status)) ? diastolic_status : systolic_status
+
+        const analyzes = [
+            { title: 'Blood Pressure', data: itemsBloodPreasure, columns: columnsBloodPreasure },
+            { title: 'Glucose', data: itemsBloodGlucose, columns: columnsBloodGlucose },
+            { title: 'Gout', data: itemsGout, columns: columnsGout }
+        ].filter(dt => dt.data)
 
         return (
-            <div className='row pt-2'>
-                <div className='d-flex justify-content-between mb-2'>
+            <>
+                <div className='card-head'>
                     <div>
-                        <h4 className='mb-0'>My Body Info</h4>
-                        <p className='text-secondary text-end mb-3 pe-5' style={{fontSize:"var(--textMD)"}}>Last Updated at {items ? convertDatetime(items.created_at,'calendar'):''}</p>
+                        <h2 className='card-title'>My Body Info</h2>
+                        {items && <p className='card-caption'>Last Updated at {convertDatetime(items.created_at,'calendar')}</p>}
                     </div>
                     <GetManageBody ctx={"manage_body"}/>
                 </div>
-                <div className='row text-center px-3'>
-                    <div className='col-lg-12'>
-                        <button className={'box-reminder warning'} title='Configure the setting'>
-                            <div style={{width:"40px"}} className="pt-2">
-                                <FontAwesomeIcon icon={faTriangleExclamation} style={{fontSize:"calc(var(--textJumbo)*1.5)"}}/>
-                            </div>
-                            <div className='w-100 ms-3'>
-                                <p>{summaryCalorieAll}</p>
-                            </div>
-                        </button>
-                    </div>
-                    <div className='col-lg-12'>
-                        <div className='shadow rounded py-3 px-4 mb-4' style={{minHeight:"36vh"}}>
-                            <div className='row w-100'>
-                                <div className='col-lg-4'>
-                                    <h4 className='mb-0'>Blood Preasure</h4>
-                                    {
-                                        items ?
-                                            <>
-                                                <ComponentRadialChart custom={
-                                                    {
-                                                        type:'half',
-                                                        extra_desc: '',
-                                                        value: [systolic,diastolic]
-                                                    }
-                                                } val={[systolic - 70, diastolic - 40]} label={[`Systolic (${systolic_status})`,`Diastolic (${diastolic_status})`]}/>
-                                                {
-                                                    !summaryBloodPreasure ? 
-                                                        <span className='text-secondary text-center fst-italic'>- No Summary -</span>
-                                                    :
-                                                        <>
-                                                            <ComponentBreakLine length={1}/>
-                                                            <h5>Summary</h5>
-                                                            <p>{summaryBloodPreasure}</p>
-                                                        </>
-                                                }
-                                            </>
-                                        :   
-                                        <ComponentTextMessageNoData is_with_image={false}  message="No Data Found"/>
-                                    }
-                                </div>
-                                <div className='col-lg-8'>
-                                    <h4 className='mb-0'>Analyze</h4>
-                                    {
-                                        itemsBloodPreasure ?
-                                            <GetDataTable data={itemsBloodPreasure} columns={columnsBloodPreasure} />
-                                        : 
-                                            <ComponentTextMessageNoData is_with_image={false}  message="No Data Found"/>
-                                    }
-                                </div>
-                            </div>
+                {
+                    summaryCalorieAll &&
+                        <p className='vital-notice'><FontAwesomeIcon icon={faTriangleExclamation}/> {summaryCalorieAll}</p>
+                }
+                <div className='vital-grid'>
+                    <ComponentVitalCard title='Blood Pressure' status={pressure_status} tone={getTone(pressure_status)} value={systolic && diastolic ? `${systolic}/${diastolic}` : null}
+                        range='Normal up to 120/80 mmHg' summary={summaryBloodPreasure}>
+                        <div className='vital-pressure'>
+                            <p><span>Systolic</span> <b>{systolic}</b></p>
+                            <ComponentSegmentBar value={systolic} max={140} label={`Systolic ${systolic}, ${systolic_status}`} total={12}/>
+                            <p><span>Diastolic</span> <b>{diastolic}</b></p>
+                            <ComponentSegmentBar value={diastolic} max={90} label={`Diastolic ${diastolic}, ${diastolic_status}`} total={12}/>
                         </div>
-                    </div>
-                    <div className='col-lg-12'>
-                        <div className='shadow rounded py-3 px-4 mb-4' style={{minHeight:"36vh"}}>
-                            <div className='row w-100'>
-                                <div className='col-lg-4'>
-                                    <h4 className='mb-0'>Glucose</h4>
-                                    {
-                                        items.blood_glucose > 0 ?
-                                            <>
-                                                <ComponentRadialChart custom={
-                                                    {
-                                                        type:'half',
-                                                        extra_desc: '',
-                                                        value: items.blood_glucose+' mg/dL'
-                                                    }
-                                                } val={(items.blood_glucose - 70) / (126 - 70) * 100} label={glucose_status}/>
-                                                {
-                                                    !summaryBloodGlucose ? 
-                                                        <span className='text-secondary text-center fst-italic'>- No Summary -</span>
-                                                    :
-                                                        <>
-                                                            <ComponentBreakLine length={1}/>
-                                                            <h5>Summary</h5>
-                                                            <p>{summaryBloodGlucose}</p>
-                                                        </>
-                                                }
-                                            </>
-                                        :   
-                                            <ComponentTextMessageNoData is_with_image={false}  message="No Data Found"/>
-                                    }
-                                </div>
-                                <div className='col-lg-8'>
-                                    <h4 className='mb-0'>Analyze</h4>
-                                    {
-                                        itemsBloodGlucose ?
-                                            <GetDataTable data={itemsBloodGlucose} columns={columnsBloodGlucose} />
-                                        : 
-                                            <ComponentTextMessageNoData is_with_image={false}  message="No Data Found"/>
-                                    }
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div className='col-lg-12'>
-                        <div className='shadow rounded py-3 px-4 mb-4'>
-                            <div className='row w-100'>
-                                <div className='col-lg-4'>
-                                    <h4 className='mb-0'>Gout</h4>
-                                    {
-                                        items.gout > 0 ?
-                                        <>
-                                            <ComponentRadialChart custom={
-                                                    {
-                                                        type:'half',
-                                                        extra_desc: '',
-                                                        value: items.gout+' mg/dL'
-                                                    }
-                                                } val={(items.gout - bottom_gout) / (top_gout - bottom_gout) * 100} label={gout_status}/>
-                                            {
-                                                !summaryGout ? 
-                                                    <span className='text-secondary text-center fst-italic'>- No Summary -</span>
-                                                :
-                                                    <>
-                                                        <ComponentBreakLine length={1}/>
-                                                        <h5>Summary</h5>
-                                                        <p>{summaryGout}</p>
-                                                    </>
-                                            }
-                                        </>
-                                        :   
-                                            <ComponentTextMessageNoData is_with_image={false}  message="No Data Found"/>
-                                    }
-                                </div>
-                                <div className='col-lg-8'>
-                                    <h4 className='mb-0'>Analyze</h4>
-                                    {
-                                        itemsGout ?
-                                            <GetDataTable data={itemsGout} columns={columnsGout} />
-                                        : 
-                                            <ComponentTextMessageNoData is_with_image={false}  message="No Data Found"/>
-                                    }
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div className='col-lg-12'>
-                        <div className='shadow rounded py-3 px-4 mb-4' style={{height:"36vh"}}>
-                            <div className='row w-100'>
-                                <div className='col-lg-4'>
-                                    <h4 className='mb-0'>Cholesterol</h4>
-                                    {
-                                        items.cholesterol > 0 ?
-                                            <ComponentRadialChart custom={
-                                                {
-                                                    type:'half',
-                                                    extra_desc: '',
-                                                    value: items.cholesterol+' mg/dL'
-                                                }
-                                            } val={(items.cholesterol - 120) / (240 - 120) * 100} label={cholesterol_status}/>
-                                        :   
-                                            <ComponentTextMessageNoData is_with_image={false}  message="No Data Found"/>
-                                    }
-                                </div>
-                                <div className='col-lg-8'>
-                                    <h4 className='mb-0'>Analyze</h4>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div className='col-lg-12'>
-                        <div className='shadow rounded py-3 px-4 mb-4' style={{height:"40vh"}}>
-                            <div className='row w-100'>
-                                <div className='col-lg-4'>
-                                    <h4 className='mb-0'>Body Mass Index (BMI)</h4>
-                                    {
-                                        items.bmi ?
-                                        <   ComponentRadialChart custom={
-                                                {
-                                                    type:'half',
-                                                    extra_desc: '',
-                                                    value: items.bmi
-                                                }
-                                            } val={(items.bmi - 18.5) / (35.0 - 18.5) * 100} label={bmi_status}/>
-                                        :   
-                                            <ComponentTextMessageNoData is_with_image={false}  message="No Data Found"/>
-                                    }
-                                    <p className='mb-0 text-secondary' style={{fontSize:"var(--textMD)"}}>Last Updated at {items ? convertDatetime(items.calorie_updated,'calendar'):''}</p>
-                                </div>
-                                <div className='col-lg-8'>
-                                    <h4 className='mb-0'>Analyze</h4>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    </ComponentVitalCard>
+                    <ComponentVitalCard title='Glucose' status={glucose_status} tone={getTone(glucose_status)} value={glucose} unit='mg/dL'
+                        percentage={getPosition(glucose, 70, 126)} range='Normal 70 to 99 mg/dL' summary={summaryBloodGlucose}/>
+                    <ComponentVitalCard title='Gout' status={gout_status} tone={getTone(gout_status)} value={gout} unit='mg/dL'
+                        percentage={getPosition(gout, bottom_gout, top_gout)} range={`Normal ${bottom_gout} to ${top_gout} mg/dL`} summary={summaryGout}/>
+                    <ComponentVitalCard title='Cholesterol' status={cholesterol_status} tone={getTone(cholesterol_status)} value={cholesterol} unit='mg/dL'
+                        percentage={getPosition(cholesterol, 120, 240)} range='Normal 120 to 199 mg/dL'/>
+                    <ComponentVitalCard title='BMI' status={bmi_status} tone={getTone(bmi_status)} value={bmi} unit='kg/m²'
+                        percentage={getPosition(bmi, 18.5, 35.0)} range={items?.calorie_updated ? `Last Updated at ${convertDatetime(items.calorie_updated,'calendar')}` : 'Healthy 18.5 to 24.9'}/>
                 </div>
-            </div>
+                <h2 className='card-title mt-5'>What You Ate</h2>
+                <p className='card-caption mb-3'>How each meal relates to your numbers.</p>
+                {
+                    analyzes.length > 0 ?
+                        analyzes.map(dt => (
+                            <section className='vital-analyze' key={dt.title}>
+                                <h3 className='card-title'>{dt.title}</h3>
+                                <GetDataTable data={dt.data} columns={dt.columns}/>
+                            </section>
+                        ))
+                    :
+                        <ComponentTextMessageNoData is_with_image={false} message="No Analyze Found"/>
+                }
+            </>
         )
     }
 }

@@ -4,6 +4,7 @@ import ComponentBreakLine from '../atoms/breakline'
 import ComponentTextForm from '../atoms/text_form'
 import { getLocal } from '../modules/storages/local'
 import ComponentAlertBox from '../molecules/alert_box'
+import ComponentLoading from '../atoms/loading'
 
 export default function ComponentGetAllTag({url, cls, func}) {
     //Initial variable
@@ -28,7 +29,7 @@ export default function ComponentGetAllTag({url, cls, func}) {
                 setItems(result.data.data)        
             },
             (error) => {
-                if(getLocal("List_Tag_sess") !== undefined){
+                if(getLocal("List_Tag_sess") !== null){
                     setIsLoaded(true)
                     setItems(JSON.parse(getLocal("List_Tag_sess")))
                 } else {
@@ -55,9 +56,7 @@ export default function ComponentGetAllTag({url, cls, func}) {
         return <ComponentAlertBox message={error.message} type='danger' context={'get all tag'}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
         return (

@@ -11,6 +11,7 @@ import PostAllergic from './post_allergic'
 import ComponentTextMessageNoData from '../../../../atoms/text_message_no_data'
 import ComponentTextIcon from '../../../../atoms/text_icon'
 import ComponentAlertBox from '../../../../molecules/alert_box'
+import ComponentLoading from '../../../../atoms/loading'
 
 export default function GetAllergic({ctx}) {
     //Initial variable
@@ -48,7 +49,7 @@ export default function GetAllergic({ctx}) {
                 text: 'Something went wrong. Call the Admin!',
                 icon: 'error',
             })
-            if(getLocal(ctx + "_sess") !== undefined){
+            if(getLocal(ctx + "_sess") !== null){
                 setIsLoaded(true)
                 setItemsAllergic(JSON.parse(getLocal(ctx + "_sess")))
             } else {
@@ -169,9 +170,7 @@ export default function GetAllergic({ctx}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
         let total_found_allergic = 0
@@ -187,9 +186,9 @@ export default function GetAllergic({ctx}) {
 
         return (
             <>
-                <h5 className='mb-0'>Allergic</h5>
-                <p className='mb-2 text-secondary' style={{fontSize:"var(--textMD)"}}>Last Updated at {itemsAllergic ? convertDatetime(itemsAllergic[0].created_at,'calendar'):''}</p>
-                <div className='row px-3'>
+                <h2 className='card-title'>Allergic</h2>
+                {itemsAllergic && <p className='card-caption'>Last Updated at {convertDatetime(itemsAllergic[0].created_at,'calendar')}</p>}
+                <div className='row g-3 mt-1'>
                     <div className='col-12'>
                         <PostAllergic fetchAllergic={fetchAllergic} count={itemsAllergic ? itemsAllergic.length : 0} total_found={total_found_allergic}/>
                     </div>
@@ -197,8 +196,8 @@ export default function GetAllergic({ctx}) {
                         itemsAllergic ?     
                             itemsAllergic.map((dt, idx) => {
                                 return (
-                                    <div className='col-12' key={`item_allergic_${idx}`}>
-                                        <button className={dt.detected_on ? 'box-reminder':'box-reminder active'} data-bs-toggle="modal" data-bs-target={`#manageAllergic`} onClick={(e)=>openEditAllergicModal(dt)}
+                                    <div className='col-lg-6' key={`item_allergic_${idx}`}>
+                                        <button className={dt.detected_on ? 'box-reminder h-100 mb-0':'box-reminder h-100 mb-0 active'} data-bs-toggle="modal" data-bs-target={`#manageAllergic`} onClick={(e)=>openEditAllergicModal(dt)}
                                             title='Edit the Allergic'>
                                             <div style={{width:"40px"}} className="pt-2">
                                                 <FontAwesomeIcon icon={dt.detected_on ? faTriangleExclamation:faCheckCircle} style={{fontSize:"calc(var(--textJumbo)*1.5)"}}/>

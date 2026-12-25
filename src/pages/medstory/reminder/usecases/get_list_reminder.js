@@ -9,6 +9,7 @@ import Axios from 'axios'
 import PostListReminder from './post_reminder'
 import ComponentAlertBox from '../../../../molecules/alert_box'
 import { getCleanTitleFromCtx } from '../../../../modules/helpers/converter'
+import ComponentLoading from '../../../../atoms/loading'
 
 export default function GetListReminder({ctx}) {
     //Initial variable
@@ -30,7 +31,7 @@ export default function GetListReminder({ctx}) {
                 setItems(result.data) 
             },
             (error) => {
-                if(getLocal(ctx + "_sess") !== undefined){
+                if(getLocal(ctx + "_sess") !== null){
                     setIsLoaded(true)
                     setItems(JSON.parse(getLocal(ctx + "_sess")))
                 } else {
@@ -99,21 +100,19 @@ export default function GetListReminder({ctx}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
         return (
-            <div className='row pt-2'>
-                <h4>Reminder List</h4>
-                <div className='row'>
+            <div>
+                <h2 className='card-title mb-3'>Reminder List</h2>
+                <div className='row g-3'>
                     <PostListReminder fetchReminders={fetchReminders}/>
                     {
-                        items.map((dt, idx)=> {
+                        items && items.map((dt, idx)=> {
                             return (
                                 <div className='col-lg-6 col-md-6 col-sm-12' key={`reminder_item_${idx}`}>
-                                    <button className={dt.id_rel_reminder != null ? 'box-reminder active':'box-reminder'} onClick={dt.id_rel_reminder != null ? (e)=>handleClick('delete',dt.id_rel_reminder):(e)=>handleClick('post',dt.reminder_id)}
+                                    <button className={dt.id_rel_reminder != null ? 'box-reminder active h-100 mb-0':'box-reminder h-100 mb-0'} onClick={dt.id_rel_reminder != null ? (e)=>handleClick('delete',dt.id_rel_reminder):(e)=>handleClick('post',dt.reminder_id)}
                                         title={dt.id_rel_reminder != null ? 'Turn off the reminder':'Turn on the reminder'}>
                                         <div style={{width:"40px"}} className="pt-2">
                                             <FontAwesomeIcon icon={faClock} style={{fontSize:"calc(var(--textJumbo)*1.5)"}}/>

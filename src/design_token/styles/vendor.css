@@ -1,0 +1,89 @@
+/* Full Calendar */
+.fc {
+    --fc-border-color: var(--lineColor);
+    --fc-today-bg-color: var(--primaryMistBG);
+    --fc-event-bg-color: var(--primarySoftBG);
+    --fc-event-border-color: transparent;
+    --fc-event-text-color: var(--blackColor);
+}
+.fc .fc-toolbar-title {
+    font-size: 20px;
+}
+.fc .fc-button-primary {
+    min-height: 42px;
+    padding-inline: 16px;
+    border: 0;
+    border-radius: var(--roundedPill) !important;
+    background: var(--canvasBG);
+    color: var(--blackColor);
+    font-weight: 500;
+    text-transform: capitalize;
+}
+.fc .fc-button-primary:hover, .fc .fc-button-primary:not(:disabled):active {
+    background: var(--primarySoftBG);
+    color: var(--blackColor);
+}
+.fc .fc-button-primary:disabled {
+    background: var(--canvasBG);
+    color: var(--darkColor);
+}
+.fc .fc-button-group {
+    gap: 6px;
+}
+.fc .fc-scrollgrid {
+    border: 0;
+}
+.fc .fc-scrollgrid > * > tr > *, .fc .fc-scrollgrid td:last-child {
+    border-right: 0;
+    border-bottom: 0;
+}
+.fc .fc-col-header-cell {
+    padding-block: 10px;
+    border-inline: 0;
+    background: transparent;
+}
+.fc a {
+    color: var(--blackColor);
+    font-weight: 500;
+}
+.fc .fc-daygrid-event {
+    padding: 3px 8px;
+    border-radius: 10px;
+    font-size: var(--textSM);
+}
+@media (max-width: 575.98px) {
+    .fc .fc-daygrid-event {
+        padding: 2px;
+        font-size: 9px;
+    }
+    .fc .fc-toolbar {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+}
+
+/* Multi Range Slider */
+.multi-range-slider .bar-inner {
+    background: var(--primaryColor) !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+.multi-range-slider .bar-left, .multi-range-slider .bar-right {
+    background: var(--lineColor) !important;
+    box-shadow: none !important;
+}
+.multi-range-slider .thumb::before {
+    border: 3px solid var(--blackColor) !important;
+    box-shadow: none !important;
+}
+.multi-range-slider .ruler {
+    opacity: 0.35;
+}
+
+/* Apex Chart */
+.apexcharts-canvas text, .apexcharts-legend-text, .apexcharts-tooltip {
+    font-family: "Poppins", Arial, sans-serif !important;
+}
+.apexcharts-legend-text {
+    color: var(--darkColor) !important;
+}

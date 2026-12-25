@@ -127,8 +127,8 @@ export default function PostListReminder({fetchReminders}) {
     const [marker, setMarker] = useState(null)
     const Marker = ({text}) => (
         <div className='position-relative'>
-            <img src="https://maps.google.com/mapfiles/ms/icons/blue-dot.png" alt="https://maps.google.com/mapfiles/ms/icons/blue-dot.png" />
-            <h6 className='text-white text-center position-absolute' style={{width:"100px", left:"-30px"}}>{text}</h6>
+            <img src="https://maps.google.com/mapfiles/ms/icons/blue-dot.png" alt="" />
+            <h6 className='maps-label'>{text}</h6>
         </div>
     );
     const defaultProps = {
@@ -367,9 +367,9 @@ export default function PostListReminder({fetchReminders}) {
 
     return (
         <div className='col-lg-6 col-md-6 col-sm-12'>
-            <button className='btn-main' style={{height:"150px"}} data-bs-toggle="modal" data-bs-target={`#addReminder`} title={'Add reminder'}>
+            <button className='btn-main h-100' data-bs-toggle="modal" data-bs-target={`#addReminder`} title={'Add reminder'}>
                 <div className='ms-2 me-4'>
-                    <img style={{height:"140px",bottom:"0"}} src={'/icons/Reminder.png'} alt={'/icons/Reminder.png'}/>
+                    <img src={'/icons/Reminder.png'} alt=""/>
                 </div>
                 <div className='text-start py-4'>
                     <p className='mb-0'>Making a schedule but always forget to do it?</p>

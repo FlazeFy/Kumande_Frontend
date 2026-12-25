@@ -5,6 +5,7 @@ import GoogleMapReact from 'google-map-react'
 import { getLocal } from '../../../modules/storages/local'
 import ComponentAlertBox from '../../../molecules/alert_box'
 import { getCleanTitleFromCtx } from '../../../modules/helpers/converter'
+import ComponentLoading from '../../../atoms/loading'
 
 export default function GetMapsboard({ctx}) {
     //Initial variable
@@ -14,8 +15,8 @@ export default function GetMapsboard({ctx}) {
 
     const Marker = ({text}) => (
         <div className='position-relative'>
-            <img src="https://maps.google.com/mapfiles/ms/icons/blue-dot.png" alt="https://maps.google.com/mapfiles/ms/icons/blue-dot.png" />
-            <h6 className='text-white text-center position-absolute' style={{width:"100px", left:"-30px"}}>{text}</h6>
+            <img src="https://maps.google.com/mapfiles/ms/icons/blue-dot.png" alt="" />
+            <h6 className='maps-label'>{text}</h6>
         </div>
     );
 
@@ -42,7 +43,7 @@ export default function GetMapsboard({ctx}) {
                 }        
             },
             (error) => {
-                if(getLocal(ctx + "_sess") !== undefined){
+                if(getLocal(ctx + "_sess") !== null){
                     setIsLoaded(true)
                     setItems(JSON.parse(getLocal(ctx + "_sess")))
                 } else {
@@ -54,16 +55,14 @@ export default function GetMapsboard({ctx}) {
     },[ctx])
 
     if (error) {
-        return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
+        return <div className='page-frame'><ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/></div>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <div className='page-frame'><ComponentLoading/></div>
         )
     } else {
         return (
-            <div style={{ height: '100vh', width: '100%' }}>
+            <div className='maps-board'>
                 <GoogleMapReact
                     bootstrapURLKeys={{ key: "AIzaSyDXu2ivsJ8Hj6Qg1punir1LR2kY9Q_MSq8" }}
                     defaultCenter={defaultProps.center}

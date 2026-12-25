@@ -5,10 +5,14 @@ import { getTodayDate } from '../../../modules/helpers/generator'
 import Swal from 'sweetalert2'
 import { getLocal } from '../../../modules/storages/local'
 
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faFire } from '@fortawesome/free-solid-svg-icons'
+
 // Molecules
-import ComponentButtonContentImg from '../../../molecules/button_content_img'
+import ComponentSegmentBar from '../../../molecules/segment_bar'
 import ComponentAlertBox from '../../../molecules/alert_box'
-import { getCleanTitleFromCtx } from '../../../modules/helpers/converter'
+import { getCleanTitleFromCtx, getSingleData } from '../../../modules/helpers/converter'
+import ComponentLoading from '../../../atoms/loading'
 
 export default function GetFullfilCalorie({ctx}) {
     //Initial variable
@@ -28,7 +32,7 @@ export default function GetFullfilCalorie({ctx}) {
             .then(
             (result) => {
                 setIsLoaded(true)
-                setItem(result.data)        
+                setItem(getSingleData(result.data))        
             },
             (error) => {
                 Swal.fire({
@@ -36,7 +40,7 @@ export default function GetFullfilCalorie({ctx}) {
                     title: "Oops...",
                     text: "Something went wrong!",
                 })
-                if(getLocal(ctx + "_sess") !== undefined){
+                if(getLocal(ctx + "_sess") !== null){
                     setIsLoaded(true)
                     setItem(JSON.parse(getLocal(ctx + "_sess")))
                 } else {
@@ -51,16 +55,21 @@ export default function GetFullfilCalorie({ctx}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
-        return <div id='today-calorie-holder'>
-                <ComponentButtonContentImg button_title="Today Calories" icon_url='/icons/Calorie.png' button_content={
-                <h4 id="today_calories"><b>{item['total']}</b> / {item['target']} Cal</h4>
-            }/>
-        </div>
+        // total is null when nothing is logged today, target when the body data is empty
+        const total = parseInt(item?.total) || 0
+        const target = parseInt(item?.target) || 0
+
+        return (
+            <a className="card-box is-blue stat-tile" id="today-calorie-holder" href="/history">
+                <span className="card-icon is-white"><FontAwesomeIcon icon={faFire}/></span>
+                <h2 className="card-title">{ctx}</h2>
+                <p className="card-caption">{target === 0 ? 'Set your body data to get a target' : total > target ? `${total - target} Cal over your target` : `${target - total} Cal left for today`}</p>
+                <p className="card-value" id="today_calories">{total} / <small>{target} Cal</small></p>
+                <ComponentSegmentBar value={total} max={target} label="Calories today"/>
+            </a>
+        )
     }
 }
-  

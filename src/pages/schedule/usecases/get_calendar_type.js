@@ -9,7 +9,7 @@ export default function GetCalendarType(props) {
     const selectedCalendarType = getLocal("calendar_type_sess")
 
     return (
-        <div className="form-floating mb-3">
+        <div className="form-floating type-select">
             <select className="form-select" defaultValue={selectedCalendarType} id="floatingSelect" onChange={(e) => toogleStats(e.target.value)} aria-label="Floating label select example">
                 <option value="daily_total_spending">Total Spending</option>
                 <option value="daily_total_calorie">Total Calorie</option>

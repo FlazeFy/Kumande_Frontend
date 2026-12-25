@@ -7,10 +7,10 @@ import useSound from 'use-sound'
 import audioUrl from '../../../../public/digital-alarm-2-151919.mp3'
 import { getLocal } from '../../../modules/storages/local'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faHeart} from "@fortawesome/free-solid-svg-icons"
-import ComponentTextIcon from '../../../atoms/text_icon'
+import { faXmark} from "@fortawesome/free-solid-svg-icons"
 import ComponentAlertBox from '../../../molecules/alert_box'
 import { getCleanTitleFromCtx } from '../../../modules/helpers/converter'
+import ComponentLoading from '../../../atoms/loading'
 
 export default function GetSchedule({ctx, day, category}) {
     //Initial variable
@@ -30,13 +30,9 @@ export default function GetSchedule({ctx, day, category}) {
             .then(
             (result) => {
                 setIsLoaded(true)
-                let item = []
-                result.data.forEach(el => {
-                    if(el.schedule_time[0].category === category){
-                        item.push(el)
-                    }
-                });
-                setItems(item)        
+                // schedule_time is an object or an array of one, depends on the api version
+                const item = (result.data ?? []).filter(el => [].concat(el.schedule_time)[0].category === category)
+                setItems(item)
             },
             (error) => {   
                 Swal.fire({
@@ -44,7 +40,7 @@ export default function GetSchedule({ctx, day, category}) {
                     title: "Oops...",
                     text: "Something went wrong!",
                 })
-                if(getLocal(ctx + "_sess") !== undefined){
+                if(getLocal(ctx + "_sess") !== null){
                     setIsLoaded(true)
                     setItems(JSON.parse(getLocal(ctx + "_sess")))
                 } else {
@@ -100,9 +96,7 @@ export default function GetSchedule({ctx, day, category}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
         return (
@@ -113,17 +107,8 @@ export default function GetSchedule({ctx, day, category}) {
                         <h5 className='text-start'>Assigned Consume</h5>
                         {
                             items.map((elmt,idx) => (
-                                <button key={'assigned_consume_'+idx} className='btn btn-tag-removed' data-bs-dismiss="modal" title='Click to remove from schedule' onClick={(e)=>removeConsume(elmt.id, elmt.schedule_consume)}>
-                                    <div className='d-flex justify-content-between mb-1'>
-                                        <div>
-                                        {elmt.is_favorite === 1 ? (
-                                            <FontAwesomeIcon icon={faHeart} className='me-2 text-danger' size='lg' title='Favorite'/>
-                                        ) : (
-                                            <></>
-                                        )}
-                                        <ComponentTextIcon text_style={{fontWeight:500,fontSize:"var(--textLG)"}} text_type={elmt.consume_type} body={elmt.schedule_consumee}/>
-                                        </div>
-                                    </div>
+                                <button key={'assigned_consume_'+idx} className='btn btn-tag-removed' data-bs-dismiss="modal" title='Click to remove from schedule' onClick={(e)=>removeConsume(elmt.id, elmt.schedule_consume ?? elmt.consume_name)}>
+                                    {elmt.schedule_consume ?? elmt.consume_name} <FontAwesomeIcon icon={faXmark}/>
                                 </button>
                             ))
                         }

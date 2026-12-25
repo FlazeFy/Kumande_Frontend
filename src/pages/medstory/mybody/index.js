@@ -1,25 +1,16 @@
 import * as React from "react"
-import ComponentLeftNavbarToggle from "../../../atoms/navbar_toggle"
-import ComponentLeftNavbar from "../../../organisms/left_navbar"
+import ComponentPageLayout from "../../../organisms/page_layout"
 import ComponentMedstorySubNav from "../../../organisms/medstory_subnav"
 import GetMyBodyInfo from "./usecases/get_my_body_info"
 
 const MedstoryPage = () => {
   return (
-    <main>
-      <div className="wrapper d-flex align-items-stretch">
-        <ComponentLeftNavbar active="medstory"/>
-        <div id="content" className="p-4 p-md-5">
-          <ComponentLeftNavbarToggle/>
-          <div id="content-body">
-            <ComponentMedstorySubNav active={"mybody"}/>
-            <div className="nav-sub content">
-              <GetMyBodyInfo ctx={"my_body_info"}/>
-            </div>
-          </div>
-        </div>
+    <ComponentPageLayout active="medstory" title="MedStory" caption="Your latest body data, and how your meals relate to it.">
+      <ComponentMedstorySubNav active="mybody"/>
+      <div className="page-panel">
+        <GetMyBodyInfo ctx="my_body_info"/>
       </div>
-    </main>
+    </ComponentPageLayout>
   )
 }
 

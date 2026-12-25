@@ -11,6 +11,7 @@ import Axios from 'axios'
 import $ from 'jquery'
 import ComponentBodyBoxDashboard from '../../../../organisms/container_body_info'
 import ComponentAlertBox from '../../../../molecules/alert_box'
+import ComponentLoading from '../../../../atoms/loading'
 
 export default function GetManageBody({ctx}) {
     //Initial variable
@@ -48,9 +49,9 @@ export default function GetManageBody({ctx}) {
             .then(
             (result) => {
                 setIsLoaded(true)
-                setItemsBodyInfo(result.data.body_info) 
-                setItemsCalorie(result.data.calorie) 
-                setItemsDashboard(result.data.dashboard)
+                setItemsBodyInfo(result.data?.body_info ?? []) 
+                setItemsCalorie(result.data?.calorie ?? []) 
+                setItemsDashboard(result.data?.dashboard ?? result.data?.max_min_body_info ?? {})
             },
             (error) => {
                 setError(error)
@@ -257,14 +258,12 @@ export default function GetManageBody({ctx}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
         return (
             <>
-                <button className='btn btn-primary mb-2' onClick={fetchManageBody}
+                <button className='btn btn-primary' onClick={fetchManageBody}
                     data-bs-toggle="modal" data-bs-target={"#manageBodyModal"}>
                     <FontAwesomeIcon icon={faClockRotateLeft}/> See History
                 </button>
@@ -296,7 +295,7 @@ export default function GetManageBody({ctx}) {
                                 <hr></hr>
                                 <div className='row'>
                                     <div className='col-lg-7 col-md-6 col-sm-12'>
-                                        <table className="table table-bordered table-click">
+                                        <div className="table-scroll"><table className="table table-click">
                                             <thead>
                                                 <tr>
                                                     <th scope="col">
@@ -307,7 +306,7 @@ export default function GetManageBody({ctx}) {
                                                                 'To Deleted'
                                                         }
                                                     </th>
-                                                    <th scope="col">Blood Preasure</th>
+                                                    <th scope="col">Blood Pressure</th>
                                                     <th scope="col">Glucose</th>
                                                     <th scope="col">Gout</th>
                                                     <th scope="col">Cholesterol</th>
@@ -337,7 +336,7 @@ export default function GetManageBody({ctx}) {
                                                 {
                                                     showInputRow && (
                                                         <tr className='tr-form'>
-                                                            <td><button className='bgd-success border-0 w-100 text-white'><FontAwesomeIcon icon={faDroplet}/> Check</button></td>
+                                                            <td><button className='btn btn-success w-100'><FontAwesomeIcon icon={faDroplet}/> Check</button></td>
                                                             <td><input aria-label="Blood Pressure" type="text" className="form-control" onChange={(e)=>setBloodPressure(e.target.value)}/></td>
                                                             <td><input aria-label="Glucose" type="number" className="form-control" onChange={(e)=>setGlucose(e.target.value)}/></td>
                                                             <td><input aria-label="Gout" type="number" className="form-control" onChange={(e)=>setGout(e.target.value)}/></td>
@@ -350,37 +349,37 @@ export default function GetManageBody({ctx}) {
                                                         !showInputRow ? 
                                                             <tr>
                                                                 <td colSpan={1}>
-                                                                    <button className='btn btn-danger w-100' style={{borderRadius:"0"}} onClick={(e) => handleToogleDelete('body_info')}><FontAwesomeIcon icon={faTrash}/> Delete</button>
+                                                                    <button className='btn btn-danger w-100' onClick={(e) => handleToogleDelete('body_info')}><FontAwesomeIcon icon={faTrash}/> Delete</button>
                                                                 </td>
                                                                 <td colSpan={4}>
-                                                                    <button className='btn btn-success w-100' style={{borderRadius:"0"}} onClick={handleAddNewTestClick}><FontAwesomeIcon icon={faPlus}/> Add New Test</button>
+                                                                    <button className='btn btn-success w-100' onClick={handleAddNewTestClick}><FontAwesomeIcon icon={faPlus}/> Add New Test</button>
                                                                 </td>
                                                             </tr>
                                                         :
                                                             <tr>
                                                                 <td colSpan={1}>
-                                                                    <button className='btn btn-danger w-100' style={{borderRadius:"0"}} onClick={cancelAddTest}><FontAwesomeIcon icon={faXmark}/> Cancel</button>
+                                                                    <button className='btn btn-danger w-100' onClick={cancelAddTest}><FontAwesomeIcon icon={faXmark}/> Cancel</button>
                                                                 </td>
                                                                 <td colSpan={4}>
-                                                                    <button className='btn btn-success w-100' style={{borderRadius:"0"}} onClick={handleSubmitBodyInfo}><FontAwesomeIcon icon={faPaperPlane}/> Submit</button>
+                                                                    <button className='btn btn-success w-100' onClick={handleSubmitBodyInfo}><FontAwesomeIcon icon={faPaperPlane}/> Submit</button>
                                                                 </td>
                                                             </tr>
                                                     :
                                                         <tr>
                                                             <td colSpan={1}>
-                                                                <button className='btn btn-danger w-100' style={{borderRadius:"0"}} onClick={cancelDeleteBodyInfo}><FontAwesomeIcon icon={faXmark}/> Cancel</button>
+                                                                <button className='btn btn-danger w-100' onClick={cancelDeleteBodyInfo}><FontAwesomeIcon icon={faXmark}/> Cancel</button>
                                                             </td>
                                                             <td colSpan={4}>
-                                                                <button className='btn btn-danger w-100' style={{borderRadius:"0"}} onClick={(e) => handleToogleDelete('body_info')}><FontAwesomeIcon icon={faTrash}/> Delete</button>
+                                                                <button className='btn btn-danger w-100' onClick={(e) => handleToogleDelete('body_info')}><FontAwesomeIcon icon={faTrash}/> Delete</button>
                                                             </td>
                                                         </tr>
                                                     
                                                 }
                                             </tbody>
-                                        </table>
+                                        </table></div>
                                     </div>
                                     <div className='col-lg-5 col-md-6 col-sm-12'>
-                                        <table className="table table-bordered table-click">
+                                        <div className="table-scroll"><table className="table table-click">
                                             <thead>
                                                 <tr>
                                                     <th scope="col">
@@ -419,7 +418,7 @@ export default function GetManageBody({ctx}) {
                                                 {
                                                     showInputCalRow && (
                                                         <tr className='tr-form'>
-                                                            <td><button className='bgd-success border-0 w-100 text-white'><FontAwesomeIcon icon={faCalculator}/> Calorie</button></td>
+                                                            <td><button className='btn btn-success w-100'><FontAwesomeIcon icon={faCalculator}/> Calorie</button></td>
                                                             <td><input aria-label='Weight' type="text" className="form-control" onChange={(e)=>setWeight(e.target.value)}/></td>
                                                             <td><input aria-label='Height' type="number" className="form-control" onChange={(e)=>setHeight(e.target.value)}/></td>
                                                             <td><input aria-label='Calorie' type="number" className="form-control" onChange={(e)=>setCalorie(e.target.value)}/></td>
@@ -431,33 +430,33 @@ export default function GetManageBody({ctx}) {
                                                         !showInputCalRow ? 
                                                             <tr>
                                                                 <td colSpan={1}>
-                                                                    <button className='btn btn-danger w-100' style={{borderRadius:"0"}} onClick={(e) => handleToogleDelete('calorie')}><FontAwesomeIcon icon={faTrash}/> Delete</button>
+                                                                    <button className='btn btn-danger w-100' onClick={(e) => handleToogleDelete('calorie')}><FontAwesomeIcon icon={faTrash}/> Delete</button>
                                                                 </td>
                                                                 <td colSpan={3}>
-                                                                    <button className='btn btn-success w-100' style={{borderRadius:"0"}} onClick={handleAddNewCalClick}><FontAwesomeIcon icon={faPlus}/> Add New Data</button>
+                                                                    <button className='btn btn-success w-100' onClick={handleAddNewCalClick}><FontAwesomeIcon icon={faPlus}/> Add New Data</button>
                                                                 </td>
                                                             </tr>
                                                         :
                                                             <tr>
                                                                 <td colSpan={1}>
-                                                                    <button className='btn btn-danger w-100' style={{borderRadius:"0"}} onClick={cancelAddCal}><FontAwesomeIcon icon={faXmark}/> Cancel</button>
+                                                                    <button className='btn btn-danger w-100' onClick={cancelAddCal}><FontAwesomeIcon icon={faXmark}/> Cancel</button>
                                                                 </td>
                                                                 <td colSpan={3}>
-                                                                    <button className='btn btn-success w-100' style={{borderRadius:"0"}} onClick={handleSubmitCal}><FontAwesomeIcon icon={faPaperPlane}/> Submit</button>
+                                                                    <button className='btn btn-success w-100' onClick={handleSubmitCal}><FontAwesomeIcon icon={faPaperPlane}/> Submit</button>
                                                                 </td>
                                                             </tr>
                                                     :
                                                         <tr>
                                                             <td colSpan={1}>
-                                                                <button className='btn btn-danger w-100' style={{borderRadius:"0"}} onClick={cancelDeleteCal}><FontAwesomeIcon icon={faXmark}/> Cancel</button>
+                                                                <button className='btn btn-danger w-100' onClick={cancelDeleteCal}><FontAwesomeIcon icon={faXmark}/> Cancel</button>
                                                             </td>
                                                             <td colSpan={4}>
-                                                                <button className='btn btn-danger w-100' style={{borderRadius:"0"}} onClick={(e) => handleToogleDelete('calorie')}><FontAwesomeIcon icon={faTrash}/> Delete</button>
+                                                                <button className='btn btn-danger w-100' onClick={(e) => handleToogleDelete('calorie')}><FontAwesomeIcon icon={faTrash}/> Delete</button>
                                                             </td>
                                                         </tr>
                                                 }
                                             </tbody>
-                                        </table>
+                                        </table></div>
                                     </div>
                                 </div>
                             </div>

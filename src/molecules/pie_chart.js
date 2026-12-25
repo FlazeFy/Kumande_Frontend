@@ -2,6 +2,9 @@ import React from 'react';
 import Chart from 'react-apexcharts';
 import ComponentLimit from '../organisms/filter_limit';
 
+// Order checked for color blind readers, keep it
+const colors = ['#00A7EA', '#F87469', '#3366FF', '#2EC193', '#F48C0D']
+
 export default function ComponentPieChart({items, filter_name}){
     //Initial variable
     var chart = [];
@@ -29,15 +32,40 @@ export default function ComponentPieChart({items, filter_name}){
         series: getSeries(data),
         options: {
             labels: getCategory(data),
+            colors: colors,
+            chart: {
+                fontFamily: 'Poppins, sans-serif'
+            },
+            stroke: {
+                width: 2,
+                colors: ['var(--whiteColor)']
+            },
+            dataLabels: {
+                enabled: false
+            },
+            plotOptions: {
+                pie: {
+                    expandOnClick: false,
+                    donut: {
+                        size: '62%',
+                        labels: {
+                            show: true,
+                            name: { color: 'var(--darkColor)' },
+                            value: { color: 'var(--blackColor)', fontSize: '24px', fontWeight: 600 },
+                            total: { show: true, label: 'Total', color: 'var(--darkColor)' }
+                        }
+                    }
+                }
+            },
             legend: {
-                position: 'bottom'
+                show: false
             }
         }
     };
 
     return (
-        <div className='custom-tbody' style={{padding:"6px"}}>
-            <div className="me-4">
+        <div className='mt-3'>
+            <div>
                 {
                     filter_name ? 
                         <ComponentLimit ctx={filter_name} type={"pie"}/>
@@ -47,8 +75,19 @@ export default function ComponentPieChart({items, filter_name}){
                 <Chart
                     options={chart.options}
                     series={chart.series}
-                    type="pie"
+                    type="donut"
                 />
+                <ul className='chart-legend'>
+                    {
+                        data.map((dt, idx) => (
+                            <li key={dt.context}>
+                                <i style={{background: colors[idx % colors.length]}}/>
+                                <span>{dt.context}</span>
+                                <b>{dt.total}</b>
+                            </li>
+                        ))
+                    }
+                </ul>
             </div>
         </div>
     );

@@ -52,29 +52,102 @@
     --blackColor : #414141;
     --darkColor : #5B5B5B;
     --whiteColor : #FFFFFF;
+
+    /* Tints of the pallete above. Text on every tint is always --blackColor */
+    --canvasBG : #EAF2F8;
+    --surfaceAltBG : #F4F9FC;
+    --lineColor : #D9E5EE;
+    --primarySoftBG : #A6E0F7;
+    --primaryMistBG : #D6F1FC;
+    --successSoftBG : #94DFC8;
+    --successMistBG : #D5F3E9;
+    --warningSoftBG : #FAC785;
+    --warningMistBG : #FDE8CE;
+    --dangerSoftBG : #FBB9B3;
+    --dangerMistBG : #FEE3E0;
+    --dangerInkColor : #A33A30;
+    --successInkColor : #00663A;
+
+    /* Layout */
+    --pageMax : 1480px;
+    --pageGutter : clamp(16px, 3vw, 40px);
+    --roundedCard : 28px;
+    --roundedPill : 999px;
+    --gap : 16px;
 }
 
 /* All Pages */
 body {
     font-family: "Poppins", Arial, sans-serif;
-    font-size: var(--textMD);
-    line-height: 1.8;
+    font-size: var(--textXMD);
+    line-height: 1.6;
     font-weight: normal;
-    background: var(--whiteColor);
-    color: gray; 
+    background: var(--canvasBG);
+    color: var(--darkColor);
+    -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, h5, h6 {
+    color: var(--blackColor);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+}
+h2 { font-size: 24px; }
+h3 { font-size: 21px; }
+h4 { font-size: 18px; }
+h5 { font-size: 16px; }
+h6 { font-size: 14px; }
+b, strong {
+    font-weight: 600;
+    color: var(--blackColor);
+}
+hr {
+    border-color: var(--lineColor);
+    opacity: 1;
+}
+:focus-visible {
+    outline: 3px solid var(--primaryColor);
+    outline-offset: 2px;
+}
+
+/* App Shell */
+.app-shell {
+    min-height: 100vh;
 }
 #content {
-    height: 100vh;
     width: 100%;
-    overflow: auto;
-    padding: 0;
-    min-height: 100vh;
-    -webkit-transition: all 0.3s;
-    -o-transition: all 0.3s;
-    transition: all 0.3s; 
+    max-width: var(--pageMax);
+    margin-inline: auto;
+    padding: 12px var(--pageGutter) 72px;
 }
-#content-body {
-    margin-top: calc(var(--spaceJumbo) + var(--spaceLG));
+#content.is-bleed {
+    max-width: none;
+    padding: 0;
+}
+.page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--spaceXMD);
+    padding-block: 28px 24px;
+}
+.page-head h1 {
+    font-size: clamp(30px, 3.4vw, 42px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin: 0;
+}
+.page-head p {
+    margin: 6px 0 0;
+    max-width: 60ch;
+}
+.page-head .page-action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spaceSM);
 }
 
 /* Image */
@@ -89,26 +162,34 @@ body {
 
 /* Background */
 .bg-success-light {
-    background: var(--successBG) !important;
-    opacity: 0.9;
+    background: var(--successMistBG) !important;
 }
 .bgd-success {
-    background: var(--successBG);
+    background: var(--successSoftBG);
 }
 .bgd-danger {
-    background: var(--dangerBG);
+    background: var(--dangerSoftBG);
 }
 .bgd-primary {
-    background: var(--primaryColor);
+    background: var(--primarySoftBG);
+}
+.bgd-warning {
+    background: var(--warningSoftBG);
 }
 .bgd-secondary {
-    background: #b8b8b8;
+    background: var(--lineColor);
 }
-.fade {
+.bgd-success.text-white, .bgd-danger.text-white, .bgd-primary.text-white, .bgd-warning.text-white, .bgd-secondary.text-white {
+    color: var(--blackColor) !important;
+}
+
+/* Only for the marquee, never bare : bootstrap also use .fade on modal */
+.tag-list .fade {
     pointer-events: none;
-    background: linear-gradient(90deg, #1e293b, transparent 30%, transparent 70%, #1e293b);
+    background: linear-gradient(90deg, var(--canvasBG), transparent 30%, transparent 70%, var(--canvasBG));
     position: absolute;
     inset: 0;
+    opacity: 1;
 }
 
 .bar-inner{
@@ -131,5 +212,39 @@ body {
     }
     100% {
         transform: translateX(-50%);
+    }
+}
+
+/* Loading */
+.loading-box {
+    display: grid;
+    gap: var(--spaceSM);
+    padding: var(--spaceXLG);
+    border-radius: var(--roundedCard);
+    background: var(--whiteColor);
+}
+.loading-box span {
+    display: block;
+    height: 14px;
+    border-radius: var(--roundedPill);
+    background: linear-gradient(90deg, var(--canvasBG) 25%, var(--primaryMistBG) 50%, var(--canvasBG) 75%);
+    background-size: 200% 100%;
+    animation: loading 1.4s linear infinite;
+}
+.loading-box span:nth-child(1) { width: 38%; }
+.loading-box span:nth-child(2) { width: 86%; }
+.loading-box span:nth-child(3) { width: 64%; }
+
+@keyframes loading {
+    to {
+        background-position: -200% 0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 }

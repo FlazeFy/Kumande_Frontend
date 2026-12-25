@@ -1,7 +1,7 @@
 "use client"
 import React, { useCallback } from 'react'
 import { useState, useEffect } from "react"
-import { getCleanTitleFromCtx, ucFirstWord, convertDatetime } from '../../../modules/helpers/converter'
+import { getCleanTitleFromCtx, convertDatetime } from '../../../modules/helpers/converter'
 
 import { getLocal, storeLocal } from '../../../modules/storages/local'
 import FilterConsumeCal from './filter_consume_cal'
@@ -10,10 +10,10 @@ import FilterConsumeTag from './filter_consume_tag'
 import FilterConsumeType from './filter_consume_type'
 import FilterIsFavoriteConsume from './filter_is_favorite'
 import FilterOrderConsume from './filter_order_consume'
-import { isMobile } from '../../../modules/helpers/validator'
 import ComponentContainerConsume from '../../../organisms/container_consume'
 import ComponentTextMessageNoData from '../../../atoms/text_message_no_data'
 import ComponentAlertBox from '../../../molecules/alert_box'
+import ComponentLoading from '../../../atoms/loading'
 
 export default function GetAllConsumePagination({ctx}) {
     //Initial variable
@@ -21,7 +21,6 @@ export default function GetAllConsumePagination({ctx}) {
     const [isLoaded, setIsLoaded] = useState(false)
     const [items, setItems] = useState([])
     const token = getLocal("token_key")
-    const is_mobile = isMobile()
 
     //Default config
     const keyOrder = getLocal("Table_order_"+ctx)
@@ -69,7 +68,7 @@ export default function GetAllConsumePagination({ctx}) {
                 }        
             },
             (error) => {
-                if(getLocal(ctx + "_sess") !== undefined){
+                if(getLocal(ctx + "_sess") !== null){
                     setIsLoaded(true)
                     setItems(JSON.parse(getLocal(ctx + "_sess")))
                 } else {
@@ -96,31 +95,18 @@ export default function GetAllConsumePagination({ctx}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
         let date_before = ''
         
         return (
-            <div className='d-block mx-auto'>
-                <h3 className='m-2 text-primary'>{getCleanTitleFromCtx(ucFirstWord(ctx))}</h3>
-                <div className={is_mobile ? 'row' : "d-flex justify-content-start"}>
-                    <div className={is_mobile ? 'col-6' : ''}>
-                        <FilterOrderConsume onchange={fetchConsume}/>
-                    </div>
-                    <div className={is_mobile ? 'col-6' : ''}>
-                        <FilterIsFavoriteConsume onchange={fetchConsume}/>
-                    </div>
-                    <div className={is_mobile ? 'col-6' : ''}>
-                        <FilterConsumeType onchange={fetchConsume}/>
-                    </div>
-                    <div className={is_mobile ? 'col-6' : ''}>
-                        <FilterConsumeLimit onchange={fetchConsume}/>
-                    </div>
-                </div>
-                <div className={is_mobile ? 'row' : "d-flex justify-content-start mb-3"}>
+            <div>
+                <div className='filter-bar'>
+                    <FilterOrderConsume onchange={fetchConsume}/>
+                    <FilterIsFavoriteConsume onchange={fetchConsume}/>
+                    <FilterConsumeType onchange={fetchConsume}/>
+                    <FilterConsumeLimit onchange={fetchConsume}/>
                     <FilterConsumeCal ctx="max_min_cal" onchange={fetchConsume}/>
                     <FilterConsumeTag ctx="consume_tag" onchange={fetchConsume}/>
                 </div>
@@ -134,9 +120,7 @@ export default function GetAllConsumePagination({ctx}) {
                                     date_before = curr_date
                                     return (
                                         <div key ={idx}>
-                                            <div className='text-center'>
-                                                <h6 style={{fontSize:"var(--textMD)"}} className='bgd-primary text-white p-2 mb-3 rounded d-inline-block mx-auto'>{curr_date}</h6>
-                                            </div>
+                                            <h2 className='consume-day'>{new Date(elmt.created_at).toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h2>
                                             <ComponentContainerConsume items={elmt} type="header"/>
                                         </div>
                                     )
@@ -150,7 +134,7 @@ export default function GetAllConsumePagination({ctx}) {
                 </div>
                 {
                     items && consumeMaxPage > 0 &&
-                        <div className='d-flex justify-content-start'>
+                        <div className='d-flex flex-wrap mt-4'>
                             {
                                 Array.from({ length: consumeMaxPage }, (v, i) => (
                                     <button key={'page_'+i} onClick={() => fetchConsume(i+1)} className={consumeCurrPage === i+1 ? 'btn btn-page active':'btn btn-page'}>{i+1}</button>

@@ -1,0 +1,117 @@
+.login-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 16px;
+    min-height: 100vh;
+    padding: 16px;
+}
+.login-form {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(16px, 3vw, 40px);
+}
+.login-box {
+    width: 100%;
+    max-width: 420px;
+    margin: auto;
+    padding-block: 40px;
+}
+.login-box h1 {
+    margin-bottom: 8px;
+    font-size: clamp(34px, 4vw, 46px);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+}
+.login-box > p {
+    margin-bottom: 32px;
+}
+.login-box .form-control {
+    min-height: 56px;
+    padding-inline: 18px;
+    background: var(--whiteColor);
+}
+.login-box .btn {
+    min-height: 56px !important;
+    font-size: 16px;
+}
+.login-side {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 40px;
+    background: var(--primarySoftBG);
+}
+.login-side::before {
+    content: "";
+    position: absolute;
+    width: min(88%, 620px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--primaryMistBG);
+}
+.login-art {
+    position: relative;
+    width: min(74%, 560px);
+}
+.login-chip {
+    position: absolute;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 22px 12px 14px;
+    border-radius: 24px;
+    background: var(--whiteColor);
+}
+.login-chip.is-top { top: 14%; left: 8%; }
+.login-chip.is-bottom { right: 8%; bottom: 13%; }
+.login-chip img {
+    width: 44px;
+    height: 44px;
+}
+.login-chip p {
+    margin: 0;
+}
+@media (max-width: 899.98px) {
+    .login-page {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        padding: 10px;
+    }
+    .login-side {
+        order: -1;
+        height: 250px;
+        border-radius: 32px;
+    }
+    .login-art {
+        width: 230px;
+    }
+    .login-side::before {
+        width: 330px;
+    }
+    .login-chip {
+        display: none;
+    }
+    .login-box {
+        margin-block: 0 auto;
+    }
+}
+
+/* 404 */
+.notfound {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    min-height: 100vh;
+    padding: 24px;
+    text-align: center;
+}
+.notfound img {
+    width: min(340px, 80vw);
+}
+.notfound h1 {
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}

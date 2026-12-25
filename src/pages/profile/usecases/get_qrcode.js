@@ -4,6 +4,7 @@ import QRCode from 'qrcode'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faQrcode, faXmark } from '@fortawesome/free-solid-svg-icons'
 import ComponentAlertBox from '../../../molecules/alert_box'
+import ComponentLoading from '../../../atoms/loading'
 
 export default function GetQRCode({ id }) {
     const [error, setError] = useState(null)
@@ -35,14 +36,12 @@ export default function GetQRCode({ id }) {
         return <ComponentAlertBox message={error.message} type='danger' context={'QR Code'}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
         return (
             <>
-                <button className="btn btn-primary" data-bs-toggle="modal" id="sign-out-btn" data-bs-target={"#qrcodeModal"}>
+                <button className="btn btn-success" data-bs-toggle="modal" id="sign-out-btn" data-bs-target={"#qrcodeModal"}>
                     <FontAwesomeIcon icon={faQrcode} className='me-2'/> Multi Login
                 </button>
                 <div className="modal fade" id={"qrcodeModal"} aria-labelledby="exampleModalLabel" aria-hidden="true">

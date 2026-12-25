@@ -1,26 +1,17 @@
 import * as React from "react"
+import ComponentPageLayout from "../../organisms/page_layout"
 import GetAllConsumePagination from "./usecases/get_all_consume_pagination"
 
 // Font awesome icon
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faPlusSquare } from "@fortawesome/free-solid-svg-icons"
-import ComponentLeftNavbar from "../../organisms/left_navbar"
-import ComponentLeftNavbarToggle from "../../atoms/navbar_toggle"
+import { faPlus } from "@fortawesome/free-solid-svg-icons"
 
 const HistoryPage = () => {
   return (
-    <main>
-      <div className="wrapper d-flex align-items-stretch">
-        <ComponentLeftNavbar active="history"/>
-        <div id="content" className="p-4 p-md-5">
-          <ComponentLeftNavbarToggle/>
-          <div id="content-body">
-            <GetAllConsumePagination ctx="all_consume"/>
-            <a className="btn btn-add" href="/add_consume"><FontAwesomeIcon icon={faPlusSquare} size="xl" aria-label="Add Consume"/></a>
-          </div>
-        </div>
-      </div>
-    </main>
+    <ComponentPageLayout active="history" title="History" caption="Everything you ate and drank, newest first."
+      action={<a className="btn btn-primary" href="/add_consume"><FontAwesomeIcon icon={faPlus}/> Add Consume</a>}>
+      <GetAllConsumePagination ctx="all_consume"/>
+    </ComponentPageLayout>
   )
 }
 

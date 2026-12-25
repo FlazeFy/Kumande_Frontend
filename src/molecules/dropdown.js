@@ -7,6 +7,7 @@ import { getCleanTitleFromCtx, ucFirstWord } from '../modules/helpers/converter'
 // Modules
 import { getLocal } from '../modules/storages/local'
 import ComponentAlertBox from './alert_box'
+import ComponentLoading from '../atoms/loading'
 
 export default function ComponentDropDownDctDynamic({elmt, url, ctx, act, change}) {
     //Initial variable
@@ -27,7 +28,7 @@ export default function ComponentDropDownDctDynamic({elmt, url, ctx, act, change
                     setItems(result.data)        
                 },
                 (error) => {
-                    if(getLocal(ctx + "_sess") !== undefined){
+                    if(getLocal(ctx + "_sess") !== null){
                         setIsLoaded(true)
                         setItems(JSON.parse(getLocal(ctx + "_sess")))
                     } else {
@@ -43,9 +44,7 @@ export default function ComponentDropDownDctDynamic({elmt, url, ctx, act, change
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
         return (

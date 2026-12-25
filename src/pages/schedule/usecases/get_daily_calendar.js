@@ -8,6 +8,7 @@ import { getTodayDate } from '../../../modules/helpers/generator'
 import { getLocal } from '../../../modules/storages/local'
 import ComponentAlertBox from '../../../molecules/alert_box'
 import GetCalendarType from './get_calendar_type'
+import ComponentLoading from '../../../atoms/loading'
 
 export default function GetDailyCalendar(props) {
     //Initial variable
@@ -42,7 +43,7 @@ export default function GetDailyCalendar(props) {
                 setItems(result.data)        
             },
             (error) => {
-                if(getLocal(props.ctx + "_sess") !== undefined){
+                if(getLocal(props.ctx + "_sess") !== null){
                     setIsLoaded(true)
                     setItems(JSON.parse(getLocal(props.ctx + "_sess")))
                 } else {
@@ -84,9 +85,7 @@ export default function GetDailyCalendar(props) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(props.ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
         if(items){
@@ -101,9 +100,11 @@ export default function GetDailyCalendar(props) {
         }
         
         return (
-            <div>
-                <h3 className='m-2 text-primary'>{getCleanTitleFromCtx(ucFirstWord(props.ctx))}</h3>
-                <GetCalendarType onchange={props.onchange}/>
+            <div className='page-panel'>
+                <div className='card-head'>
+                    <h2 className='card-title'>{getCleanTitleFromCtx(ucFirstWord(props.ctx))}</h2>
+                    <GetCalendarType onchange={props.onchange}/>
+                </div>
                 <FullCalendar
                     plugins={[ dayGridPlugin ]}
                     initialView="dayGridMonth"

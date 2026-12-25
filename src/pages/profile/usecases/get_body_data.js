@@ -3,11 +3,12 @@ import { useState, useEffect } from "react"
 import ComponentProfileSummaryInfo from '../../../organisms/container_profile_summary'
 
 // Component
-import { getCleanTitleFromCtx } from '../../../modules/helpers/converter'
+import { getCleanTitleFromCtx, getSingleData } from '../../../modules/helpers/converter'
 
 // Modules
 import { getLocal, storeLocal } from '../../../modules/storages/local'
 import ComponentAlertBox from '../../../molecules/alert_box'
+import ComponentLoading from '../../../atoms/loading'
 
 export default function GetBodyData({ctx}) {
     //Initial variable
@@ -44,12 +45,12 @@ export default function GetBodyData({ctx}) {
             .then(
             (result) => {
                 setIsLoaded(true)
-                setItem(result.data)
-                const item = result.data
+                const item = [getSingleData(result.data)].filter(Boolean)
+                setItem(item)
                 storeLocal(ctx + "_sess",JSON.stringify(item))             
             },
             (error) => {
-                if(getLocal(ctx + "_sess") !== undefined){
+                if(getLocal(ctx + "_sess") !== null){
                     setIsLoaded(true)
                     setItem(JSON.parse(getLocal(ctx + "_sess")))
                 } else {
@@ -64,9 +65,7 @@ export default function GetBodyData({ctx}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
         return (

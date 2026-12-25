@@ -1,25 +1,16 @@
 import * as React from "react"
-import ComponentLeftNavbarToggle from "../../../atoms/navbar_toggle"
-import ComponentLeftNavbar from "../../../organisms/left_navbar"
+import ComponentPageLayout from "../../../organisms/page_layout"
 import ComponentMedstorySubNav from "../../../organisms/medstory_subnav"
 import GetListReminder from "./usecases/get_list_reminder"
 
 const MedstoryPage = () => {
   return (
-    <main>
-      <div className="wrapper d-flex align-items-stretch">
-        <ComponentLeftNavbar active="medstory"/>
-        <div id="content" className="p-4 p-md-5">
-          <ComponentLeftNavbarToggle/>
-          <div id="content-body">
-            <ComponentMedstorySubNav active={"reminder"}/>
-            <div className="nav-sub content">
-              <GetListReminder ctx={"get_list_reminder"}/>
-            </div>
-          </div>
-        </div>
+    <ComponentPageLayout active="medstory" title="MedStory" caption="Tap a reminder to turn it on or off.">
+      <ComponentMedstorySubNav active="reminder"/>
+      <div className="page-panel">
+        <GetListReminder ctx="get_list_reminder"/>
       </div>
-    </main>
+    </ComponentPageLayout>
   )
 }
 

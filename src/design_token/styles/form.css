@@ -1,0 +1,54 @@
+/* Form */
+.form-control, .form-select {
+    min-height: 48px;
+    border: 1.5px solid transparent;
+    border-radius: 16px;
+    background-color: var(--surfaceAltBG);
+    color: var(--blackColor);
+    font-size: var(--textXMD);
+}
+.form-control::placeholder {
+    color: #6F7880;
+}
+.form-control:hover, .form-select:hover {
+    border-color: var(--lineColor);
+}
+.form-control:focus, .form-select:focus {
+    border-color: var(--primaryColor);
+    background-color: var(--whiteColor);
+    box-shadow: 0 0 0 4px var(--primaryMistBG);
+}
+.form-control:disabled {
+    background-color: var(--canvasBG);
+}
+.form-floating > .form-control, .form-floating > .form-select {
+    min-height: 60px;
+}
+.form-floating > label {
+    color: var(--darkColor);
+}
+.form-floating > .form-control:focus ~ label, .form-floating > .form-control:not(:placeholder-shown) ~ label, .form-floating > .form-select ~ label {
+    color: var(--darkColor);
+    opacity: 1;
+}
+.form-floating > .form-control:focus ~ label::after, .form-floating > .form-control:not(:placeholder-shown) ~ label::after, .form-floating > .form-select ~ label::after {
+    background-color: transparent;
+}
+.form-check-input {
+    border-color: var(--darkColor);
+}
+.form-check-input:checked {
+    background-color: var(--primaryColor);
+    border-color: var(--primaryColor);
+}
+.form-fieldset {
+    padding: 0 0 var(--spaceXLG);
+}
+.form-fieldset + .form-fieldset {
+    padding-top: var(--spaceXLG);
+    border-top: 1.5px solid var(--lineColor);
+}
+.form-fieldset > h5 {
+    margin-bottom: var(--spaceXMD);
+    font-size: 18px;
+}

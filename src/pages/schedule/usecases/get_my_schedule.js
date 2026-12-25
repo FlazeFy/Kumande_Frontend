@@ -14,13 +14,13 @@ import { getAllDay } from '../../../modules/helpers/generator'
 //Font awesome classicon
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCalendar, faHeart, faPlus, faXmark} from "@fortawesome/free-solid-svg-icons"
-import ComponentBreakLine from '../../../atoms/breakline'
 import { add_firestore } from '../../../modules/firebase/command'
 import GetSchedule from './get_schedule'
 import ComponentTextIcon from '../../../atoms/text_icon'
 import ComponentContainerConsume from '../../../organisms/container_consume'
 import ComponentTextMessageNoData from '../../../atoms/text_message_no_data'
 import ComponentAlertBox from '../../../molecules/alert_box'
+import ComponentLoading from '../../../atoms/loading'
 
 export default function GetMySchedule(props) {
     //Initial variable
@@ -55,7 +55,7 @@ export default function GetMySchedule(props) {
                 setItems(result.data)        
             },
             (error) => {
-                if(getLocal(props.ctx + "_sess") !== undefined){
+                if(getLocal(props.ctx + "_sess") !== null){
                     setIsLoaded(true)
                     setItems(JSON.parse(getLocal(props.ctx + "_sess")))
                 } else {
@@ -69,14 +69,6 @@ export default function GetMySchedule(props) {
     useEffect(() => {
         fetchSchedule()
     },[fetchSchedule])
-
-    const getFavorite = (val) => {
-        if(val === 1){
-            return 'var(--spaceSM) solid var(--dangerBG)'
-        } else {
-            return 'none'
-        }
-    }
 
     function getAvailableConsume(keyPage){
         //Default config
@@ -121,7 +113,7 @@ export default function GetMySchedule(props) {
                 }        
             },
             (error) => {
-                if(getLocal(props.ctx + "_sess") !== undefined){
+                if(getLocal(props.ctx + "_sess") !== null){
                     setIsLoaded(true)
                     setItemsConsume(JSON.parse(getLocal(props.ctx + "_sess")))
                 } else {
@@ -155,15 +147,13 @@ export default function GetMySchedule(props) {
         if (!tagExists) {
             const newConsume = (
                 <div className='text-start' value={{ consume: elmt }} key={elmt.slug_name}>
-                    <button className='consume-box p-3 border-0 text-start bg-white' style={{ borderLeft: getFavorite(elmt.is_favorite) }} onClick={() => removeConsume(elmt.slug_name)}>
+                    <button className='consume-box p-3' onClick={() => removeConsume(elmt.slug_name)}>
                         <div className='d-flex justify-content-between mb-1'>
                             <div>
                                 {elmt.is_favorite === 1 && <FontAwesomeIcon icon={faHeart} className='me-2 text-danger' size='lg' title='Favorite' />}
                                 <ComponentTextIcon text_type={elmt['consume_type']} body={elmt['consume_name']}/>
                             </div>
                         </div>
-                        <span style={{ fontWeight: "500", fontSize: "var(--textXMD)" }}>Detail</span>
-                        <ComponentBreakLine length={1} />
                         <div className='d-inline'>
                             <span className='btn btn-success rounded-pill px-3 py-1 me-1 mb-1' style={{ fontSize: "var(--textMD)" }}>
                                 {elmt['consume_detail'][0]['provide']}
@@ -273,95 +263,48 @@ export default function GetMySchedule(props) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(props.ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
-        let i = 0
-
         return (
-            <div>
-                <h3 className='m-2 text-primary'>{getCleanTitleFromCtx(ucFirstWord(props.ctx))}</h3>
-                <table className="table table-bordered table-click" id='table_my_schedule'>
+            <div className='page-panel mb-3'>
+                <h2 className='card-title mb-3'>{getCleanTitleFromCtx(ucFirstWord(props.ctx))}</h2>
+                <div className='table-scroll'><table className="table table-click" id='table_my_schedule'>
                     <thead>
                         <tr>
                             <th scope="col">Day</th>
-                            <th scope="col"><img className='img-icon-lg' src={'/icons/Breakfast.png'} alt={'/icons/Breakfast.png'}/></th>
-                            <th scope="col"><img className='img-icon-lg' src={'/icons/Lunch.png'} alt={'/icons/Lunch.png'}/></th>
-                            <th scope="col"><img className='img-icon-lg' src={'/icons/Dinner.png'} alt={'/icons/Dinner.png'}/></th>
+                            <th scope="col"><img className='img-icon-lg' src={'/icons/Breakfast.png'} alt=""/><br/>Breakfast</th>
+                            <th scope="col"><img className='img-icon-lg' src={'/icons/Lunch.png'} alt=""/><br/>Lunch</th>
+                            <th scope="col"><img className='img-icon-lg' src={'/icons/Dinner.png'} alt=""/><br/>Dinner</th>
                         </tr>
                     </thead>
                     <tbody>
                         {
                             days.map((dy, idx) => {
-                                let found = false
-                                i++
+                                const day = dy.slice(0, 3)
+                                const cell_class = idx === 0 ? 'bg-success-light' : ''
 
                                 return (
                                     <tr key={`days_tbody_${idx}`}>
-                                        <td className={ i === 1 ? 'bg-success-light':''}>{dy}</td>
+                                        <td className={cell_class}>{dy}</td>
                                         {
-                                            items != null ?
-                                                items.map((item, index) => {
-                                                    if (!found) {
-                                                        if (item['day'] === dy.slice(0, 3)) {
-                                                            found = true
-                                                            return (
-                                                                <React.Fragment key={`item_${idx}_${index}`}>
-                                                                    <td className={ i === 1 ? 'bg-success-light p-0':''}>
-                                                                        {
-                                                                            item['time'] === 'Breakfast' ? 
-                                                                                <button className='cell-click' data-bs-toggle="modal" data-bs-target={"#scheduleTableEdit"} onClick={() => handleButtonClick(item['day'], item['time'], item['schedule_consume']) }>{item['schedule_consume']}</button> 
-                                                                            : 
-                                                                                <button className='cell-click' data-bs-toggle="modal" data-bs-target={"#scheduleTableEdit"} onClick={() => handleButtonClick(item['day'], 'Breakfast', item['schedule_consume']) }>-</button>
-                                                                        }
-                                                                    </td>
-                                                                    <td className={ i === 1 ? 'bg-success-light':''}>
-                                                                        {
-                                                                            item['time'] === 'Lunch' ? 
-                                                                                <button className='cell-click' data-bs-toggle="modal" data-bs-target={"#scheduleTableEdit"} onClick={() => handleButtonClick(item['day'], item['time'], item['schedule_consume']) }>{item['schedule_consume']}</button> 
-                                                                            : 
-                                                                                <button className='cell-click' data-bs-toggle="modal" data-bs-target={"#scheduleTableEdit"} onClick={() => handleButtonClick(item['day'], 'Lunch', item['schedule_consume']) }>-</button>
-                                                                        }
-                                                                    </td>
-                                                                    <td className={ i === 1 ? 'bg-success-light':''}>
-                                                                        {
-                                                                            item['time'] === 'Dinner' ? 
-                                                                                <button className='cell-click' data-bs-toggle="modal" data-bs-target={"#scheduleTableEdit"} onClick={() => handleButtonClick(item['day'], item['time'], item['schedule_consume']) }>{item['schedule_consume']}</button> 
-                                                                            : 
-                                                                                <button className='cell-click' data-bs-toggle="modal" data-bs-target={"#scheduleTableEdit"} onClick={() => handleButtonClick(item['day'], 'Dinner', item['schedule_consume']) }>-</button>
-                                                                        }
-                                                                    </td>
-                                                                </React.Fragment>
-                                                            );
-                                                        }
-                                                    }
-                                                    return null
-                                                })
-                                            : 
-                                            <>
-                                                <td className={ i === 1 ? 'bg-success-light':''}><button className='cell-click' data-bs-toggle="modal" data-bs-target={"#scheduleTableEdit"} onClick={() => handleButtonClick(dy.slice(0, 3), 'Breakfast', null) }>-</button></td>
-                                                <td className={ i === 1 ? 'bg-success-light':''}><button className='cell-click' data-bs-toggle="modal" data-bs-target={"#scheduleTableEdit"} onClick={() => handleButtonClick(dy.slice(0, 3), 'Lunch', null) }>-</button></td>
-                                                <td className={ i === 1 ? 'bg-success-light':''}><button className='cell-click' data-bs-toggle="modal" data-bs-target={"#scheduleTableEdit"} onClick={() => handleButtonClick(dy.slice(0, 3), 'Dinner', null) }>-</button></td>
-                                            </>
-                                        }
-                                        {
-                                            !found && items != null ?
-                                                <>
-                                                    <td className={ i === 1 ? 'bg-success-light':''}><button className='cell-click' data-bs-toggle="modal" data-bs-target={"#scheduleTableEdit"} onClick={() => handleButtonClick(dy.slice(0, 3), 'Breakfast', null) }>-</button></td>
-                                                    <td className={ i === 1 ? 'bg-success-light':''}><button className='cell-click' data-bs-toggle="modal" data-bs-target={"#scheduleTableEdit"} onClick={() => handleButtonClick(dy.slice(0, 3), 'Lunch', null) }>-</button></td>
-                                                    <td className={ i === 1 ? 'bg-success-light':''}><button className='cell-click' data-bs-toggle="modal" data-bs-target={"#scheduleTableEdit"} onClick={() => handleButtonClick(dy.slice(0, 3), 'Dinner', null) }>-</button></td>
-                                                </>
-                                            :
-                                                <></>
+                                            ['Breakfast','Lunch','Dinner'].map(category => {
+                                                const found = items && items.find(item => item['day'] === day && item['time'] === category)
+
+                                                return (
+                                                    <td className={cell_class} key={category}>
+                                                        <button className='cell-click' data-bs-toggle="modal" data-bs-target={"#scheduleTableEdit"} aria-label={found ? undefined : `Plan ${category} on ${dy}`}
+                                                            onClick={() => handleButtonClick(day, category, found ? found['schedule_consume'] : null)}>{found ? found['schedule_consume'] : '-'}</button>
+                                                    </td>
+                                                )
+                                            })
                                         }
                                     </tr>
                                 )
                             })
                         }
                     </tbody>
-                </table>
+                </table></div>
                 <div className="modal fade" id={"scheduleTableEdit"} aria-labelledby="exampleModalLabel" aria-hidden="true">
                     <div className="modal-dialog modal-xl">
                         <div className="modal-content">
@@ -398,7 +341,7 @@ export default function GetMySchedule(props) {
                                                     <h6 className='text-primary'>+ Total Price</h6>
                                                     <h6 className='text-primary'>Rp. {totalPrice}</h6>
                                                 </div>
-                                                <button className='btn btn-success mt-3 w-100 py-3' onClick={handleSubmit}><FontAwesomeIcon icon={faCalendar}/> Create Schedule</button>
+                                                <button className='btn btn-primary mt-3 w-100' onClick={handleSubmit}><FontAwesomeIcon icon={faCalendar}/> Create Schedule</button>
                                             </div> 
                                             : 
                                             <h5 className='mt-3 text-start'>No Consume Selected</h5>
@@ -418,7 +361,7 @@ export default function GetMySchedule(props) {
                                                     {
                                                         itemsConsume.map((elmt, idx) => {
                                                             return (
-                                                                <div className='col-6 text-start' key={`available_consume_${idx}`}>
+                                                                <div className='col-xl-6 text-start' key={`available_consume_${idx}`}>
                                                                     <ComponentContainerConsume type='mini' items={elmt} func={(e)=>selectConsume(elmt)}/>
                                                                 </div>
                                                             )
@@ -441,7 +384,7 @@ export default function GetMySchedule(props) {
                                         }
                                         <div className='d-flex justify-content-between w-100 mt-3'>
                                             <h5 className='text-start'>Selected Consume</h5>
-                                            <button className='btn btn-primary'><FontAwesomeIcon icon={faPlus}/> Add Custom Consume</button>
+                                            <button className='btn btn-light'><FontAwesomeIcon icon={faPlus}/> Add Custom Consume</button>
                                         </div>
                                         <h5 className='text-start mt-3'>Total Calorie For This Day</h5>
                                     </div>

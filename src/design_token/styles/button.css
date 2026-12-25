@@ -1,144 +1,208 @@
-/* Default Button */
-.btn-primary{
-    background: var(--primaryColor) !important;
-    border-color: var(--primaryColor) !important;
+/* Default Button. Dark text on a bright fill, except the main action (btn-primary) */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: var(--roundedPill);
+    border-width: 0;
+    font-size: var(--textXMD);
+    font-weight: 500;
+    color: var(--blackColor);
+    transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
 }
-.btn-danger{
+.btn:not(.py-0):not(.py-1):not(.p-1):not(.container):not(.btn-page) {
+    min-height: 44px;
+    padding-inline: 20px;
+}
+.btn:active {
+    transform: scale(0.98);
+}
+.btn-primary, .btn-primary:active, .btn-primary:disabled {
+    background: var(--blackColor) !important;
+    color: var(--whiteColor) !important;
+}
+.btn-primary:hover {
+    background: #2B2B2B !important;
+}
+.btn-danger, .btn-danger:active {
+    background: var(--dangerSoftBG) !important;
+    color: var(--blackColor) !important;
+}
+.btn-danger:hover {
     background: var(--dangerBG) !important;
-    border-color: var(--dangerBG) !important;
 }
-.btn-success{
+.btn-success, .btn-success:active {
+    background: var(--successSoftBG) !important;
+    color: var(--blackColor) !important;
+}
+.btn-success:hover {
     background: var(--successBG) !important;
-    border-color: var(--successBG) !important;
+}
+.btn-warning, .btn-warning:active {
+    background: var(--warningSoftBG) !important;
+    color: var(--blackColor) !important;
+}
+.btn-warning:hover {
+    background: var(--warningBG) !important;
+}
+.btn-light, .btn-light:active {
+    background: var(--whiteColor) !important;
+    color: var(--blackColor) !important;
+}
+.btn-light:hover {
+    background: var(--primaryMistBG) !important;
+}
+
+/* A pill btn with a small padding is a label, not an action */
+.btn.rounded-pill.py-0, .btn.rounded-pill.py-1, .btn.rounded-pill.p-1 {
+    font-size: var(--textMD) !important;
+    font-weight: 500;
+}
+.btn-primary.rounded-pill.py-0, .btn-primary.rounded-pill.py-1, .btn-primary.rounded-pill.p-1 {
+    background: var(--primaryMistBG) !important;
+    color: var(--blackColor) !important;
+}
+.btn-success.rounded-pill.py-0, .btn-success.rounded-pill.py-1, .btn-success.rounded-pill.p-1 {
+    background: var(--successMistBG) !important;
+}
+.btn-warning.rounded-pill.py-0, .btn-warning.rounded-pill.py-1, .btn-warning.rounded-pill.p-1 {
+    background: var(--warningMistBG) !important;
+}
+.btn-danger.rounded-pill.py-0, .btn-danger.rounded-pill.py-1, .btn-danger.rounded-pill.p-1 {
+    background: var(--dangerMistBG) !important;
+}
+.bg-danger.dropdown-item {
+    background: transparent !important;
 }
 
 /* Modal */
 .btn_close_modal {
-    background: var(--dangerBG) !important;
-    border-radius: var(--roundedLG);
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
     border: none;
-    padding: var(--spaceSM) var(--spaceXMD);
-    color: var(--whiteColor) !important;
+    border-radius: 50%;
+    background: var(--canvasBG);
+    color: var(--blackColor);
+    transition: background 0.2s;
 }
-
-.btn-add {
-    background: var(--primaryColor) !important;
-    height: 60px;
-    width: 60px;
-    color: var(--whiteColor) !important;
-    padding: var(--spaceXMD) var(--spaceMD) !important;
-    border-radius: 100% !important;
-    position: fixed;
-    right: var(--spaceJumbo);
-    bottom: var(--spaceJumbo);
-    -webkit-transition: all 0.3s !important;
-    -o-transition: all 0.3s !important;
-    transition: all 0.3s !important; 
-}
-.btn-add:hover {
-    transform: scale(1.2);
-    box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+.btn_close_modal:hover {
+    background: var(--dangerSoftBG);
 }
 
 /* Tag Module */
 .btn.btn-tag {
-    background: var(--whiteColor);
-    border-radius: var(--roundedLG);
+    min-height: 40px;
+    background: var(--canvasBG);
     color: var(--blackColor);
-    margin-right: var(--spaceSM);
-    margin-bottom: var(--spaceSM);
-    border: 1.75px solid var(--primaryColor);
+    margin-right: var(--spaceXSM);
+    margin-bottom: var(--spaceXSM);
 }
 .btn.btn-tag:hover {
-    background: var(--primaryColor);
-    color: var(--whiteColor);
+    background: var(--primarySoftBG);
 }
-.btn-tag-removed {
-    background: var(--primaryColor) !important;
-    border-radius: var(--roundedLG) !important;
-    color: var(--whiteColor) !important;
-    -webkit-transition: all 0.3s !important;
-    -o-transition: all 0.3s !important;
-    transition: all 0.3s !important; 
-    margin-right: var(--spaceSM);
-    margin-bottom: var(--spaceSM);
+.btn.btn-tag-removed {
+    background: var(--primarySoftBG) !important;
+    color: var(--blackColor) !important;
+    margin-right: var(--spaceXSM);
+    margin-bottom: var(--spaceXSM);
 }
-.btn-tag-removed:hover {
-    background: var(--dangerBG) !important;
+.btn.btn-tag-removed:hover {
+    background: var(--dangerSoftBG) !important;
 }
 
 /* Pagination */
 .btn-page {
-    background: var(--whiteColor) !important;
-    color: var(--primaryColor) !important;
+    min-width: 44px;
+    min-height: 44px;
     margin-right: var(--spaceXXSM);
-    font-size: var(--textMD) !important;
-    border: 1.5px solid var(--primaryColor) !important;
+    background: var(--whiteColor) !important;
+}
+.btn-page:hover {
+    background: var(--primaryMistBG) !important;
 }
 .btn-page.active {
-    background: var(--primaryColor) !important;
-    color: var(--whiteColor) !important;
-    margin-right: var(--spaceXXSM);
-    font-size: var(--textMD) !important;
+    background: var(--primarySoftBG) !important;
+    color: var(--blackColor) !important;
+    font-weight: 600;
 }
 
-.btn.container, .btn.add.container, .btn-main {
-    -webkit-transition: all 0.3s;
-    -o-transition: all 0.3s;
-    transition: all 0.3s; 
+/* Clickable card */
+.btn.container, .btn.add.container {
+    display: block;
+    font-weight: 400;
+    transition: box-shadow 0.25s, transform 0.25s;
 }
 .btn.container:hover {
-    transform: scale(1.05);
+    transform: translateY(-3px);
+    box-shadow: var(--cardHover);
 }
 .btn.add.container {
-    border: calc(var(--spaceMini)*0.75) dashed var(--primaryColor) !important;
-    box-shadow: none !important;
+    border: 2px dashed var(--primaryColor);
+    background: transparent;
 }
 .btn.add.container:hover {
-    border: calc(var(--spaceMini)*0.75) solid var(--primaryColor) !important;
-    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px !important;
+    background: var(--whiteColor);
 }
 
 .btn-main {
-    padding: 0;
+    padding: var(--spaceSM) var(--spaceXLG);
     position: relative;
-    justify-content: start;
-    color: var(--whiteColor);
-    background-image: linear-gradient(to right, var(--primaryColor) , var(--primaryLightBG));
-    cursor: pointer;
-    border-radius: var(--roundedLG);
-    width: 100%;
-    border: none;
     display: flex;
-    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px !important;
+    align-items: center;
+    justify-content: start;
+    width: 100%;
+    min-height: 150px;
+    border: none;
+    border-radius: var(--roundedCard);
+    background: var(--primarySoftBG);
+    color: var(--blackColor);
+    cursor: pointer;
+    transition: box-shadow 0.25s, transform 0.25s;
+}
+.btn-main > div:first-child {
+    flex-shrink: 0;
+}
+.btn-main img {
+    height: 140px;
+}
+.btn-main h2 {
+    font-size: 24px;
+}
+@media (max-width: 767.98px) {
+    .btn-main {
+        padding: var(--spaceSM) var(--spaceMD);
+    }
+    .btn-main > div:first-child {
+        margin: 0 var(--spaceMD) 0 0 !important;
+    }
+    .btn-main img {
+        height: 88px;
+    }
+    .btn-main h2 {
+        font-size: 19px;
+    }
 }
 .btn-main:hover {
-    transform: scale(1.015);
+    transform: translateY(-3px);
+    box-shadow: var(--cardHover);
 }
 
 /* Consume Module */
-.btn-consume-schedule {
-    background: var(--primaryColor) !important;
-    padding: var(--spaceMD);
-    color: var(--whiteColor) !important;
-    border-radius: var(--roundedLG) !important;
-    -webkit-transition: all 0.3s !important;
-    -o-transition: all 0.3s !important;
-    transition: all 0.3s !important; 
+.btn.btn-consume-schedule {
+    background: var(--primarySoftBG) !important;
+    color: var(--blackColor) !important;
     cursor: pointer !important;
-}
-.btn-consume-schedule:hover {
-    transform: scale(1.05);
 }
 
 /* Hovered button */
 .hovered-btn {
-    -webkit-transition: all 0.3s;
-    -o-transition: all 0.3s;
-    transition: all 0.3s; 
+    transition: box-shadow 0.25s, transform 0.25s;
 }
-
 .hovered-btn:hover {
-    transform: scale(1.025);
-    box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+    transform: translateY(-3px);
+    box-shadow: var(--cardHover);
 }

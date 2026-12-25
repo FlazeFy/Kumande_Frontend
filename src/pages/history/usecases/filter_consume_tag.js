@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import ComponentTextMessageNoData from '../../../atoms/text_message_no_data'
-import { getCleanTitleFromCtx } from '../../../modules/helpers/converter'
-import { isMobile } from '../../../modules/helpers/validator'
+import { getCleanTitleFromCtx, getListData } from '../../../modules/helpers/converter'
 import { getLocal, storeLocal } from '../../../modules/storages/local'
 import ComponentAlertBox from '../../../molecules/alert_box'
+import ComponentLoading from '../../../atoms/loading'
 
 export default function FilterConsumeTag(props) {
     //Initial variable
@@ -12,7 +12,6 @@ export default function FilterConsumeTag(props) {
     const [items, setItems] = useState([])
     let tags = []
     const token = getLocal("token_key")
-    const is_mobile = isMobile()
 
     useEffect(() => {
         fetchTag()
@@ -29,11 +28,11 @@ export default function FilterConsumeTag(props) {
             (result) => {
                 setIsLoaded(true)
                 if(result.data != null){
-                    setItems(result.data)
+                    setItems(getListData(result.data) ?? [])
                 } 
             },
             (error) => {
-                if(getLocal(props.ctx + "_sess") !== undefined){
+                if(getLocal(props.ctx + "_sess") !== null){
                     setIsLoaded(true)
                     setItems(JSON.parse(getLocal(props.ctx + "_sess")))
                 } else {
@@ -68,18 +67,16 @@ export default function FilterConsumeTag(props) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(props.ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
         const tagSelected = JSON.parse(getLocal("Table_filter_"+props.ctx))
         return (
             <>
-                <div className={is_mobile ?'W-100 p-2 rounded mb-2':'w-50 p-2 rounded ms-2'} style={{border:"1px solid #DFE2E6", cursor:"pointer"}} title="Click to select tag"
+                <div className='filter-wide' role="button" tabIndex={0} title="Click to select tag"
                     data-bs-toggle="modal" data-bs-target="#exampleModal">
                         <h6 className='text-secondary'>Tags</h6>
-                        <p className='tag-filter-holder'>
+                        <div className='tag-filter-holder'>
                             {
                                 tagSelected != null && tagSelected.length > 0 ?
                                     tagSelected.map((element,idx) => {
@@ -88,11 +85,11 @@ export default function FilterConsumeTag(props) {
                                             );
                                         })
                                     :
-                                        <span className={is_mobile ?"alert alert-warning mt-2 mb-0 w-100":"alert alert-warning mt-2 mb-0"} role="alert">
+                                        <span className="alert alert-warning">
                                             No tag has been selected
                                         </span>
                             }
-                        </p>
+                        </div>
                     </div>
                     <div className="modal fade" id="exampleModal" data-bs-backdrop="static" data-bs-keyboard="false" tabIndex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
                     <div className="modal-dialog">
@@ -117,7 +114,7 @@ export default function FilterConsumeTag(props) {
                                             <></>                                        
 
                                         return (
-                                            <div className="form-chec d-inline-block me-2" key={`check_${idx}`}>
+                                            <div className="form-check d-inline-block me-2" key={`check_${idx}`}>
                                                 <input className="form-check-input tags_element" type="checkbox" defaultChecked={found} onChange={handleCheckboxChange} value={
                                                     JSON.stringify({
                                                         tag_slug:elmt.tag_slug,

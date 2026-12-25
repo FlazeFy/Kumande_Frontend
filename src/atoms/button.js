@@ -26,6 +26,7 @@ import { isMobile } from "../modules/helpers/validator";
  * @param {string} props.target- ID of the modal element to call
  * @param {string} props.id- ID of the button
  * @param {Function} props.onclick- Function to run on click
+ * @param {boolean} props.is_soon- For submenu, the page isn't available yet
  * 
  * @returns {React.Element}
  */
@@ -47,11 +48,13 @@ export default function ComponentButton(props){
                 <a href={`/${props.url}`} id={`${props.url.replace('/','')}_menu_nav_btn`}>{props.icon} {props.button_name}</a>
             </li>
         )
+    } else if(props.button_type === 'submenu' && props.is_soon){
+        return <span className="nav-link is-soon">{props.button_name} <span className="label-soon">Soon</span></span>
     } else if(props.button_type === 'submenu'){
         return <a className={"nav-link "+getActive(props.active, props.url.split('/')[2])} href={props.url}>{props.button_name}</a>
     } else if(props.button_type === 'modal'){
         return (
-            <button className={`border-0 text-white text-start p-2 rounded d-inline-block mx-auto ${props.class}`} data-bs-toggle="modal" data-bs-target={`#${props.target}`}>
+            <button className={`border-0 text-start d-inline-flex align-items-center ${props.class}`} data-bs-toggle="modal" data-bs-target={`#${props.target}`}>
                 {props.icon} {props.button_name}
             </button>
         )
@@ -68,8 +71,8 @@ export default function ComponentButton(props){
             </a>
         )
     } else if(props.button_type === 'primary'){
-        return <a className='btn btn-primary rounded px-3 py-2' id={props.id} href={props.url}>{props.button_name}</a>
+        return <a className='btn btn-primary' id={props.id} href={props.url}>{props.button_name}</a>
     } else if(props.button_type === 'danger'){
-        return <a className='btn btn-danger rounded px-3 py-2' href={props.url} onClick={props.onclick}>{props.button_name}</a>
+        return <a className='btn btn-danger' href={props.url} onClick={props.onclick}>{props.button_name}</a>
     }
 }

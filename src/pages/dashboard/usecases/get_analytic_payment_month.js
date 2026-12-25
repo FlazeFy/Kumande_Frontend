@@ -1,14 +1,14 @@
 "use client"
 import React from 'react'
 import { useState, useEffect } from "react"
-import { getCleanTitleFromCtx, ucFirstWord } from '../../../modules/helpers/converter'
+import { getCleanTitleFromCtx, getSingleData, numberToPrice } from '../../../modules/helpers/converter'
 import { getTodayDate } from '../../../modules/helpers/generator'
-import { isMobile } from '../../../modules/helpers/validator'
 import Swal from 'sweetalert2'
 import { getLocal } from '../../../modules/storages/local'
-import ComponentButtonPrice from '../../../molecules/button_price'
-import ComponentText from '../../../atoms/text'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faWallet } from '@fortawesome/free-solid-svg-icons'
 import ComponentAlertBox from '../../../molecules/alert_box'
+import ComponentLoading from '../../../atoms/loading'
 
 export default function GetAnalyticPaymentMonth({ctx}) {
     //Initial variable
@@ -18,7 +18,6 @@ export default function GetAnalyticPaymentMonth({ctx}) {
     const token = getLocal("token_key")
     const mon = getTodayDate('month')
     const yr =  getTodayDate('year')
-    const is_mobile = isMobile()
 
     useEffect(() => {
         fetch(`${process.env.GATSBY_API_URL}/api/v1/analytic/payment/month/`+mon+'/year/'+yr, {
@@ -30,7 +29,7 @@ export default function GetAnalyticPaymentMonth({ctx}) {
             .then(
             (result) => {
                 setIsLoaded(true)
-                setItem(result.data)        
+                setItem(getSingleData(result.data))        
             },
             (error) => {
                 Swal.fire({
@@ -38,7 +37,7 @@ export default function GetAnalyticPaymentMonth({ctx}) {
                     title: "Oops...",
                     text: "Something went wrong!",
                 })
-                if(getLocal(ctx + "_sess") !== undefined){
+                if(getLocal(ctx + "_sess") !== null){
                     setIsLoaded(true)
                     setItem(JSON.parse(getLocal(ctx + "_sess")))
                 } else {
@@ -53,30 +52,38 @@ export default function GetAnalyticPaymentMonth({ctx}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
+        const stats = [
+            { title: 'Average / day', value: item?.average },
+            { title: 'Highest day', value: item?.max },
+            { title: 'Lowest day', value: item?.min }
+        ]
+
         return (
-            <div className='container-fluid p-0' style={{background:"var(--primaryColor)"}}>
-                <ComponentText text_type="main_heading" body={<span className='text-white m-2'>{ucFirstWord(ctx)}</span>} />
-                <div className='row' id='category-analytic-holder'>
-                    <div className={`col-lg-3 col-md-3 col-sm-6 col-6 pe-0`}>
-                        <ComponentButtonPrice styles={"var(--warningBG)"} button_title="Total" button_price={item[0]['total']} button_caption="this month"/>
+            <section className="card-box">
+                <div className="card-head">
+                    <div className="d-flex align-items-center" style={{gap:"var(--spaceMD)"}}>
+                        <span className="card-icon is-warning"><FontAwesomeIcon icon={faWallet}/></span>
+                        <div>
+                            <h2 className="card-title">{ctx}</h2>
+                            <p className="card-caption">Everything you paid for this month</p>
+                        </div>
                     </div>
-                    <div className={`col-lg-3 col-md-3 col-sm-6 col-6 ${is_mobile ? 'ps-0' : 'px-0'}`}>
-                        <ComponentButtonPrice styles={"var(--successBG)"} button_title="Average" button_price={item[0]['average']} button_caption="/ day"/>
-                    </div>
-                    <div className={`col-lg-3 col-md-3 col-sm-6 col-6 ${is_mobile ? 'pe-0' : 'px-0'}`}>
-                        <ComponentButtonPrice styles={"var(--dangerBG)"} button_title="Max" button_price={item[0]['max']} button_caption="/ day"/>
-                    </div>
-                    <div className={`col-lg-3 col-md-3 col-sm-6 col-6 ps-0`}>
-                        <ComponentButtonPrice styles={"var(--infoBG)"} button_title="Min" button_price={item[0]['min']} button_caption="/ day"/>
-                    </div>
+                    <p className="card-value">Rp. {numberToPrice(item?.total ?? 0)}</p>
                 </div>
-            </div>
+                <div className="stat-strip" id="category-analytic-holder">
+                    {
+                        stats.map(dt => (
+                            <div key={dt.title}>
+                                <p className="card-caption">{dt.title}</p>
+                                <p className="card-value">Rp. {numberToPrice(dt.value ?? 0)}</p>
+                            </div>
+                        ))
+                    }
+                </div>
+            </section>
         )
     }
 }
-  

@@ -61,13 +61,13 @@ export default function PostAllergic({fetchAllergic, count, total_found}) {
 
     return (
         <>
-            <button className='btn-main mb-3' style={{height:"150px"}} data-bs-toggle="modal" data-bs-target={`#addAllergic`} title='Add Allergic'>
+            <button className='btn-main mb-3' data-bs-toggle="modal" data-bs-target={`#addAllergic`} title='Add Allergic'>
                 <div className='ms-2 me-4'>
-                    <img style={{height:"140px",bottom:"0"}} src={'/icons/Allergic.png'} alt={'/icons/Allergic.png'}/>
+                    <img src={'/icons/Allergic.png'} alt=""/>
                 </div>
                 <div className='text-start py-4'>
                     <p className='mb-0'>{count === 0 ? 'You have some allergic and want to monitor all your food? You will receive warning alert' : 'From our analyze for all your consume history'}</p>
-                    <p className='mb-0'>{count === 0 && total_found === 0 ? 'About the possible food that possible be your allergic' : total_found > 0 ? `We have found ${total_found.length}`:'All of your food is safe!'}</p>
+                    <p className='mb-0'>{count === 0 && total_found === 0 ? 'About the possible food that possible be your allergic' : total_found > 0 ? `We have found ${total_found} consume you should watch`:'All of your food is safe!'}</p>
                     <h2>{count === 0 ? 'Start Monitoring Your Consume' : 'Add More Allergic'}</h2>
                 </div>
             </button>
@@ -87,7 +87,7 @@ export default function PostAllergic({fetchAllergic, count, total_found}) {
                                 <textarea className="form-control" style={{height:"100px"}} onChange={(e) => setAllergicDesc(e.target.value)} id="floatingInput"></textarea>
                                 <label htmlFor="floatingInput">Description</label>
                             </div>
-                            <button className='w-100 btn btn-success mt-2 py-2' data-bs-dismiss="modal" onClick={(e) => handleAddAllergic()}><FontAwesomeIcon icon={faFloppyDisk}/> Save Changes</button>
+                            <button className='w-100 btn btn-primary mt-3' data-bs-dismiss="modal" onClick={(e) => handleAddAllergic()}><FontAwesomeIcon icon={faFloppyDisk}/> Save Changes</button>
                         </div>
                     </div>
                 </div>

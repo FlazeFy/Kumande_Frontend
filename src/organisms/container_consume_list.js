@@ -10,18 +10,19 @@ export default function ComponentContainerConsumeList(props) {
             <ComponentText text_type="sub_heading" body={props.container_title}/>
             {
                 props.list_consume != null ?
-                    props.list_consume.map((dt, idx) => {
-                        return (
-                            <div className='btn btn-primary px-3 py-2 me-1 mb-2 text-start' key={`container_consume_${idx}`} style={{fontSize:"var(--textXMD)"}}>
-                                <ComponentTextIcon text_type={dt.consume_type} body={dt.consume_name}/>
-                                <div>
-                                    <span className='btn btn-danger p-1 rounded-pill px-2 me-2' style={{fontSize:"var(--textMD)"}}>{dt.consume_from}</span>
-                                    <span className='btn btn-success p-1 rounded-pill px-2 me-2' style={{fontSize:"var(--textMD)"}}>{dt.provide}</span>
-                                    <span className='btn btn-warning p-1 rounded-pill px-2' style={{fontSize:"var(--textMD)"}}>{dt.calorie} Cal</span>
-                                </div>
-                            </div>
-                        )
-                    })
+                    <ul className='consume-list'>
+                        {
+                            props.list_consume.map((dt, idx) => {
+                                return (
+                                    <li key={`container_consume_${idx}`}>
+                                        <ComponentTextIcon text_type={dt.consume_type} body={dt.consume_name}/>
+                                        <span>{dt.consume_from}, {dt.provide}</span>
+                                        <b>{dt.calorie} Cal</b>
+                                    </li>
+                                )
+                            })
+                        }
+                    </ul>
                 :   
                     <ComponentTextMessageNoData is_with_image={false}  message="No consume attached"/>
             }

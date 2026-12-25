@@ -10,6 +10,7 @@ import { getMonthName } from '../../../../modules/helpers/generator'
 import ComponentTextMessageNoData from '../../../../atoms/text_message_no_data'
 import ComponentContainerConsume from '../../../../organisms/container_consume'
 import ComponentAlertBox from '../../../../molecules/alert_box'
+import ComponentLoading from '../../../../atoms/loading'
 
 export default function GetSimilarConsume({ctx, consume_from, consume_type, provide, main_ing, month, year, slug}) {
     //Initial variable
@@ -53,13 +54,15 @@ export default function GetSimilarConsume({ctx, consume_from, consume_type, prov
                     let item_created_at = []
                     
                     result.data.forEach(el => {
+                        const detail = [].concat(el.consume_detail)[0]
+
                         if(el.consume_from === consume_from && item_consume_from.length < 6){
                             item_consume_from.push(el)
                         } else if(el.consume_type === consume_type && item_consume_type.length < 6){
                             item_consume_type.push(el)
-                        } else if(el.consume_detail[0].provide === provide && item_provide.length < 6){
+                        } else if(detail.provide === provide && item_provide.length < 6){
                             item_provide.push(el)
-                        } else if(el.consume_detail[0].main_ing === main_ing && item_main_ing.length < 6){
+                        } else if(detail.main_ing === main_ing && item_main_ing.length < 6){
                             item_main_ing.push(el)
                         } else if(item_created_at.length < 6){
                             item_created_at.push(el)
@@ -88,9 +91,7 @@ export default function GetSimilarConsume({ctx, consume_from, consume_type, prov
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
         return (
@@ -113,7 +114,7 @@ export default function GetSimilarConsume({ctx, consume_from, consume_type, prov
                             <ComponentTextMessageNoData is_with_image={false}  message="No Data Found"/>
                     }
                 </div>
-                <h5>Similar Consume Type <span className='btn btn-primary rounded-pill py-1 ms-1' style={{fontSize:"var(--textMD)"}}>{ucFirstWord(consume_type)}</span></h5>
+                <h5 className='mt-4'>Similar Consume Type <span className='btn btn-primary rounded-pill py-1 ms-1' style={{fontSize:"var(--textMD)"}}>{ucFirstWord(consume_type)}</span></h5>
                 <div className='row'>
                     {
                         itemsConsumeType.length > 0 ?
@@ -131,7 +132,7 @@ export default function GetSimilarConsume({ctx, consume_from, consume_type, prov
                             <ComponentTextMessageNoData is_with_image={false}  message="No Data Found"/>
                     }
                 </div>
-                <h5>Similar Provide <span className='btn btn-primary rounded-pill py-1 ms-1' style={{fontSize:"var(--textMD)"}}>{ucFirstWord(provide)}</span></h5>
+                <h5 className='mt-4'>Similar Provide <span className='btn btn-primary rounded-pill py-1 ms-1' style={{fontSize:"var(--textMD)"}}>{ucFirstWord(provide)}</span></h5>
                 <div className='row'>
                     {
                         itemsProvide.length > 0 ?
@@ -149,7 +150,7 @@ export default function GetSimilarConsume({ctx, consume_from, consume_type, prov
                             <ComponentTextMessageNoData is_with_image={false}  message="No Data Found"/>
                     }
                 </div>
-                <h5>Similar Main Ingredient <span className='btn btn-primary rounded-pill py-1 ms-1' style={{fontSize:"var(--textMD)"}}>{ucFirstWord(main_ing)}</span></h5>
+                <h5 className='mt-4'>Similar Main Ingredient <span className='btn btn-primary rounded-pill py-1 ms-1' style={{fontSize:"var(--textMD)"}}>{ucFirstWord(main_ing)}</span></h5>
                 <div className='row'>
                     {
                         itemsMainIng.length > 0 ?
@@ -167,7 +168,7 @@ export default function GetSimilarConsume({ctx, consume_from, consume_type, prov
                             <ComponentTextMessageNoData is_with_image={false}  message="No Data Found"/>
                     }
                 </div>
-                <h5>Similar Date Created In<span className='btn btn-primary rounded-pill py-1 ms-1' style={{fontSize:"var(--textMD)"}}>{getMonthName(month)} {year}</span></h5>
+                <h5 className='mt-4'>Similar Date Created In <span className='btn btn-primary rounded-pill py-1 ms-1' style={{fontSize:"var(--textMD)"}}>{getMonthName(month - 1)} {year}</span></h5>
                 <div className='row'>
                     {
                         itemsCreatedAt.length > 0 ?

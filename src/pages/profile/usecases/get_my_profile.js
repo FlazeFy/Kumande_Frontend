@@ -4,7 +4,7 @@ import Axios from 'axios'
 import Swal from 'sweetalert2'
 
 // Component
-import { getCleanTitleFromCtx } from '../../../modules/helpers/converter'
+import { getCleanTitleFromCtx, getSingleData } from '../../../modules/helpers/converter'
 
 // Modules
 import { getLocal, storeLocal } from '../../../modules/storages/local'
@@ -13,6 +13,7 @@ import GetQRCode from './get_qrcode'
 import ComponentAlertBox from '../../../molecules/alert_box'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faFloppyDisk } from '@fortawesome/free-solid-svg-icons'
+import ComponentLoading from '../../../atoms/loading'
 
 export default function GetMyProfile({ctx}) {
     //Initial variable
@@ -39,8 +40,15 @@ export default function GetMyProfile({ctx}) {
             .then(
             (result) => {
                 setIsLoaded(true)
-                setItem(result.data)
-                const item = result.data
+                // Kept inside array below, the cached session and the form read it that way
+                const user = getSingleData(result.data)
+                if(!user){
+                    setError(new Error(result.message ?? 'User not found'))
+                    return
+                }
+
+                const item = [user]
+                setItem(item)
                 setFullname(item[0].fullname)
                 setEmail(item[0].email)
                 setGender(item[0].gender)
@@ -49,7 +57,7 @@ export default function GetMyProfile({ctx}) {
                 storeLocal(ctx + "_sess",JSON.stringify(item))             
             },
             (error) => {
-                if(getLocal(ctx + "_sess") !== undefined){
+                if(getLocal(ctx + "_sess") !== null){
                     setIsLoaded(true)
                     setItem(JSON.parse(getLocal(ctx + "_sess")))
                 } else {
@@ -84,6 +92,7 @@ export default function GetMyProfile({ctx}) {
                     text: "Profile updated",
                     icon: "success"
                 })
+                storeLocal("navbar_name", fullname)
             } else {
                 Swal.fire({
                     icon: "error",
@@ -105,14 +114,12 @@ export default function GetMyProfile({ctx}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
         return (
-            <div className='container mt-3 p-4'> 
-                <h2>My Data</h2>
+            <div className='container h-100 p-3'> 
+                <h2 className='card-title mb-3'>My Data</h2>
                 <div className="form-floating mb-3">
                     <input type="text" className="form-control" id="floatingInput" defaultValue={item[0].fullname} onChange={(e)=>setFullname(e.target.value)}></input>
                     <label htmlFor="floatingInput">Fullname</label>
@@ -134,8 +141,8 @@ export default function GetMyProfile({ctx}) {
                     <label htmlFor="floatingSelectGrid">Gender</label>
                 </div>
                 <span className='err-msg'>{resMsgAll}</span>
-                <div className='d-flex justify-content-between'>
-                    <button className='btn btn-success' onClick={handleSubmit}><FontAwesomeIcon icon={faFloppyDisk}/> Save Changes</button>
+                <div className='d-flex flex-wrap gap-2 justify-content-between'>
+                    <button className='btn btn-primary' onClick={handleSubmit}><FontAwesomeIcon icon={faFloppyDisk}/> Save Changes</button>
                     <GetQRCode id={id}/>
                 </div>
             </div>

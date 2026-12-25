@@ -9,6 +9,7 @@ import { faAdd } from "@fortawesome/free-solid-svg-icons"
 import ComponentTextIcon from '../../../atoms/text_icon'
 import ComponentAlertBox from '../../../molecules/alert_box'
 import { getCleanTitleFromCtx } from '../../../modules/helpers/converter'
+import ComponentLoading from '../../../atoms/loading'
 
 export default function GetListStarted({ ctx }) {
     // Initial state variables
@@ -35,10 +36,10 @@ export default function GetListStarted({ ctx }) {
                         }
                         return chunked
                     }
-                    setChunkedItems(chunkArray(result.data, 6))
+                    setChunkedItems(chunkArray(result.data ?? [], 6))
                 },
                 (error) => {
-                    if (getLocal(ctx + "_sess") !== undefined) {
+                    if (getLocal(ctx + "_sess") !== null) {
                         setIsLoaded(true)
                     } else {
                         setIsLoaded(true)
@@ -52,9 +53,7 @@ export default function GetListStarted({ ctx }) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         );
     } else {
         return (
@@ -67,7 +66,7 @@ export default function GetListStarted({ ctx }) {
                                     <div className="inner">
                                         {
                                             chunk.map((dt, idx) => (
-                                                <ComponentTextIcon text_style={{whiteSpace:"nowrap"}} text_type={dt.consume_type} body={dt.consume_name}/>
+                                                <ComponentTextIcon text_style={{whiteSpace:"nowrap"}} key={idx} text_type={dt.consume_type} body={dt.consume_name}/>
                                             ))
                                         }
                                     </div>
@@ -80,7 +79,7 @@ export default function GetListStarted({ ctx }) {
                 <div className='col-lg-4 mx-auto text-center'>
                     <img className='img img-fluid' src={'/icons/Confused.png'} alt={'/icons/Confused.png'} />
                     <h5>Confused how to manage your consume schedule? Do you want to group all in similiar list or your favorite food?</h5>
-                    <button className='btn btn-success px-4 py-3 rounded-pill mt-4'><FontAwesomeIcon icon={faAdd} className='me-2'/> Make List Now!</button>
+                    <button className='btn btn-primary mt-4'><FontAwesomeIcon icon={faAdd} className='me-2'/> Make List Now!</button>
                 </div>
             </div>
         );

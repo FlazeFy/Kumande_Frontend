@@ -10,6 +10,7 @@ import ComponentContainerDescription from '../../../molecules/container_descript
 import ComponentTextProps from '../../../molecules/text_props'
 import ComponentAlertBox from '../../../molecules/alert_box'
 import { getCleanTitleFromCtx } from '../../../modules/helpers/converter'
+import ComponentLoading from '../../../atoms/loading'
 
 export default function GetListDashboard({ctx}) {
     //Initial variable
@@ -43,7 +44,7 @@ export default function GetListDashboard({ctx}) {
                 setItems(null)
             }
         }).catch(error=> {
-            if(getLocal(ctx + "_sess") !== undefined){
+            if(getLocal(ctx + "_sess") !== null){
                 setIsLoaded(true)
                 setItems(JSON.parse(getLocal(ctx + "_sess")))
             } else {
@@ -61,21 +62,19 @@ export default function GetListDashboard({ctx}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
         return (
-            <div className='row pt-2'>
+            <div className='row g-3'>
                 {
                     items != null ?
                         <>
                             {
                                 items.map((dt, idx) => {
                                     return(
-                                        <div className='col-lg-6 col-md-6 col-sm-12 py-2 px-3' key={`list_dashboard_${idx}`}>
-                                            <button className='btn container p-3 text-start shadow' data-bs-toggle="modal" data-bs-target={"#listConsumeModal"} onClick={(e) => handleListData(dt.id)}>
+                                        <div className='col-lg-6' key={`list_dashboard_${idx}`}>
+                                            <button className='btn container p-3 text-start h-100' data-bs-toggle="modal" data-bs-target={"#listConsumeModal"} onClick={(e) => handleListData(dt.id)}>
                                                 <div className='row'>
                                                     <div className='col'>
                                                         <ComponentTextProps props_type="created at" props_title={dt.list_name} props_content={dt.created_at}/>
@@ -84,9 +83,9 @@ export default function GetListDashboard({ctx}) {
                                                         <ComponentContainerDescription container_title="Description" container_body={dt.list_desc}/>
                                                     </div>
                                                 </div>
-                                                <hr></hr>
+                                                <div className='mt-4'/>
                                                 <ComponentContainerTag container_title="Tags" list_tag={dt.list_tag}/>
-                                                <hr></hr>
+                                                <div className='mt-4'/>
                                                 <ComponentContainerConsumeList container_title="List Consume" list_consume={dt.consume}/>
                                             </button>
                                         </div>

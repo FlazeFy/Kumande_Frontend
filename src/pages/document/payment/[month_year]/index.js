@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { PDFViewer, Page, Text, View, Document, StyleSheet } from '@react-pdf/renderer';
 import { getLocal } from '../../../../modules/storages/local';
+import ComponentPageLayout from '../../../../organisms/page_layout';
 import Swal from 'sweetalert2';
 import { getTodayDate } from '../../../../modules/helpers/generator';
 import ComponentAlertBox from '../../../../molecules/alert_box';
-import { numberToPrice } from '../../../../modules/helpers/converter';
+import ComponentTextMessageImageNoData from '../../../../molecules/text_message_image_no_data';
+import { getListData, numberToPrice } from '../../../../modules/helpers/converter';
+import ComponentLoading from '../../../../atoms/loading'
 
 const styles = StyleSheet.create({
   page: {
@@ -91,7 +94,7 @@ export default function DocumentPage({ params }){
         .then(
         (result) => {
             setIsLoaded(true)
-            setItem(result.data)        
+            setItem(getListData(result.data) ?? [])
         },
         (error) => {
           setError(error)
@@ -104,17 +107,23 @@ export default function DocumentPage({ params }){
     )
   }
 
+  const layout = {
+    active: "budget",
+    title: "Payment Document",
+    caption: "Check the preview, then download or print it.",
+    action: <a className="btn btn-light" href={"/budget"}>Back</a>
+  }
+
   if (error) {
-    return <ComponentAlertBox message={error.message} type='danger' context={'Detail consume'}/>
+    return <ComponentPageLayout {...layout}><ComponentAlertBox message={error.message} type='danger' context={'Detail consume'}/></ComponentPageLayout>
   } else if (!isLoaded) {
-      return (
-        <div>
-            <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-        </div>
-      )
+      return <ComponentPageLayout {...layout}><ComponentLoading/></ComponentPageLayout>
+  } else if (item.length === 0) {
+      return <ComponentPageLayout {...layout}><ComponentTextMessageImageNoData image_url={'/icons/BudgetData.png'} body="No Payment found for this month"/></ComponentPageLayout>
   } else {
     return (
-      <PDFViewer width="100%" height="800">
+      <ComponentPageLayout {...layout}>
+      <PDFViewer width="100%" height="800" style={{border:"0", borderRadius:"var(--roundedCard)"}}>
         <Document>
           <Page size="A4" style={styles.page}>
             <View style={styles.section}>
@@ -161,8 +170,9 @@ export default function DocumentPage({ params }){
           </Page>
         </Document>
       </PDFViewer>
+      </ComponentPageLayout>
     )
   }
 }
 
-export const Head = () => <title>History Page</title>
+export const Head = () => <title>Payment Document Page</title>

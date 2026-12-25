@@ -3,7 +3,7 @@ import Axios from 'axios'
 import React, { useRef } from 'react'
 import { getLocal } from '../../../modules/storages/local'
 import { useState, useEffect } from "react"
-import { convertDatetime, getCleanTitleFromCtx, numberToPrice } from '../../../modules/helpers/converter'
+import { convertDatetime, getCleanTitleFromCtx, getListData, numberToPrice } from '../../../modules/helpers/converter'
 import { faAngleDown, faAngleUp, faEdit, faPrint, faRotateBackward, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import Swal from 'sweetalert2'
@@ -12,6 +12,7 @@ import ComponentRadialChart from '../../../molecules/radial_chart'
 import DeleteBudget from './delete_bugdet'
 import ComponentAlertBox from '../../../molecules/alert_box'
 import ComponentTextMessageImageNoData from '../../../molecules/text_message_image_no_data'
+import ComponentLoading from '../../../atoms/loading'
 
 export default function GetBudgetDashboard({ctx}) {
     //Initial variable
@@ -60,7 +61,7 @@ export default function GetBudgetDashboard({ctx}) {
                 setYear(new Date().getFullYear())
             },
             (error) => {
-                if(getLocal(ctx + "_sess") !== undefined){
+                if(getLocal(ctx + "_sess") !== null){
                     setIsLoaded(true)
                     setItems(JSON.parse(getLocal(ctx + "_sess")))
                 } else {
@@ -129,9 +130,9 @@ export default function GetBudgetDashboard({ctx}) {
             setIsLoaded(true)
 
             if (response.status === 200) {
-                setMonthlyItem(result.data.data)
-                setMonthlyItemCurrentPage(result.data.current_page)
-                setMonthlyItemMaxPage(result.data.last_page)
+                setMonthlyItem(getListData(result.data))
+                setMonthlyItemCurrentPage(result.data.current_page ?? 1)
+                setMonthlyItemMaxPage(result.data.last_page ?? 1)
             } else {
                 setMonthlyItem(null)
             }
@@ -149,9 +150,7 @@ export default function GetBudgetDashboard({ctx}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div>
-                <h5 className='text-center text-white mt-2 fst-italic'>Loading...</h5>
-            </div>
+            <ComponentLoading/>
         )
     } else {
         let totalCoveredPayment = 0
@@ -166,7 +165,7 @@ export default function GetBudgetDashboard({ctx}) {
         }
 
         return (
-            <div className='row pt-2'>
+            <div className='row g-3'>
                 {
                     items != null ?
                         <>
@@ -182,8 +181,8 @@ export default function GetBudgetDashboard({ctx}) {
                                     }
 
                                     return(
-                                        <div className='col-lg-3 col-md-4 col-sm-12 p-2' key={`budget_dashboard_${idx}`}>
-                                            <button className='btn container p-3 text-center shadow budget-plan-section' data-bs-toggle="modal" data-bs-target={"#paymentMonthlyModal"} onClick={(e)=>fetchMontlyPayment(dt.month, dt.year, 1, dt.id)} title={'See history payment in '+dt.month+' '+dt.year}>
+                                        <div className='col-xl-3 col-md-6' key={`budget_dashboard_${idx}`}>
+                                            <button className='btn container p-3 text-center h-100 budget-plan-section' data-bs-toggle="modal" data-bs-target={"#paymentMonthlyModal"} onClick={(e)=>fetchMontlyPayment(dt.month, dt.year, 1, dt.id)} title={'See history payment in '+dt.month+' '+dt.year}>
                                                 <h4 className='mb-0 budget-plan-title'>Budget in {dt.month} {dt.year}</h4>
                                                 <p className='mb-0 text-secondary' style={{fontSize:"var(--textMD)"}}>
                                                     {dt.payment_history.total_item === 0 ? (
@@ -222,7 +221,7 @@ export default function GetBudgetDashboard({ctx}) {
                                             {
                                                 monthlyItem ?
                                                     <>
-                                                        <table className='table table-bordered'>
+                                                        <div className='table-scroll'><table className='table'>
                                                             <thead>
                                                                 <tr>
                                                                     <td>Consume Name</td>
@@ -254,7 +253,7 @@ export default function GetBudgetDashboard({ctx}) {
                                                                     })
                                                                 }
                                                             </tbody>
-                                                        </table>
+                                                        </table></div>
                                                         <div className='d-flex justify-content-start'>
                                                             {
                                                                 Array.from({ length: monthlyItemMaxPage }, (v, i) => (
@@ -281,7 +280,7 @@ export default function GetBudgetDashboard({ctx}) {
                     : 
                         <></>
                 }
-                <div className='col-lg-3 col-md-4 col-sm-12 p-2'>
+                <div className='col-xl-3 col-md-6'>
                     <button className='btn add container p-3 text-center shadow h-100 d-flex flex-column justify-content-between'
                         data-bs-toggle="modal" data-bs-target={"#addBudgetModal"}>
                         <div className='mb-4'>
@@ -347,19 +346,19 @@ export default function GetBudgetDashboard({ctx}) {
                                             </div>
                                         </div>
                                     </div>
-                                    <div className='d-flex justify-content-start mt-1'>
+                                    <div className='d-flex flex-wrap mt-1'>
                                         {
                                             items != null ?
                                                 <>
-                                                    <button className='mt-2 mb-3 btn btn-warning text-white me-2' onClick={(e)=>budgetAmmount.current.value = smallesBudget} style={{fontSize:"var(--textMD)"}}><FontAwesomeIcon icon={faAngleDown}/> Smallest Budget</button>
-                                                    <button className='mt-2 mb-3 btn btn-danger me-2' onClick={(e)=>budgetAmmount.current.value = largetBudget} style={{fontSize:"var(--textMD)"}}><FontAwesomeIcon icon={faAngleUp}/> Largest Budget</button>
-                                                    <button className='mt-2 mb-3 btn btn-primary' onClick={(e)=>budgetAmmount.current.value = items[items.length -1].budget_total} style={{fontSize:"var(--textMD)"}}><FontAwesomeIcon icon={faRotateBackward}/> Last Budget</button>
+                                                    <button className='mt-2 mb-3 btn btn-light me-2' onClick={(e)=>budgetAmmount.current.value = smallesBudget} style={{fontSize:"var(--textMD)"}}><FontAwesomeIcon icon={faAngleDown}/> Smallest Budget</button>
+                                                    <button className='mt-2 mb-3 btn btn-light me-2' onClick={(e)=>budgetAmmount.current.value = largetBudget} style={{fontSize:"var(--textMD)"}}><FontAwesomeIcon icon={faAngleUp}/> Largest Budget</button>
+                                                    <button className='mt-2 mb-3 btn btn-light' onClick={(e)=>budgetAmmount.current.value = items[items.length -1].budget_total} style={{fontSize:"var(--textMD)"}}><FontAwesomeIcon icon={faRotateBackward}/> Last Budget</button>
                                                 </>
                                             :
                                                 <></>
                                         }
                                     </div>
-                                    <button className="btn btn-success w-100 mt-2" onClick={handleSubmit}>Yes</button>
+                                    <button className="btn btn-primary w-100 mt-2" onClick={handleSubmit}>Save Budget</button>
                                 </div>
                             </div>
                         </div>

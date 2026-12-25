@@ -124,3 +124,16 @@ export const numberToPrice = (val) => {
         throw error
     }
 }
+
+// The API return a list as plain array or inside pagination object
+export const getListData = (val) => {
+    if(Array.isArray(val)){
+        return val
+    }
+    return val && Array.isArray(val.data) ? val.data : null
+}
+
+// The API return a single data as object or inside an array
+export const getSingleData = (val) => {
+    return (Array.isArray(val) ? val[0] : val) ?? null
+}

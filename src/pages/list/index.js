@@ -1,21 +1,12 @@
 import * as React from "react"
-import ComponentLeftNavbarToggle from "../../atoms/navbar_toggle"
-import ComponentLeftNavbar from "../../organisms/left_navbar"
+import ComponentPageLayout from "../../organisms/page_layout"
 import GetListDashboard from "./usecases/get_list_dashboard"
 
 const ListPage = () => {
   return (
-    <main>
-      <div className="wrapper d-flex align-items-stretch">
-        <ComponentLeftNavbar active="list"/>
-        <div id="content" className="p-4 p-md-5">
-          <ComponentLeftNavbarToggle/>
-          <div id="content-body">
-            <GetListDashboard ctx=""/>
-          </div>
-        </div>
-      </div>
-    </main>
+    <ComponentPageLayout active="list" title="Consume Lists" caption="Group meals that belong together, then compare their calories and price.">
+      <GetListDashboard ctx=""/>
+    </ComponentPageLayout>
   )
 }
 

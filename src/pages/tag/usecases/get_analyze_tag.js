@@ -81,7 +81,7 @@ const GetAnalyzeTag = forwardRef((props, ref) => {
                                 items ?
                                     <>
                                         <h5>Here's some analysis for tag</h5>
-                                        <span className='rounded-pill text-white btn-primary px-2 py-1 ms-2 mb-2' style={{fontSize:"var(--textLG)"}}>{props.dt.tag_name}</span><hr></hr>
+                                        <span className='btn btn-primary rounded-pill px-3 py-1' style={{fontSize:"var(--textLG)"}}>{props.dt.tag_name}</span><hr></hr>
                                         <p>The analysis results reveal that You have used this tag total of <b>{items.total_item}</b> consume associated with this tag, 
                                             with an overall expenditure of Rp. <b>{numberToPrice(items.total_price)}</b>.</p> 
                                         <p>On average, each item contains approximately <b>{items.average_calorie}</b> calories. 

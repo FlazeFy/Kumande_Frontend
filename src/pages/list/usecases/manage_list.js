@@ -120,7 +120,7 @@ const ManageList = forwardRef((props, ref) => {
                 setItemsConsumeName(result.data)
             },
             (error) => {
-                if(getLocal(ctx + "_sess") !== undefined){
+                if(getLocal(ctx + "_sess") !== null){
                     setItems(JSON.parse(getLocal(ctx + "_sess")))
                 } 
             }
@@ -406,7 +406,7 @@ const ManageList = forwardRef((props, ref) => {
                                 items ?
                                     <>
                                         <div className='row'>
-                                            <div className='col-5'>
+                                            <div className='col-lg-5'>
                                                 <div className="form-floating mb-3">
                                                     <input type="text" className="form-control" ref={listNameRef} value={listName} onChange={(e)=>setListName(e.target.value)}></input>
                                                     <label htmlFor="floatingInput">List Name</label>
@@ -417,7 +417,7 @@ const ManageList = forwardRef((props, ref) => {
                                                 </div>
                                                 <div className='d-flex justify-content-between'>
                                                     <button className='btn btn-danger' onClick={handleDeleteList}><FontAwesomeIcon icon={faTrash}/> Delete List</button>
-                                                    <button className='btn btn-success' onClick={handleUpdateList}><FontAwesomeIcon icon={faFloppyDisk}/> Save Changes</button>
+                                                    <button className='btn btn-primary' onClick={handleUpdateList}><FontAwesomeIcon icon={faFloppyDisk}/> Save Changes</button>
                                                 </div>
                                                 <hr></hr>
                                                 <h5 className='mt-4'>Statistic Calorie</h5>
@@ -435,11 +435,11 @@ const ManageList = forwardRef((props, ref) => {
                                                         <ComponentTextMessageNoData is_with_image={false}  message="No Data Found"/>
                                                 }
                                             </div>
-                                            <div className='col-7'>
+                                            <div className='col-lg-7'>
                                                 <ComponentContainerTag container_title="Tags" list_tag={items.list_tag} is_editable={true}/>
                                                 <hr></hr>
                                                 <h5>List Consume</h5>
-                                                <table className='table table-bordered'>
+                                                <div className='table-scroll'><table className='table'>
                                                     <thead>
                                                         <tr>
                                                             <th>Consume Name</th>
@@ -463,7 +463,7 @@ const ManageList = forwardRef((props, ref) => {
                                                                         <td>{dt.consume_name}</td>
                                                                         <td>{dt.calorie} Cal</td>
                                                                         <td><span className='btn btn-success rounded-pill py-0 px-2 me-1' style={{fontSize:"var(--textMD)"}}>{dt.consume_from}</span>{dt.provide}</td>
-                                                                        <td>Rp. {dt.average_price.toLocaleString()},00</td>
+                                                                        <td>Rp. {(dt.average_price ?? 0).toLocaleString()},00</td>
                                                                         <td><button className='btn btn-danger' onClick={(e)=>handleRemoveConsume(dt.id)} aria-label="Remove Consume"><FontAwesomeIcon icon={faTrash}/></button></td>
                                                                     </tr>
                                                                 )
@@ -525,21 +525,21 @@ const ManageList = forwardRef((props, ref) => {
                                                                 showInputRow ?
                                                                     <>
                                                                         <td colSpan={4} className="p-0">
-                                                                            <button className='btn btn-success w-100' style={{borderRadius:"0"}} onClick={toogleAddConsume}><FontAwesomeIcon icon={faPlus}/> Add</button>
+                                                                            <button className='btn btn-success w-100' onClick={toogleAddConsume}><FontAwesomeIcon icon={faPlus}/> Add</button>
                                                                         </td>
                                                                         <td colSpan={1} className="p-0">
-                                                                            <button className='btn btn-danger w-100' style={{borderRadius:"0"}} onClick={closeAddConsume} aria-label="Close Add Consume"><FontAwesomeIcon icon={faXmark}/></button>
+                                                                            <button className='btn btn-danger w-100' onClick={closeAddConsume} aria-label="Close Add Consume"><FontAwesomeIcon icon={faXmark}/></button>
                                                                         </td>
                                                                     </>
                                                                 :
                                                                     <td colSpan={5} className="p-0">
-                                                                        <button className='btn btn-success w-100' style={{borderRadius:"0"}} onClick={toogleAddConsume}><FontAwesomeIcon icon={faPlus}/> Add</button>
+                                                                        <button className='btn btn-success w-100' onClick={toogleAddConsume}><FontAwesomeIcon icon={faPlus}/> Add</button>
                                                                     </td>
                                                             }
                                                             
                                                         </tr>
                                                     </tbody>
-                                                </table>
+                                                </table></div>
                                                 <hr></hr>
                                                 {
                                                     items.consume && (
