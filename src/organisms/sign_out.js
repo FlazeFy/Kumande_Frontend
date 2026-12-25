@@ -8,6 +8,7 @@ import ComponentModal from '../molecules/modal'
 import Axios from 'axios'
 import Swal from 'sweetalert2'
 
+import { forceLogin } from '../modules/helpers/auth'
 import { getLocal } from '../modules/storages/local'
 
 export default function ComponentSignOut() {
@@ -29,6 +30,11 @@ export default function ComponentSignOut() {
                 window.location.href = '/'
             }
         } catch (error) {
+            // The token is already invalid, so there is nothing left to sign out from
+            if(error.response?.status === 401){
+                forceLogin()
+                return
+            }
             Swal.fire({
                 icon: "error",
                 title: "Oops...",

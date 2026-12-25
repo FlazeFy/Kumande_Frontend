@@ -13,14 +13,13 @@ const Head = () => (
 )
 const repeat = (total, render) => Array.from({ length: total }, (_, idx) => <React.Fragment key={idx}>{render(idx)}</React.Fragment>)
 
-const Consume = () => (
-    <div className="bone-card">
-        <div className="bone-row is-top">
-            <Round/>
-            <div className="bone-fill"><Lines widths={['32%', '55%']}/><Chips/></div>
-            <div className="bone-side"><Lines widths={[90, 64]}/></div>
+const Consumes = () => (
+    <>
+        <Bone w={240} h={24} className="is-on-canvas"/>
+        <div className="consume-grid">
+            {repeat(10, () => <div className="bone-card bone-square"><Round size={40}/><Lines widths={['80%', '55%']}/><Bone w="65%"/></div>)}
         </div>
-    </div>
+    </>
 )
 const Form = ({total}) => <div className="bone-grid is-2">{repeat(total, () => <Bone h={58} r="18px"/>)}</div>
 const Table = ({rows}) => (
@@ -42,8 +41,8 @@ const types = {
     meals: <div className="bone-card"><Bone w="45%" h={18}/><div className="bone-grid is-7">{repeat(7, () => <Bone h={64} r="18px"/>)}</div>{repeat(3, () => <Bone h={58} r="20px"/>)}</div>,
     donut: <div className="bone-card"><Bone w="60%" h={18}/><Donut/><Lines widths={['100%', '100%', '100%']}/></div>,
     line: <div className="bone-card"><Bone w="30%" h={18}/><div className="bone-bars">{repeat(12, idx => <Bone h={`${[40, 65, 50, 80, 60, 90, 70, 45, 75, 55, 85, 62][idx]}%`} r="10px 10px 4px 4px"/>)}</div></div>,
-    history: <><div className="bone-card"><div className="bone-grid is-4">{repeat(4, () => <Bone h={58} r="18px"/>)}</div><div className="bone-grid is-2">{repeat(2, () => <Bone h={84} r="18px"/>)}</div></div><Bone w={240} h={24} className="is-on-canvas"/>{repeat(3, () => <Consume/>)}</>,
-    consumes: <><Bone w={240} h={24} className="is-on-canvas"/>{repeat(4, () => <Consume/>)}</>,
+    history: <><div className="bone-card"><div className="bone-grid is-4">{repeat(4, () => <Bone h={58} r="18px"/>)}</div><div className="bone-grid is-2">{repeat(2, () => <Bone h={84} r="18px"/>)}</div></div><Consumes/></>,
+    consumes: <Consumes/>,
     detail: <div className="bone-card"><div className="bone-grid is-2 is-cards"><div className="bone-stack"><Lines widths={['30%', '80%', '25%']}/><Chips/><Bone w="20%"/><Chips/></div><Bone h={280} r="22px"/></div><Table rows={2}/></div>,
     budgets: <div className="bone-grid is-4 is-cards">{repeat(4, () => <div className="bone-card is-center"><Lines widths={['60%', '80%']}/><Donut/><Bone h={44} r="16px"/></div>)}</div>,
     lists: <div className="bone-grid is-2 is-cards">{repeat(2, () => <div className="bone-card"><Lines widths={['40%', '60%']}/><Chips/>{repeat(3, () => <Bone h={46} r="18px"/>)}</div>)}</div>,

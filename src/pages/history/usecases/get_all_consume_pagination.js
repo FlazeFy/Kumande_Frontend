@@ -108,8 +108,19 @@ export default function GetAllConsumePagination({ctx}) {
             <ComponentLoading type="history"/>
         )
     } else {
-        let date_before = ''
-        
+        // The api sorts by date, so the items of one day are already next to each other
+        const days = []
+        items.forEach(elmt => {
+            const date = convertDatetime(elmt.consume_at ?? elmt.created_at, 'calendar').slice(0, 10)
+            const last = days[days.length - 1]
+
+            if(last && last.date === date){
+                last.items.push(elmt)
+            } else {
+                days.push({ date: date, items: [elmt] })
+            }
+        })
+
         return (
             <div>
                 <div className='filter-bar'>
@@ -125,21 +136,17 @@ export default function GetAllConsumePagination({ctx}) {
                         isFetching ?
                             <ComponentLoading type="consumes"/>
                         : items.length > 0 ?
-                            items.map((elmt, idx) => {
-                                const curr_date = convertDatetime(elmt.created_at,'calendar').substring(0,11)
-
-                                if(date_before === "" || date_before !== curr_date){
-                                    date_before = curr_date
-                                    return (
-                                        <div key ={idx}>
-                                            <h2 className='consume-day'>{new Date(elmt.created_at).toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h2>
-                                            <ComponentContainerConsume items={elmt} type="header"/>
-                                        </div>
-                                    )
-                                } else {
-                                    return <ComponentContainerConsume key ={idx} items={elmt} type="header"/>
-                                }
-                            })
+                            days.map((day, idx) => (
+                                <section key={`${day.date}_${idx}`}>
+                                    <h2 className='consume-day'>
+                                        {new Date(`${day.date}T00:00`).toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+                                        <span>{day.items.length} {day.items.length > 1 ? 'items' : 'item'}</span>
+                                    </h2>
+                                    <div className='consume-grid'>
+                                        {day.items.map(elmt => <ComponentContainerConsume key={elmt.id ?? elmt.slug_name} items={elmt} type="header"/>)}
+                                    </div>
+                                </section>
+                            ))
                         :
                             <ComponentTextMessageNoData is_with_image={true} url={'/icons/Consume.png'} message="No Consume Found"/>
                     }

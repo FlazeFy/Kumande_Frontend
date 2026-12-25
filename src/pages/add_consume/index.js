@@ -4,7 +4,7 @@ import PostConsume from "./usecases/post_consume"
 
 const AddConsume = () => {
   return (
-    <ComponentPageLayout active="history" title="Add Consume" caption="Type a meal you had before and we will fill in the rest.">
+    <ComponentPageLayout active="history" title="Add Consume" caption="Snap it, name it, save it. Pick a meal you had before and we fill in the rest.">
       <PostConsume/>
     </ComponentPageLayout>
   )

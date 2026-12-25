@@ -1,3 +1,5 @@
+import consumeTimeTokens from '../../design_token/variable/consume_time'
+
 export const ucFirstChar = (val) => {
     try {
         return val.charAt(0).toUpperCase() + val.slice(1)
@@ -59,9 +61,7 @@ export const convertDatetime = (val, type) => {
             } else if (type === "date") {
                 return `${result.getFullYear()}-${("0" + (result.getMonth() + 1)).slice(-2)}-${("0" + result.getDate()).slice(-2)}`
             } else if (type === "calendar") {
-                const result = new Date(val)
-                const offsetHours = getUTCHourOffset()
-                result.setUTCHours(result.getUTCHours() + offsetHours)
+                const result = parseUTCDatetime(val)
             
                 return `${result.getFullYear()}-${("0" + (result.getMonth() + 1)).slice(-2)}-${("0" + result.getDate()).slice(-2)} ${("0" + result.getHours()).slice(-2)}:${("0" + result.getMinutes()).slice(-2)}`
             }        
@@ -71,6 +71,18 @@ export const convertDatetime = (val, type) => {
     } catch (error) {
         throw error
     }
+}
+
+// The API stores UTC. Some answers say so (2026-12-25T01:00:00.000000Z), some leave it out (2026-12-25 01:00:00)
+export const parseUTCDatetime = (val) => {
+    const is_without_zone = typeof val === 'string' && /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(val.trim())
+    return new Date(is_without_zone ? `${val.trim().replace(' ', 'T')}Z` : val)
+}
+
+// Breakfast, Lunch, Afternoon, Dinner, or Late Night in the local time of the user
+export const getConsumeTimeCategory = (date) => {
+    const passed = consumeTimeTokens.filter(dt => date.getHours() >= dt.start)
+    return (passed[passed.length - 1] ?? consumeTimeTokens[consumeTimeTokens.length - 1]).name
 }
 
 export const getUTCHourOffset = (val, type) => {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { PDFViewer, Page, Text, View, Document, StyleSheet } from '@react-pdf/renderer';
 import { getLocal } from '../../../../modules/storages/local';
 import ComponentPageLayout from '../../../../organisms/page_layout';
@@ -78,10 +78,6 @@ export default function DocumentPage({ params }){
   const [item, setItem] = useState(null)
   const token = getLocal("token_key")
 
-  useEffect(() => {
-    fetchConsume()
-  },[])
-
   const fetchConsume = () => {
     fetch(`${process.env.GATSBY_API_URL}/api/v1/consume/detail/`+params.slug, {
       headers: {
@@ -110,6 +106,7 @@ export default function DocumentPage({ params }){
   }
 
   const layout = {
+    onready: fetchConsume,
     active: "history",
     title: "Consume Document",
     caption: "Check the preview, then download or print it.",

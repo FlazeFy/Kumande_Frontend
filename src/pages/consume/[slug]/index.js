@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { getLocal } from "../../../modules/storages/local"
 import Swal from 'sweetalert2'
 import GetSimilarConsume from "./usecases/get_similar_consume"
@@ -21,10 +21,6 @@ export default function ConsumeDetail({ params }) {
   const [isLoaded, setIsLoaded] = React.useState(false)
   const [item, setItem] = useState(null)
   const token = getLocal("token_key")
-
-  useEffect(() => {
-    fetchConsume()
-  },[])
 
   const fetchConsume = () => {
     fetch(`${process.env.GATSBY_API_URL}/api/v1/consume/detail/`+params.slug, {
@@ -61,13 +57,13 @@ export default function ConsumeDetail({ params }) {
 
   if (error) {
     return (
-      <ComponentPageLayout active="history" title="Consume Detail">
+      <ComponentPageLayout onready={fetchConsume} active="history" title="Consume Detail">
         <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
       </ComponentPageLayout>
     )
   } else if (!isLoaded) {
     return (
-      <ComponentPageLayout active="history" title="Consume Detail">
+      <ComponentPageLayout onready={fetchConsume} active="history" title="Consume Detail">
         <ComponentLoading type="detail"/>
       </ComponentPageLayout>
     )
@@ -77,7 +73,7 @@ export default function ConsumeDetail({ params }) {
     const year = date.getFullYear()
   
     return (
-      <ComponentPageLayout active="history" title={item.consume_name} caption={`${item.consume_type} from ${item.consume_from}`} action={
+      <ComponentPageLayout onready={fetchConsume} active="history" title={item.consume_name} caption={`${item.consume_type} from ${item.consume_from}`} action={
         <>
           <GetToggleEdit onchange={fetchConsume}/>
           <a className="btn btn-primary" href={`/document/consume/${item.slug_name}`}><FontAwesomeIcon icon={faPrint}/> Preview Doc</a>

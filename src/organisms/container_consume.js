@@ -3,8 +3,8 @@ import React from 'react'
 
 //Font awesome classicon
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faBowlRice, faCake, faCalendar, faEdit, faHeart, faLocationDot, faMugSaucer } from "@fortawesome/free-solid-svg-icons"
-import { convertDatetime, ucFirstChar } from '../modules/helpers/converter'
+import { faBowlRice, faCake, faEdit, faHeart, faLocationDot, faMugSaucer, faTriangleExclamation } from "@fortawesome/free-solid-svg-icons"
+import { convertDatetime, getConsumeTimeCategory, parseUTCDatetime, ucFirstChar } from '../modules/helpers/converter'
 import ManagePayment from '../pages/consume/[slug]/usecases/manage_payment'
 import ComponentTextMessageNoData from '../atoms/text_message_no_data'
 import ComponentContainerMaps from '../molecules/container_maps'
@@ -12,13 +12,13 @@ import ComponentButton from '../atoms/button'
 import ComponentTextMessageImageNoData from '../molecules/text_message_image_no_data'
 import ComponentAlertBox from '../molecules/alert_box'
 
-const type_icon = {
+export const type_icon = {
     Food: faBowlRice,
     Drink: faMugSaucer,
     Snack: faCake
 }
 
-const getPrice = (items) => items['is_payment'] == null ? 'Free' : `Rp. ${(items['payment_price'] ?? 0).toLocaleString()}`
+const getPrice = (items) => items['payment_price'] ? `Rp. ${Number(items['payment_price']).toLocaleString()}` : 'Free'
 
 export default function ComponentContainerConsume({items, type, func, fetchConsume}) {
     // Initial Variable. Some API answers unwrap the detail from its array
@@ -52,26 +52,37 @@ export default function ComponentContainerConsume({items, type, func, fetchConsu
             </button>
         )
     } else if(type !== 'detail'){
+        const allergic_names = items['allergic'] && items['allergic'].map(obj => ucFirstChar(obj.allergic_context)).join(', ')
+        const consume_at = items['consume_at'] ?? items['created_at']
+        const tag_names = (items['consume_tag'] ?? []).map(tag => `#${tag['tag_name']}`)
+
         return (
-            <article className='consume-box is-row'>
-                {type_badge}
-                <div className='consume-body'>
-                    <h3 className='consume-name-holder'><a className='stretched-link' href={`/consume/${items.slug_name}`}>{items.consume_name}</a> {favorite}</h3>
-                    {items['consume_comment'] && <p className='consume-comment-holder'>{items['consume_comment']}</p>}
-                    {allergic}
-                    <div className='consume-chips'>
-                        {chips}
-                        {tags}
-                    </div>
+            <article className='consume-box is-square'>
+                <div className='consume-top'>
+                    {type_badge}
+                    {detail['main_ing'] && <span className='level-chip consume-main-ing-holder' title={`Main ingredient : ${detail['main_ing']}`}>{detail['main_ing']}</span>}
+                    {allergic_names && <span className='level-chip is-danger' title={`You are allergic to : ${allergic_names}`}><FontAwesomeIcon icon={faTriangleExclamation}/><span className='visually-hidden'>Allergic to {allergic_names}</span></span>}
+                    {favorite}
                 </div>
-                <div className='consume-side'>
-                    <p className='card-value consume-payment-holder'>{getPrice(items)}</p>
-                    <p className='consume-from-holder'>{items['consume_from']}</p>
-                    <p className='consume-created-at-holder'><FontAwesomeIcon icon={faCalendar}/> {convertDatetime(items['created_at'], 'calendar')}</p>
-                    {
-                        is_have_location &&
-                            <a className='btn btn-light consume-maps' href={maps_url}><FontAwesomeIcon icon={faLocationDot}/> See On Maps</a>
-                    }
+                <div>
+                    <h3 className='consume-name-holder'><a className='stretched-link' href={`/consume/${items.slug_name}`} title={items.consume_name}>{items.consume_name}</a></h3>
+                    <p><span className='consume-provide-holder'>{detail['provide']}</span></p>
+                    <p>
+                        <b className='consume-time-holder'>{getConsumeTimeCategory(parseUTCDatetime(consume_at))}</b> <span className='consume-created-at-holder'>{convertDatetime(consume_at, 'calendar').slice(-5)}</span>
+                        , <span className='consume-from-holder'>{items['consume_from']}</span>
+                    </p>
+                    {items['consume_comment'] && <p className='consume-comment-holder' title={items['consume_comment']}>{items['consume_comment']}</p>}
+                </div>
+                {
+                    tag_names.length > 0 &&
+                        <div className='consume-tags' title={tag_names.join(', ')}>
+                            {tag_names.slice(0, 2).map((name, idx) => <span key={`tag_${idx}`} className='level-chip'>{name}</span>)}
+                            {tag_names.length > 2 && <b>+{tag_names.length - 2}</b>}
+                        </div>
+                }
+                <div className='consume-bottom'>
+                    <b className='consume-payment-holder'>{getPrice(items)}</b>
+                    <span className='level-chip is-warning consume-calorie-holder'>{detail['calorie']} Cal</span>
                 </div>
             </article>
         )

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { PDFViewer, Page, Text, View, Document, StyleSheet } from '@react-pdf/renderer';
 import { getLocal } from '../../../../modules/storages/local';
 import ComponentPageLayout from '../../../../organisms/page_layout';
@@ -78,11 +78,7 @@ export default function DocumentPage({ params }){
   const [isLoaded, setIsLoaded] = React.useState(false)
   const [item, setItem] = useState(null)
   const token = getLocal("token_key")
-  const month_year = params.month_year.split('_')
-
-  useEffect(() => {
-    fetchConsume()
-  },[])
+  const month_year = (params.month_year ?? '').split('_')
 
   const fetchConsume = () => {
     fetch(`${process.env.GATSBY_API_URL}/api/v1/payment/detail/month/${month_year[0]}/year/${month_year[1]}?all=true`, {
@@ -108,6 +104,7 @@ export default function DocumentPage({ params }){
   }
 
   const layout = {
+    onready: fetchConsume,
     active: "budget",
     title: "Payment Document",
     caption: "Check the preview, then download or print it.",

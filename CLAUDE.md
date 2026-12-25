@@ -44,8 +44,9 @@ UI follows atomic design: `src/atoms` → `src/molecules` → `src/organisms` �
 
 ### Gatsby pitfalls
 
-- Gatsby turns every component under `src/pages` into a route, including the `usecases/` files, so they can be rendered without the props they expect.
-- `getLocal` is commonly called during render and rethrows if `localStorage` is unavailable, as it is during server-side rendering in a production build.
+- Gatsby turns every component under `src/pages` into a route. `gatsby-node.js` removes the `usecases/` files again, and keeps browser-only packages (Firebase, ApexCharts) out of the HTML render of the production build.
+- `getLocal` is commonly called during render. It returns `null` while the production build renders the HTML, where `localStorage` does not exist.
+- `ComponentPageLayout` checks the token on mount and only then renders `children` and `action`. A page that fetches in its own component must pass that fetch as `onready` instead of using `useEffect`.
 
 ## Styling
 

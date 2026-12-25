@@ -272,41 +272,12 @@
 .consume-chips .btn {
     margin: 0 !important;
 }
-.consume-box.is-row {
-    position: relative;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 18px;
-    margin-bottom: 12px;
-}
 .consume-box h3 {
     margin: 0;
     font-size: 18px;
 }
 .consume-box .consume-comment-holder {
     margin: 2px 0 0;
-}
-.consume-body .consume-chips {
-    margin-top: 14px;
-}
-.consume-body .alert {
-    margin: 12px 0 0;
-}
-.consume-side {
-    text-align: end;
-}
-.consume-side p {
-    margin: 0;
-    font-size: var(--textMD);
-}
-.consume-side .card-value {
-    font-size: 19px;
-}
-.consume-maps {
-    position: relative;
-    z-index: 2;
-    margin-top: 10px;
-    background: var(--canvasBG) !important;
 }
 .consume-box.is-mini {
     display: flex;
@@ -357,13 +328,6 @@
     font-weight: 500;
 }
 @media (max-width: 767.98px) {
-    .consume-box.is-row {
-        grid-template-columns: auto minmax(0, 1fr);
-    }
-    .consume-side {
-        grid-column: 2;
-        text-align: start;
-    }
     .consume-detail.is-with-map {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -528,4 +492,178 @@
 /* Table header of react-data-table */
 .vital-analyze .rdt_TableCol_Sortable > div {
     white-space: normal;
+}
+
+/* History, square items per day */
+.consume-day span {
+    order: 1;
+    font-size: var(--textMD);
+    font-weight: 500;
+    color: var(--darkColor);
+    white-space: nowrap;
+}
+.consume-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--gap);
+}
+.consume-box.is-square {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    aspect-ratio: 1;
+    margin: 0;
+    padding: 18px;
+}
+.consume-box.is-square h3 {
+    display: -webkit-box;
+    overflow: hidden;
+    margin-bottom: 4px;
+    font-size: 17px;
+    line-height: 1.3;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+.consume-box.is-square p {
+    overflow: hidden;
+    margin: 0;
+    font-size: var(--textMD);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.consume-top, .consume-bottom {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.consume-top > .card-icon {
+    width: 40px;
+    height: 40px;
+}
+.consume-top .level-chip {
+    padding: 4px 8px;
+}
+.consume-top > .consume-main-ing-holder {
+    overflow: hidden;
+    min-width: 0;
+    margin-right: auto;
+    text-overflow: ellipsis;
+}
+.consume-top > .is-danger {
+    margin-left: auto;
+}
+.consume-top > svg:last-child {
+    flex-shrink: 0;
+}
+.consume-top > .card-icon + svg {
+    margin-left: auto;
+}
+.consume-box .consume-comment-holder {
+    font-style: italic;
+}
+.consume-tags {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+}
+.consume-tags .level-chip {
+    overflow: hidden;
+    min-width: 0;
+    padding: 2px 8px;
+    font-size: 11px;
+    text-overflow: ellipsis;
+}
+.consume-bottom {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 8px;
+}
+.consume-bottom b {
+    color: var(--blackColor);
+}
+@media (max-width: 1399.98px) {
+    .consume-box.is-square {
+        gap: 4px;
+        padding: 12px 14px;
+    }
+    .consume-box.is-square h3 {
+        font-size: 15px;
+        -webkit-line-clamp: 1;
+    }
+    .consume-top > .card-icon {
+        width: 36px;
+        height: 36px;
+    }
+}
+@media (max-width: 1199.98px) {
+    .consume-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+@media (max-width: 991.98px) {
+    .consume-box.is-square {
+        gap: 3px;
+        padding: 11px 12px;
+    }
+    .consume-box.is-square h3 {
+        margin-bottom: 0;
+        font-size: 14px;
+    }
+    .consume-box.is-square p {
+        font-size: 11px;
+        line-height: 1.4;
+    }
+    .consume-top > .card-icon {
+        width: 28px;
+        height: 28px;
+    }
+    .consume-top .level-chip {
+        padding: 2px 7px;
+        font-size: 11px;
+    }
+    .consume-tags .level-chip {
+        padding: 1px 6px;
+        font-size: 10px;
+    }
+    .consume-bottom {
+        flex-wrap: nowrap;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+    .consume-bottom .level-chip {
+        padding: 2px 7px;
+        font-size: 11px;
+    }
+}
+@media (max-width: 767.98px) {
+    .consume-day {
+        font-size: 18px;
+    }
+    .consume-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+}
+@media (max-width: 374.98px) {
+    .consume-box.is-square {
+        gap: 2px;
+        padding: 10px;
+        aspect-ratio: auto;
+        min-height: 152px;
+    }
+    .consume-top > .card-icon {
+        width: 24px;
+        height: 24px;
+    }
+    .consume-bottom {
+        gap: 4px;
+        font-size: 11px;
+    }
+    .consume-bottom .level-chip {
+        padding: 2px 5px;
+        font-size: 10px;
+    }
 }

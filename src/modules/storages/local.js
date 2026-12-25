@@ -17,6 +17,9 @@ export const storeLocal = (name,val) => {
 }
 
 export const getLocal = (name) => {
+    // There is no localStorage while the production build renders the HTML
+    if(typeof localStorage === 'undefined') return null
+
     try {
         return localStorage.getItem(name)
     } catch (error) {

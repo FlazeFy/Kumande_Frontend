@@ -34,16 +34,17 @@
 .bone-card.is-center {
     justify-items: center;
 }
+.bone-card.bone-square {
+    height: auto;
+    aspect-ratio: 1;
+    align-content: space-between;
+    padding: 18px;
+}
 .bone-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-}
-.bone-row.is-top {
-    flex-wrap: nowrap;
-    align-items: start;
-    gap: 18px;
 }
 .bone-row > .bone {
     flex-shrink: 0;
@@ -51,11 +52,6 @@
 .bone-fill {
     flex: 1;
     min-width: 0;
-}
-.bone-side {
-    display: grid;
-    gap: 10px;
-    justify-items: end;
 }
 .bone-grid {
     display: grid;
@@ -126,5 +122,4 @@
 }
 @media (max-width: 767.98px) {
     .bone-grid.is-cards, .bone-grid.is-3 { grid-template-columns: minmax(0, 1fr); }
-    .bone-side { display: none; }
 }
