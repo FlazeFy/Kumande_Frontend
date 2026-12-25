@@ -35,7 +35,7 @@ export default function GetMealSchedule() {
     if (error) {
         return <ComponentAlertBox message={error.message} type='danger' context="Meal Schedule"/>
     } else if (!items) {
-        return <ComponentLoading/>
+        return <ComponentLoading type="meals"/>
     }
 
     const getMeal = (day, category) => items.find(dt => dt.day === day_names[day] && dt.time === category)

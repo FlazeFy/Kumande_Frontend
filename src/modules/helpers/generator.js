@@ -65,11 +65,11 @@ export const getAllDay = () => {
 export const getErrorMessage = (val) => {
     let msg = ''
     
-    if(typeof val === 'object'){
+    if(val && typeof val === 'object'){
         const keys = Object.keys(val)
 
         keys.forEach(dt => {
-            val[dt].forEach(valdt => {
+            [].concat(val[dt]).forEach(valdt => {
                 msg += `<li>${valdt}</li> `
             });
         });

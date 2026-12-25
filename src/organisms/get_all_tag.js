@@ -56,7 +56,7 @@ export default function ComponentGetAllTag({url, cls, func}) {
         return <ComponentAlertBox message={error.message} type='danger' context={'get all tag'}/>
     } else if (!isLoaded) {
         return (
-            <ComponentLoading/>
+            <ComponentLoading type="chips"/>
         )
     } else {
         return (

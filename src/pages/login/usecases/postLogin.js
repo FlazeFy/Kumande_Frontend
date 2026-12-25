@@ -11,27 +11,27 @@ import ComponentForm from '../../../organisms/container_form'
 
 export default function PostLogin() {
     //Initial variable
-    const [email, setEmail] = useState("")
+    const [username, setUsername] = useState("")
     const [password, setPassword] = useState("")
 
-    const [resMsgEmail, setResMsgEmail] = useState("")
+    const [resMsgUsername, setResMsgUsername] = useState("")
     const [resMsgPassword, setResMsgPassword] = useState("")
     const [resMsgAll, setResMsgAll] = useState("")
 
     const builder = [
         {
             type: 'text',
-            id:'email-input',
+            id:'username-input',
             class: 'form-control',
-            label: 'Email',
-            placeholder: 'Type email',
+            label: 'Email or Username',
+            placeholder: 'Type email or username',
             is_required: true,
             is_obsecure: false,
             // max: 36,
             handleChange: (event) => {
-                setEmail(event.target.value)
+                setUsername(event.target.value)
             },
-            errorMsg: resMsgEmail
+            errorMsg: resMsgUsername
         },
         {
             type: 'text',
@@ -61,11 +61,24 @@ export default function PostLogin() {
         }
     ]
 
+    const showError = (msg) => {
+        Swal.fire({
+            title: 'Error!',
+            html: `<div class='err-handler' id='login-failed-msg'>${msg}</div>`,
+            icon: 'error',
+        })
+        setResMsgAll(msg)
+    }
+
     // Services
     const handleSubmit = async (e) => {
+        setResMsgUsername("")
+        setResMsgPassword("")
+        setResMsgAll("")
+
         try {
             const data = new FormData();
-            data.append('email', email);
+            data.append('username', username.trim());
             data.append('password', password);
             
             const response = await Axios.post(`${process.env.GATSBY_API_URL}/api/v1/login`, data, {
@@ -73,44 +86,30 @@ export default function PostLogin() {
                   'Content-Type': 'multipart/form-data'
                 }
             })
-            if(response.status === 200){
-                storeLocal('token_key', response.data.token)
+            const { role, result, token } = response.data
+
+            if(role === 'admin'){
+                // This app has no admin pages
+                showError('Admin accounts must use the admin app')
+            } else if(role !== 'user' || !token){
+                showError('Something went wrong. The server gave an invalid login response')
+            } else {
+                storeLocal('token_key', token)
+                storeLocal('username_key', result.username)
+                storeLocal('role_key', role)
                 window.location.href = '/dashboard'
             }
         } catch (error) {
-            if (error.response) {
-                const statusCode = error.response.status
-                
-                // if(statusCode === 401 || statusCode === 422){
-                //     let msg = ''
-                //     if(statusCode === 401){
-                //         msg = error.response.data.message
-                //     } else {
-                //         msg = getErrorMessage(error.response.data.result)
-                //     }
+            const message = error.response?.data?.message
 
-                //     Swal.fire({
-                //         title: 'Error!',
-                //         text: msg,
-                //         icon: 'error',
-                //     });
-                //     setResMsgAll(error.response.message)
-                // }
-                Swal.fire({
-                    title: 'Error!',
-                    html: `<div class='err-handler' id='login-failed-msg'><b>Validation failed</b> : <div class='text-secondary' style='font-size:var(--textLG);'>${getErrorMessage(error.response.data.message)}</div></div>`,
-                    icon: 'error',
-                })
+            if(error.response?.status === 422 && message && typeof message === 'object'){
+                setResMsgUsername(message.username?.join(' ') ?? "")
+                setResMsgPassword(message.password?.join(' ') ?? "")
+            } else if(error.response){
+                showError(getErrorMessage(message))
             } else {
-                Swal.fire({
-                    title: 'Error!',
-                    text: `Error: ${error.message}`,
-                    icon: 'error',
-                });
-                
-                setResMsgAll(`Error: ${error.message}`)
+                showError(`Error: ${error.message}`)
             }
-            setResMsgAll(error)
         }
     }
 

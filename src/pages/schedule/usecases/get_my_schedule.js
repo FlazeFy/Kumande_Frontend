@@ -28,6 +28,7 @@ export default function GetMySchedule(props) {
     const [isLoaded, setIsLoaded] = useState(false)
     const [items, setItems] = useState([])
     const [itemsConsume, setItemsConsume] = useState([])
+    const [isConsumeLoading, setIsConsumeLoading] = useState(false)
     const token = getLocal("token_key")
     const days = getAllDay()
     const [selectedConsume, setSelectedConsume] = useState([])
@@ -71,6 +72,7 @@ export default function GetMySchedule(props) {
     },[fetchSchedule])
 
     function getAvailableConsume(keyPage){
+        setIsConsumeLoading(true)
         //Default config
         if(keyPage === null){
             keyPage = 1
@@ -122,6 +124,7 @@ export default function GetMySchedule(props) {
                 }
             }
         )
+        .finally(() => setIsConsumeLoading(false))
     }
 
     const handleButtonClick = (day, category, consume) => {
@@ -263,7 +266,7 @@ export default function GetMySchedule(props) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(props.ctx)}/>
     } else if (!isLoaded) {
         return (
-            <ComponentLoading/>
+            <div className='mb-3'><ComponentLoading type="table"/></div>
         )
     } else {
         return (
@@ -355,7 +358,9 @@ export default function GetMySchedule(props) {
                                         }
                                         <h5 className='text-start'>Available Consume</h5>
                                         {
-                                            itemsConsume.length > 0 ?
+                                            isConsumeLoading ?
+                                                <ComponentLoading type="picks"/>
+                                            : itemsConsume.length > 0 ?
                                                 <>
                                                     <div className='row'>
                                                     {

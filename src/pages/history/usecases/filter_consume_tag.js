@@ -67,7 +67,7 @@ export default function FilterConsumeTag(props) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(props.ctx)}/>
     } else if (!isLoaded) {
         return (
-            <ComponentLoading/>
+            <div className='filter-wide'><ComponentLoading type="field"/></div>
         )
     } else {
         const tagSelected = JSON.parse(getLocal("Table_filter_"+props.ctx))

@@ -55,7 +55,7 @@ export default function GetFullfilCalorie({ctx}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <ComponentLoading/>
+            <ComponentLoading type="stat"/>
         )
     } else {
         // total is null when nothing is logged today, target when the body data is empty

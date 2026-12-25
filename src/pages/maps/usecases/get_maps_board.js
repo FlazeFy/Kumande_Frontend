@@ -58,7 +58,7 @@ export default function GetMapsboard({ctx}) {
         return <div className='page-frame'><ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/></div>
     } else if (!isLoaded) {
         return (
-            <div className='page-frame'><ComponentLoading/></div>
+            <div className='page-frame'><ComponentLoading type="map"/></div>
         )
     } else {
         return (

@@ -54,7 +54,7 @@ export default function GetCurrentMonthBudget({ctx}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <ComponentLoading/>
+            <ComponentLoading type="gauge"/>
         )
     } else {
         const item = items && items.length > 0 ? items[0] : null

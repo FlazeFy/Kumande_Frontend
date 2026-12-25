@@ -114,7 +114,7 @@ export default function GetMyProfile({ctx}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <ComponentLoading/>
+            <ComponentLoading type="profile"/>
         )
     } else {
         return (

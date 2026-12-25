@@ -4,12 +4,14 @@ import { useState, useEffect } from "react"
 import Swal from 'sweetalert2'
 import { faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import ComponentLoading from '../../../atoms/loading'
 import { getLocal } from '../../../modules/storages/local'
 import { convertDatetime, numberToPrice } from '../../../modules/helpers/converter'
 import ComponentTextIcon from '../../../atoms/text_icon'
 
 const GetAnalyzeTag = forwardRef((props, ref) => {
     const [items, setItems] = useState(null)
+    const [isLoading, setIsLoading] = useState(true)
     const [messageRes, setMessageRes] = useState('...')
     const token = getLocal("token_key")
     const modalRef = useRef(null)
@@ -45,6 +47,7 @@ const GetAnalyzeTag = forwardRef((props, ref) => {
                 icon: 'error',
             }) 
         })
+        .finally(() => setIsLoading(false))
     }, [token, props, items])
 
     useEffect(() => {
@@ -54,10 +57,14 @@ const GetAnalyzeTag = forwardRef((props, ref) => {
             }
         }
         const modalElement = modalRef.current
+        // The next one opens with a skeleton, not with the previous data
+        const handleHidden = () => setIsLoading(true)
         modalElement.addEventListener('shown.bs.modal', handleShow)
+        modalElement.addEventListener('hidden.bs.modal', handleHidden)
 
         return () => {
             modalElement.removeEventListener('shown.bs.modal', handleShow)
+            modalElement.removeEventListener('hidden.bs.modal', handleHidden)
         }
     }, [props.dt,fetchTag])
 
@@ -78,7 +85,9 @@ const GetAnalyzeTag = forwardRef((props, ref) => {
                     <div className="modal-body text-center p-4">
                         {
                             props.dt && (
-                                items ?
+                                isLoading ?
+                                    <ComponentLoading type="text"/>
+                                : items ?
                                     <>
                                         <h5>Here's some analysis for tag</h5>
                                         <span className='btn btn-primary rounded-pill px-3 py-1' style={{fontSize:"var(--textLG)"}}>{props.dt.tag_name}</span><hr></hr>

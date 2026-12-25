@@ -170,7 +170,7 @@ export default function GetAllergic({ctx}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <ComponentLoading/>
+            <ComponentLoading type="reminders"/>
         )
     } else {
         let total_found_allergic = 0

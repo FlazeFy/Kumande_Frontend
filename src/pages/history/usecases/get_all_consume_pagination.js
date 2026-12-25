@@ -1,6 +1,6 @@
 "use client"
 import React, { useCallback } from 'react'
-import { useState, useEffect } from "react"
+import { useRef, useState, useEffect } from "react"
 import { getCleanTitleFromCtx, convertDatetime } from '../../../modules/helpers/converter'
 
 import { getLocal, storeLocal } from '../../../modules/storages/local'
@@ -29,6 +29,8 @@ export default function GetAllConsumePagination({ctx}) {
     const keyLimit = getLocal("Table_limit_"+ctx)
     const keyPage = getLocal("Table_page_"+ctx)
     const keyCalorie = getLocal("Table_filter_max_min_cal")
+    const [isFetching, setIsFetching] = useState(false)
+    const lastRequest = useRef(0)
     const [consumeMaxPage,setConsumeMaxPage] = useState(1)
     const [consumeCurrPage,setConsumeCurrPage] = useState(1)
 
@@ -52,6 +54,10 @@ export default function GetAllConsumePagination({ctx}) {
             storeLocal("Table_page_"+ctx,"1")
         }
 
+        // Filters can fire again before the first answer, only the last one counts
+        const request = ++lastRequest.current
+        setIsFetching(true)
+
         fetch(`${process.env.GATSBY_API_URL}/api/v1/consume/limit/${keyLimit}/order/${keyOrder}/favorite/${keyFav}/type/${keyType}/provide/all/calorie/${keyCalorie}?page=${keyPage}`, {
             headers: {
                 Authorization: `Bearer ${token}`
@@ -60,6 +66,8 @@ export default function GetAllConsumePagination({ctx}) {
         .then(res => res.json())
             .then(
             (result) => {
+                if(request !== lastRequest.current) return
+                setIsFetching(false)
                 setIsLoaded(true)
                 if(result.data != null){
                     setItems(result.data.data)
@@ -68,6 +76,8 @@ export default function GetAllConsumePagination({ctx}) {
                 }        
             },
             (error) => {
+                if(request !== lastRequest.current) return
+                setIsFetching(false)
                 if(getLocal(ctx + "_sess") !== null){
                     setIsLoaded(true)
                     setItems(JSON.parse(getLocal(ctx + "_sess")))
@@ -95,7 +105,7 @@ export default function GetAllConsumePagination({ctx}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <ComponentLoading/>
+            <ComponentLoading type="history"/>
         )
     } else {
         let date_before = ''
@@ -112,7 +122,9 @@ export default function GetAllConsumePagination({ctx}) {
                 </div>
                 <div id='consume-holder'>
                     {
-                        items.length > 0 ?
+                        isFetching ?
+                            <ComponentLoading type="consumes"/>
+                        : items.length > 0 ?
                             items.map((elmt, idx) => {
                                 const curr_date = convertDatetime(elmt.created_at,'calendar').substring(0,11)
 

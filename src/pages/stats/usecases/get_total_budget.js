@@ -50,7 +50,7 @@ export default function GetTotalBudget({ctx, filter_name}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <ComponentLoading/>
+            <ComponentLoading type="line"/>
         )
     } else {
         return (

@@ -258,7 +258,7 @@ export default function GetManageBody({ctx}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <ComponentLoading/>
+            <ComponentLoading type="button"/>
         )
     } else {
         return (

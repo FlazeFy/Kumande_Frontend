@@ -36,7 +36,7 @@ export default function GetQRCode({ id }) {
         return <ComponentAlertBox message={error.message} type='danger' context={'QR Code'}/>
     } else if (!isLoaded) {
         return (
-            <ComponentLoading/>
+            <ComponentLoading type="button"/>
         )
     } else {
         return (

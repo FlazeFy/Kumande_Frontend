@@ -103,7 +103,7 @@ export default function GetWeeklyOverview() {
     }
 
     return (
-        <section className="card-box is-blue week-card" aria-label="Weekly overview">
+        <section className={isReady ? "card-box is-blue week-card" : "card-box is-blue week-card is-loading"} aria-busy={!isReady} aria-label="Weekly overview">
             <div className="week-head">
                 <button className="topbar-round" onClick={() => setWeekOffset(weekOffset - 1)} aria-label="Previous week"><FontAwesomeIcon icon={faChevronLeft}/></button>
                 <h2>{getDateLabel(start)} - {getDateLabel(addDays(start, 6))}</h2>
@@ -123,11 +123,11 @@ export default function GetWeeklyOverview() {
             <div className="week-stat">
                 <div>
                     <p className="card-caption">{weekOffset === 0 ? 'So far this week' : 'Total this week'}</p>
-                    <p className="card-value">{isReady ? format(total) : '...'}</p>
+                    <p className="card-value">{isReady ? format(total) : <i className="bone is-value" style={{width: 110, height: 22}}/>}</p>
                 </div>
                 <div>
                     <p className="card-caption">{weekOffset === 0 ? 'vs same days last week' : 'vs the week before'}</p>
-                    <p className="card-value">{isReady && change !== null ? `${change > 0 ? '+' : ''}${change}%` : '-'}</p>
+                    <p className="card-value">{!isReady ? <i className="bone is-value" style={{width: 60, height: 22}}/> : change !== null ? `${change > 0 ? '+' : ''}${change}%` : '-'}</p>
                 </div>
             </div>
 
@@ -138,8 +138,8 @@ export default function GetWeeklyOverview() {
                             onClick={() => setSelectedDay(idx)} onMouseEnter={() => setSelectedDay(idx)} onFocus={() => setSelectedDay(idx)}
                             aria-label={`${dt.name} ${getDateLabel(dt.date)}, ${dt.is_future ? 'not yet' : format(dt.current)}, ${previous_label.toLowerCase()} ${format(dt.previous)}`}>
                             <span className="week-bars">
-                                <span className="week-bar is-previous" style={{height: `${isReady ? dt.previous / max * 100 : 0}%`}}/>
-                                <span className="week-bar" style={{height: `${isReady ? dt.current / max * 100 : 0}%`}}/>
+                                <span className="week-bar is-previous" style={{height: `${isReady ? dt.previous / max * 100 : 30 + idx * 17 % 45}%`}}/>
+                                <span className="week-bar" style={{height: `${isReady ? dt.current / max * 100 : 35 + idx * 29 % 50}%`}}/>
                             </span>
                             <span className="week-label">{dt.name}</span>
                         </button>
@@ -148,8 +148,8 @@ export default function GetWeeklyOverview() {
             </div>
 
             <div className="week-legend">
-                <span><i/> {current_label} <b>{!isReady ? '...' : selected.is_future ? 'Not yet' : format(selected.current)}</b></span>
-                <span><i className="is-previous"/> {previous_label} <b>{isReady ? format(selected.previous) : '...'}</b></span>
+                <span><i/> {current_label} <b>{!isReady ? <i className="bone is-value" style={{width: 54, height: 12}}/> : selected.is_future ? 'Not yet' : format(selected.current)}</b></span>
+                <span><i className="is-previous"/> {previous_label} <b>{isReady ? format(selected.previous) : <i className="bone is-value" style={{width: 54, height: 12}}/>}</b></span>
                 <span className="week-legend-day">{label} on {selected.name}, {getDateLabel(selected.date)}</span>
             </div>
         </section>

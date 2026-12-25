@@ -39,6 +39,7 @@ const more_menu = [
 export default function ComponentTopNavbar({active}) {
     const [isOpen, setIsOpen] = useState(false)
     const [name, setName] = useState("")
+    const [isLoaded, setIsLoaded] = useState(false)
     const is_more_active = more_menu.some(dt => dt.url === active)
 
     useEffect(() => {
@@ -63,6 +64,9 @@ export default function ComponentTopNavbar({active}) {
                 }
             })
             .catch(() => {})
+            .finally(() => setIsLoaded(true))
+        } else {
+            setIsLoaded(true)
         }
     }, [])
 
@@ -104,7 +108,7 @@ export default function ComponentTopNavbar({active}) {
                         </li>
                     </ul>
                     <div className="topbar-side">
-                        <span className="topbar-hello">{name ? `Hello, ${name.split(' ')[0]}` : 'Hello!'}</span>
+                        <span className="topbar-hello">{name ? `Hello, ${name.split(' ')[0]}` : isLoaded ? 'Hello!' : <i className="bone is-on-canvas" style={{width: 96, height: 14}}/>}</span>
                         <a className="topbar-round topbar-bell" href="/medstory/reminder" aria-label="Reminder" title="Reminder"><FontAwesomeIcon icon={faBell}/></a>
                         <div className="dropdown">
                             <button className="topbar-round avatar" data-bs-toggle="dropdown" aria-expanded="false" aria-label="My account">

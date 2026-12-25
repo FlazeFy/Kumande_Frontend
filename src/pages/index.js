@@ -6,6 +6,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faArrowRight } from "@fortawesome/free-solid-svg-icons"
 
 import { getLocal } from "../modules/storages/local"
+import { revealOnScroll } from "../modules/helpers/reveal"
 import ComponentLandingDemo from "../organisms/landing_demo"
 import ComponentLandingFeatures from "../organisms/landing_features"
 
@@ -38,6 +39,15 @@ const measures = [
   { name: 'BMI', body: 'from your latest height and weight' }
 ]
 
+const revealed = [
+  '.landing-section > h2',
+  '.day-list > li',
+  '.feature-grid > *',
+  '.medstory-band',
+  '.medstory-band > *',
+  '.landing-end > *'
+].join(', ')
+
 const IndexPage = () => {
   // Read after mount : localStorage doesn't exist while the page is built
   const [isLogged, setIsLogged] = useState(false)
@@ -45,6 +55,8 @@ const IndexPage = () => {
   useEffect(() => {
     setIsLogged(getLocal("token_key") !== null)
   }, [])
+
+  useEffect(() => revealOnScroll(revealed), [])
 
   const cta = isLogged ? { url: '/dashboard', label: 'Open dashboard' } : { url: '/login', label: 'Sign in' }
 

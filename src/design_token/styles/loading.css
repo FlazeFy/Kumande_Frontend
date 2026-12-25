@@ -1,0 +1,130 @@
+/* Skeleton, the shapes are in atoms/loading.js */
+.loading-box, .bone-stack, .bone-fill, .bone-card, .bone-tint {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+}
+.loading-box {
+    width: 100%;
+    animation: loading-in 0.3s ease-out;
+}
+.loading-box.is-button {
+    width: auto;
+}
+.bone {
+    display: block;
+    max-width: 100%;
+    border-radius: var(--roundedPill);
+    background: linear-gradient(100deg, #E3EDF4 30%, #F3F9FC 50%, #E3EDF4 70%);
+    background-size: 250% 100%;
+    animation: loading 1.5s linear infinite;
+}
+.bone.is-on-canvas {
+    background-image: linear-gradient(100deg, #D5E3ED 30%, #E4EEF5 50%, #D5E3ED 70%);
+}
+.bone-card, .bone-tint {
+    height: 100%;
+    padding: 22px;
+    border-radius: var(--roundedCard);
+    background: var(--whiteColor);
+}
+.bone-tint {
+    background: var(--surfaceAltBG);
+}
+.bone-card.is-center {
+    justify-items: center;
+}
+.bone-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+.bone-row.is-top {
+    flex-wrap: nowrap;
+    align-items: start;
+    gap: 18px;
+}
+.bone-row > .bone {
+    flex-shrink: 0;
+}
+.bone-fill {
+    flex: 1;
+    min-width: 0;
+}
+.bone-side {
+    display: grid;
+    gap: 10px;
+    justify-items: end;
+}
+.bone-grid {
+    display: grid;
+    gap: 12px;
+}
+.bone-grid.is-cards { gap: var(--gap); }
+.bone-grid.is-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bone-grid.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bone-grid.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.bone-grid.is-5 { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.bone-grid.is-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.bone-cells {
+    padding: 8px 14px;
+}
+.bone-gauge {
+    width: 100%;
+    max-width: 220px;
+    margin: 6px auto;
+    aspect-ratio: 2 / 1;
+    overflow: hidden;
+}
+.bone-gauge .bone, .bone-donut .bone {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    -webkit-mask: radial-gradient(closest-side, transparent 66%, #000 67%);
+    mask: radial-gradient(closest-side, transparent 66%, #000 67%);
+}
+.bone-donut {
+    width: 100%;
+    max-width: 190px;
+    margin: 6px auto;
+}
+.bone-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    height: 340px;
+}
+
+/* Values that load inside a card that is already drawn */
+.bone.is-value, .week-legend .bone.is-value {
+    display: inline-block;
+    margin: 0;
+    border-radius: var(--roundedPill);
+    background-color: transparent;
+    vertical-align: middle;
+    background-image: linear-gradient(100deg, rgba(255, 255, 255, 0.45) 30%, rgba(255, 255, 255, 0.95) 50%, rgba(255, 255, 255, 0.45) 70%);
+}
+.week-card.is-loading .week-bar {
+    opacity: 0.45;
+    animation: loading-pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes loading {
+    from { background-position: 100% 0; }
+    to { background-position: -66% 0; }
+}
+@keyframes loading-in {
+    from { opacity: 0; }
+}
+@keyframes loading-pulse {
+    to { opacity: 0.8; }
+}
+@media (max-width: 991.98px) {
+    .bone-grid.is-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bone-grid.is-4.bone-cells { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 767.98px) {
+    .bone-grid.is-cards, .bone-grid.is-3 { grid-template-columns: minmax(0, 1fr); }
+    .bone-side { display: none; }
+}

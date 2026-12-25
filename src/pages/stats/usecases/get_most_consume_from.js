@@ -65,7 +65,7 @@ export default function GetMostConsumeFrom({ctx}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <ComponentLoading/>
+            <ComponentLoading type="donut"/>
         )
     } else {
         return (

@@ -91,7 +91,7 @@ export default function GetSimilarConsume({ctx, consume_from, consume_type, prov
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <ComponentLoading/>
+            <ComponentLoading type="similar"/>
         )
     } else {
         return (

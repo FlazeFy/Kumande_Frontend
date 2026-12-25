@@ -175,7 +175,7 @@ export default function EditConsume(props){
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(props.ctx)}/>
     } else if (!isLoaded) {
         return (
-            <ComponentLoading/>
+            <ComponentLoading type="form"/>
         )
     } else {
         return (

@@ -1,6 +1,7 @@
 "use client"
 import React, { forwardRef, useRef, useImperativeHandle, useCallback } from 'react'
 import { useState, useEffect } from "react"
+import ComponentLoading from '../../../atoms/loading'
 import { getLocal } from '../../../modules/storages/local'
 import Swal from 'sweetalert2'
 import Axios from 'axios'
@@ -12,6 +13,7 @@ import ComponentContainerTag from '../../../molecules/container_tag'
 
 const ManageList = forwardRef((props, ref) => {
     const [items, setItems] = useState(null)
+    const [isLoading, setIsLoading] = useState(true)
     const token = getLocal("token_key")
 
     // Form
@@ -91,6 +93,7 @@ const ManageList = forwardRef((props, ref) => {
                 icon: 'error',
             }) 
         })
+        .finally(() => setIsLoading(false))
     }, [props.id, token])
 
     useEffect(() => {
@@ -100,10 +103,14 @@ const ManageList = forwardRef((props, ref) => {
             }
         }
         const modalElement = modalRef.current
+        // The next one opens with a skeleton, not with the previous data
+        const handleHidden = () => setIsLoading(true)
         modalElement.addEventListener('shown.bs.modal', handleShow)
+        modalElement.addEventListener('hidden.bs.modal', handleHidden)
 
         return () => {
             modalElement.removeEventListener('shown.bs.modal', handleShow)
+            modalElement.removeEventListener('hidden.bs.modal', handleHidden)
         }
     }, [props.id, fetchDetail])
 
@@ -403,7 +410,9 @@ const ManageList = forwardRef((props, ref) => {
                     <div className="modal-body p-4">
                         {
                             props.id && (
-                                items ?
+                                isLoading ?
+                                    <ComponentLoading type="modal"/>
+                                : items ?
                                     <>
                                         <div className='row'>
                                             <div className='col-lg-5'>

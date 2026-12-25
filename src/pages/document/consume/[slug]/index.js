@@ -119,7 +119,7 @@ export default function DocumentPage({ params }){
   if (error) {
     return <ComponentPageLayout {...layout}><ComponentAlertBox message={error.message} type='danger' context={'Detail consume'}/></ComponentPageLayout>
   } else if (!isLoaded) {
-      return <ComponentPageLayout {...layout}><ComponentLoading/></ComponentPageLayout>
+      return <ComponentPageLayout {...layout}><ComponentLoading type="detail"/></ComponentPageLayout>
   } else {
     return (
       <ComponentPageLayout {...layout}>

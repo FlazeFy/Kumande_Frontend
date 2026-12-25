@@ -68,7 +68,7 @@ export default function ConsumeDetail({ params }) {
   } else if (!isLoaded) {
     return (
       <ComponentPageLayout active="history" title="Consume Detail">
-        <ComponentLoading/>
+        <ComponentLoading type="detail"/>
       </ComponentPageLayout>
     )
   } else {

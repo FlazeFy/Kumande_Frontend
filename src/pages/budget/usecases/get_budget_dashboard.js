@@ -29,6 +29,7 @@ export default function GetBudgetDashboard({ctx}) {
     const [year, setYear] = useState("")
     
     const [monthlyItem, setMonthlyItem] = useState(null)
+    const [isMonthlyLoading, setIsMonthlyLoading] = useState(false)
     const [budgetId, setBudgetId] = useState(null)
     const [monthlyItemMonth, setMonthlyItemMonth] = useState(null)
     const [monthlyItemYear, setMonthlyItemYear] = useState(null)
@@ -115,6 +116,7 @@ export default function GetBudgetDashboard({ctx}) {
     }
 
     const fetchMontlyPayment = async (month, year, page, id) => {
+        setIsMonthlyLoading(true)
         try {
             setBudgetId(id)
             setMonthlyItemMonth(month)
@@ -143,6 +145,8 @@ export default function GetBudgetDashboard({ctx}) {
                 text: "Something went wrong!",
             })
             setResMsgAll(error)
+        } finally {
+            setIsMonthlyLoading(false)
         }
     }
 
@@ -150,7 +154,7 @@ export default function GetBudgetDashboard({ctx}) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
     } else if (!isLoaded) {
         return (
-            <ComponentLoading/>
+            <ComponentLoading type="budgets"/>
         )
     } else {
         let totalCoveredPayment = 0
@@ -219,7 +223,9 @@ export default function GetBudgetDashboard({ctx}) {
                                         </div>
                                         <div className="modal-body text-center p-4">
                                             {
-                                                monthlyItem ?
+                                                isMonthlyLoading ?
+                                                    <ComponentLoading type="rows"/>
+                                                : monthlyItem ?
                                                     <>
                                                         <div className='table-scroll'><table className='table'>
                                                             <thead>

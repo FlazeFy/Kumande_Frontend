@@ -62,7 +62,7 @@ export default function GetConsumeGallery(props) {
         return <ComponentAlertBox message={error.message} type='danger' context={'consume gallery'}/>
     } else if (!isLoaded) {
         return (
-            <ComponentLoading/>
+            <ComponentLoading type="gallery"/>
         )
     } else {
         return (

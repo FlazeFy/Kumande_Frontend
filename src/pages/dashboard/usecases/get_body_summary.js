@@ -7,9 +7,11 @@ import { faDroplet, faWeightScale } from '@fortawesome/free-solid-svg-icons'
 import { getLocal } from '../../../modules/storages/local'
 import { getSingleData } from '../../../modules/helpers/converter'
 
+import ComponentLoading from '../../../atoms/loading'
+
 export default function GetBodySummary() {
     //Initial variable
-    const [item, setItem] = useState({})
+    const [item, setItem] = useState(null)
     const token = getLocal("token_key")
 
     useEffect(() => {
@@ -23,6 +25,10 @@ export default function GetBodySummary() {
         // Both tiles already have an empty state
         .catch(() => setItem({}))
     }, [token])
+
+    if (!item) {
+        return <><ComponentLoading type="tile"/><ComponentLoading type="tile"/></>
+    }
 
     return (
         <>

@@ -31,6 +31,7 @@ module.exports = {
     path.join(__dirname, 'src/design_token/styles/typography.css'),
     path.join(__dirname, 'src/design_token/styles/container.css'),
     path.join(__dirname, 'src/design_token/styles/form.css'),
+    path.join(__dirname, 'src/design_token/styles/loading.css'),
     path.join(__dirname, 'src/design_token/styles/table.css'),
     path.join(__dirname, 'src/design_token/styles/modal.css'),
     path.join(__dirname, 'src/design_token/styles/vendor.css'),

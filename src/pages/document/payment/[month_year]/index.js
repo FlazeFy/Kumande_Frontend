@@ -117,7 +117,7 @@ export default function DocumentPage({ params }){
   if (error) {
     return <ComponentPageLayout {...layout}><ComponentAlertBox message={error.message} type='danger' context={'Detail consume'}/></ComponentPageLayout>
   } else if (!isLoaded) {
-      return <ComponentPageLayout {...layout}><ComponentLoading/></ComponentPageLayout>
+      return <ComponentPageLayout {...layout}><ComponentLoading type="table"/></ComponentPageLayout>
   } else if (item.length === 0) {
       return <ComponentPageLayout {...layout}><ComponentTextMessageImageNoData image_url={'/icons/BudgetData.png'} body="No Payment found for this month"/></ComponentPageLayout>
   } else {
