@@ -56,6 +56,7 @@ const types = {
     vitals: <><Bone w={180} h={20}/><div className="bone-grid is-5">{repeat(5, () => <div className="bone-tint"><Bone w="60%" h={18}/><Gauge/><Bone w="80%"/></div>)}</div><Table rows={4}/></>,
     reminders: <><Bone w={160} h={20}/><div className="bone-grid is-2 is-cards">{repeat(4, () => <div className="bone-tint"><Head/><Chips/></div>)}</div></>,
     map: <Bone h="calc(100vh - 150px)" r="var(--roundedCard)" className="is-on-canvas"/>,
+    haid: <><div className="bone-grid is-2 is-cards"><div className="bone-card is-center"><Round size={220}/><Bone w="60%" h={20}/><Bone w={170} h={46}/></div><div className="bone-card"><Lines widths={['40%', '80%']}/><div className="bone-grid is-2">{repeat(4, () => <Bone h={110} r="20px"/>)}</div></div></div><div className="bone-card"><Bone w="25%" h={18}/><div className="bone-grid is-7">{repeat(35, () => <Bone h={48} r="14px"/>)}</div></div></>,
     // Small parts, inside something that is already drawn
     modal: <><Form total={2}/><Lines/><Table rows={3}/></>,
     rows: <Table rows={4}/>,

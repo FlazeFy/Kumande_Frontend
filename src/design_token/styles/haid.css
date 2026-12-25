@@ -1,0 +1,371 @@
+/* One color per phase. The soft one is for text on top, the mist one for estimated days */
+.is-haid { --phaseColor: var(--dangerBG); --phaseSoftBG: var(--dangerSoftBG); --phaseMistBG: var(--dangerMistBG); }
+.is-follicular { --phaseColor: var(--successBG); --phaseSoftBG: var(--successSoftBG); --phaseMistBG: var(--successMistBG); }
+.is-ovulation { --phaseColor: var(--primaryColor); --phaseSoftBG: var(--primarySoftBG); --phaseMistBG: var(--primaryMistBG); }
+.is-luteal { --phaseColor: var(--warningBG); --phaseSoftBG: var(--warningSoftBG); --phaseMistBG: var(--warningMistBG); }
+
+.haid-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: var(--gap);
+}
+@media (min-width: 992px) {
+    .haid-grid > :nth-last-child(2) { grid-column: 2; order: 2; }
+    .haid-grid > :nth-last-child(1) { grid-column: 1; order: 1; }
+}
+.haid-notice {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding: 14px 20px;
+    border-radius: 20px;
+    background: var(--warningMistBG);
+    color: var(--blackColor);
+}
+.haid-disclaimer {
+    margin: 18px 4px 0;
+    font-size: var(--textMD);
+}
+.haid-empty {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    padding-block: 56px;
+    text-align: center;
+}
+.haid-empty h2, .haid-empty p {
+    margin: 0;
+}
+.haid-empty p {
+    max-width: 46ch;
+}
+
+/* Now */
+.haid-now {
+    display: grid;
+    align-content: space-between;
+    justify-items: center;
+    gap: 18px;
+    text-align: center;
+}
+.haid-now p {
+    margin: 0;
+}
+.phase-ring {
+    position: relative;
+    width: 100%;
+    max-width: 260px;
+}
+.phase-ring svg {
+    display: block;
+    width: 100%;
+}
+.phase-ring circle {
+    fill: none;
+    stroke: var(--phaseColor);
+    stroke-width: 17;
+}
+.phase-ring .phase-ring-base {
+    stroke: var(--canvasBG);
+}
+.phase-ring .phase-ring-day {
+    fill: var(--whiteColor);
+    stroke: var(--blackColor);
+    stroke-width: 4;
+}
+.phase-ring-text {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    gap: 2px;
+}
+.phase-ring-text b {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--blackColor);
+}
+.haid-action {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+.haid-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    padding: 14px 6px;
+    border-radius: 22px;
+    background: var(--canvasBG);
+}
+.haid-stats > div {
+    display: grid;
+    gap: 2px;
+    font-size: var(--textSM);
+}
+.haid-stats > div + div {
+    border-left: 1.5px solid #C9D8E3;
+}
+.haid-stats b {
+    font-size: var(--textXMD);
+    font-weight: 600;
+    color: var(--blackColor);
+}
+
+/* Recommendation */
+.phase-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0;
+}
+.phase-tabs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 6px 16px;
+    border: 0;
+    border-radius: var(--roundedPill);
+    background: var(--surfaceAltBG);
+    color: var(--blackColor);
+    font-weight: 500;
+}
+.phase-tabs button:hover {
+    background: var(--phaseMistBG);
+}
+.phase-tabs button[aria-pressed="true"] {
+    background: var(--phaseSoftBG);
+}
+.phase-tabs i, .phase-legend i, .phase-name i {
+    width: 11px;
+    height: 11px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--phaseColor);
+}
+.phase-summary {
+    max-width: 68ch;
+}
+.phase-advice {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+.phase-advice > div {
+    padding: 16px 18px;
+    border-radius: 22px;
+    background: var(--surfaceAltBG);
+}
+.phase-advice h3 {
+    margin: 0 0 8px;
+    font-size: var(--textLG);
+    font-weight: 600;
+}
+.phase-advice ul {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding-left: 18px;
+}
+
+/* Calendar */
+.haid-calendar {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 16px;
+}
+.haid-weekday {
+    font-size: var(--textSM);
+    text-align: center;
+}
+.haid-day {
+    display: grid;
+    place-items: center;
+    min-height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: var(--phaseSoftBG, var(--surfaceAltBG));
+    color: var(--blackColor);
+    font-weight: 500;
+}
+.haid-day.is-estimated {
+    background: var(--phaseMistBG);
+}
+button.haid-day:hover {
+    box-shadow: inset 0 0 0 2px var(--phaseColor, var(--primaryColor));
+}
+.haid-day.is-today {
+    box-shadow: inset 0 0 0 2.5px var(--blackColor);
+    font-weight: 700;
+}
+.phase-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 16px 0 8px;
+    font-size: var(--textMD);
+}
+.phase-legend span, .phase-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+.phase-legend .is-estimated i {
+    background: linear-gradient(90deg, var(--dangerSoftBG) 50%, var(--dangerMistBG) 50%);
+}
+
+/* History */
+.phase-bar {
+    display: flex;
+    gap: 2px;
+    overflow: hidden;
+    width: 100%;
+    height: 10px;
+    border-radius: var(--roundedPill);
+}
+.phase-bar span {
+    flex-basis: 0;
+    background: var(--phaseColor);
+}
+.phase-bar.is-with-label {
+    height: 34px;
+    border-radius: 12px;
+}
+.phase-bar.is-with-label span {
+    display: grid;
+    place-items: center;
+    background: var(--phaseSoftBG);
+    color: var(--blackColor);
+    font-size: var(--textMD);
+    font-weight: 600;
+}
+.haid-history {
+    display: grid;
+    gap: 10px;
+    margin-top: 16px;
+}
+.haid-history button {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+    padding: 14px 16px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--surfaceAltBG);
+    color: var(--darkColor);
+    font-size: var(--textMD);
+    text-align: left;
+}
+.haid-history button:hover {
+    background: var(--primaryMistBG);
+}
+.haid-history-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.haid-history b {
+    font-size: var(--textXMD);
+    font-weight: 600;
+    color: var(--blackColor);
+}
+.haid-note {
+    overflow: hidden;
+    font-style: italic;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Form */
+.haid-form {
+    display: grid;
+    gap: 14px;
+    text-align: left;
+}
+.haid-form p {
+    margin: 0;
+}
+.type-picker.is-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.type-picker legend {
+    grid-column: 1 / -1;
+    margin: 0 0 8px;
+    font-size: var(--textLG);
+    font-weight: 600;
+    color: var(--blackColor);
+}
+.type-picker input:disabled + span {
+    opacity: 0.55;
+    cursor: default;
+}
+.phase-steps {
+    display: grid;
+    gap: 4px;
+}
+.phase-steps > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+}
+.phase-name {
+    font-weight: 500;
+    color: var(--blackColor);
+}
+.stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.stepper b {
+    min-width: 62px;
+    font-weight: 600;
+    color: var(--blackColor);
+    text-align: center;
+}
+.stepper button {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--primaryMistBG);
+    color: var(--blackColor);
+}
+.stepper button:hover {
+    background: var(--primarySoftBG);
+}
+.stepper button:disabled {
+    opacity: 0.45;
+}
+.haid-error {
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: var(--dangerMistBG);
+    color: var(--dangerInkColor);
+}
+@media (max-width: 991.98px) {
+    .haid-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (max-width: 575.98px) {
+    .phase-advice {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .haid-calendar {
+        gap: 4px;
+    }
+    .haid-day {
+        min-height: 42px;
+        border-radius: 12px;
+    }
+}
