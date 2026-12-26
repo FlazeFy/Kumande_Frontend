@@ -12,6 +12,7 @@ npm run build             # production build
 npm run serve             # serve the production build on port 3001
 npm run guide             # write static/assistant_guide.json from the built-in guide text
 npm run test:assistant    # unit tests of the mascot (Node's own test runner, Node 22.7 or newer)
+npm run test:ingredient   # unit tests of the main ingredient list and its matching
 npx styleguidist server   # component docs for src/atoms (examples in the sibling .md files)
 ```
 
@@ -60,6 +61,15 @@ Kuma floats over every page and explains it. `gatsby-browser.js` mounts `src/org
 - **Matching** (`match_guide.js`): an `exact` row of the path wins, then the longest `prefix` row. A prefix only covers the pages below its path, not the path itself. On the path that won, the row of the role (`guest` or `user`) beats `default`. No row means the mascot is hidden, like on the 404 page.
 - **Artwork:** put `kuma-idle.png`, `kuma-talking.png`, `kuma-thinking.png`, `kuma-happy.png`, and `kuma-waving.png` in `static/images/mascot/` and restart. `gatsby-node.js` checks which ones exist. A missing pose uses `idle`, and without `idle` the drawing in `src/atoms/mascot.js` is used. The brief is in `docs/mascot-design-prompt.md`.
 - localStorage keys that start with `assistant_` survive a sign out (`clearLocal`), because they belong to the device and not to the account.
+
+## Main ingredient
+
+`src/molecules/input_ingredient.js` is the main ingredient field of the add and edit consume forms. It suggests while typing, and guesses from the consume name below the field.
+
+- **List:** `src/design_token/variable/main_ingredient.json`, one row per line. The API seeds its `main_ingredient` table from a copy of this file. The field starts with this list and switches to `GET /api/v1/main_ingredient` when that answers, because it also has the ingredients the user added.
+- `name` is English and singular, and is what gets saved. `aliases` are other names of the same ingredient (Indonesian, spelling, brand), so "ayam" is saved as "Chicken". `dishes` are meals made of it, only used to search and guess.
+- A name or alias belongs to one ingredient only, a dish can be in many. Run `npm run test:ingredient` after a change.
+- The client sends the name as `consume_detail[].main_ing`, never an id. The API looks up the ingredient, or adds it for that user.
 
 ## Styling
 

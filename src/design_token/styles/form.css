@@ -292,6 +292,53 @@
     background: var(--primarySoftBG);
     font-weight: 600;
 }
+.ingredient-input {
+    position: relative;
+}
+.ingredient-list {
+    position: absolute;
+    z-index: 5;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    max-height: 296px;
+    margin: 0;
+    padding: 6px;
+    overflow-y: auto;
+    border-radius: 18px;
+    background: var(--whiteColor);
+    box-shadow: 0 12px 36px rgb(65 65 65 / 24%);
+    list-style: none;
+}
+.ingredient-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 12px;
+    color: var(--blackColor);
+    font-size: var(--textMD);
+    cursor: pointer;
+}
+.ingredient-list li:hover, .ingredient-list li[aria-selected="true"] {
+    background: var(--primaryMistBG);
+}
+.ingredient-list li:hover .level-chip, .ingredient-list li[aria-selected="true"] .level-chip {
+    background: var(--whiteColor);
+}
+.ingredient-list b {
+    font-weight: 600;
+}
+.ingredient-list small {
+    margin-left: 4px;
+    color: var(--darkColor);
+    font-size: var(--textSM);
+}
+.ingredient-field > .past-caption, .ingredient-guess {
+    margin: 10px 0 0;
+}
 @media (max-width: 991.98px) {
     .consume-form {
         grid-template-columns: minmax(0, 1fr);

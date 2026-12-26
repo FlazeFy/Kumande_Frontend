@@ -14,6 +14,7 @@ import { getCleanTitleFromCtx, getListData } from '../../../../modules/helpers/c
 import ComponentBreakLine from '../../../../atoms/breakline'
 import ComponentTextMessageNoData from '../../../../atoms/text_message_no_data'
 import ComponentLoading from '../../../../atoms/loading'
+import InputIngredient from '../../../../molecules/input_ingredient'
 
 export default function EditConsume(props){
     //Initial variable
@@ -191,10 +192,7 @@ export default function EditConsume(props){
                 </div>
                 <div className='row mb-3'>
                     <div className='col'>
-                        <div className="form-floating">
-                            <input type="text" className="form-control" defaultValue={props.data.consume_detail[0]['main_ing']} onChange={(e) => setConsumeMainIng(e.target.value)} id="floatingInput"></input>
-                            <label htmlFor="floatingInput">Main Ingredient</label>
-                        </div>
+                        <InputIngredient id="edit-main-ing-input" value={consumeMainIng ?? ''} consume_name={consumeName} onchange={setConsumeMainIng}/>
                     </div>
                     <div className='col'>
                         <div className="form-floating">

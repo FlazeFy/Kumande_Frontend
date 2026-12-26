@@ -72,8 +72,8 @@
     "role": "default",
     "intro": "Had something to eat or drink? Tell me about it here, and I'll keep it in your history.",
     "tips": [
-      "Type the **Name** first. If you had it before, pick it from the list and I fill in the rest.",
-      "Picked the wrong one? Press **Start over**.",
+      "Type the **Name** first. If you had it before, pick it from the list and I fill in the rest. Press **Start over** if it's the wrong one.",
+      "Type the **Main ingredient** in English or Indonesian and pick it from the list, or tap one that I guessed from the name.",
       "Add a photo if you like. It can be a JPG or PNG under 7 MB.",
       "Check **Consume at**. The time decides if it counts as breakfast, lunch, or dinner.",
       "Choose **Free** or **Gift** as the **Method** when you didn't pay. You don't need a price then.",

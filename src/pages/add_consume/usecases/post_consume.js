@@ -17,6 +17,7 @@ import consumeTypeTokens from '../../../design_token/variable/consume_type'
 import paymentMethodTokens from '../../../design_token/variable/payment_method'
 import { type_icon } from '../../../organisms/container_consume'
 import ComponentLoading from '../../../atoms/loading'
+import InputIngredient from '../../../molecules/input_ingredient'
 
 const firestore_timeout = 5000
 const free_method = ['Free', 'Gift']
@@ -265,10 +266,7 @@ export default function PostConsume() {
                         }
                     </fieldset>
                     <div className='form-row'>
-                        <div className="form-floating">
-                            <input type="text" className="form-control" id="consume-main-ing-input" placeholder="Main ingredient" required value={form.main_ing} onChange={(e) => setField('main_ing', e.target.value)}/>
-                            <label htmlFor="consume-main-ing-input">Main ingredient</label>
-                        </div>
+                        <InputIngredient id="consume-main-ing-input" value={form.main_ing} consume_name={form.consume_name} onchange={(val) => setField('main_ing', val)}/>
                         <div className="form-floating">
                             <input type="number" className="form-control" id="consume-calorie-input" placeholder="Calorie" required min={0} value={form.calorie} onChange={(e) => setField('calorie', e.target.value)}/>
                             <label htmlFor="consume-calorie-input">Calorie (Cal)</label>
