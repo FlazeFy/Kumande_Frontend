@@ -109,7 +109,7 @@
     font-size: var(--textSM);
 }
 .haid-stats > div + div {
-    border-left: 1.5px solid #C9D8E3;
+    border-left: 1.5px solid var(--lineStrongColor);
 }
 .haid-stats b {
     font-size: var(--textXMD);

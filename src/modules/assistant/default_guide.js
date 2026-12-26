@@ -98,6 +98,10 @@ const defaultGuide = [
         "Drag the map to look around.",
         "Zoom in when the names are too close to each other."
     ]),
+    web('/setting', 'exact', 'default', "Make Kumande look the way you like.", [
+        "Turn on **Dark mode** for light text on a dark background. It changes right away.",
+        "Your choice is only for this device, and it stays after you sign out."
+    ]),
     web('/profile', 'exact', 'default', "This is you! Your account, and a short summary of your food and health data.", [
         "Change your data under **My Data**, then press **Save Changes**.",
         "Press **Multi Login** to get a QR code. Send it to @KumandeBot on Telegram to connect your account."

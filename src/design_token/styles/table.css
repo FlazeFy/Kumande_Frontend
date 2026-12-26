@@ -73,3 +73,16 @@
     font-size: var(--textMD);
     color: var(--darkColor);
 }
+.rdt_TableRow, .rdt_TableHeadRow {
+    border-color: var(--lineColor) !important;
+}
+.rdt_Pagination {
+    border-color: var(--lineColor) !important;
+    color: var(--darkColor) !important;
+}
+.rdt_Pagination button {
+    fill: var(--darkColor) !important;
+}
+.rdt_Pagination button:disabled {
+    opacity: 0.4;
+}

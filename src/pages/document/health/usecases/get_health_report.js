@@ -170,7 +170,7 @@ export default function GetHealthReport() {
                 <button type='button' className='btn btn-primary w-100' disabled={shown.length === 0} onClick={() => window.print()}><FontAwesomeIcon icon={faPrint}/> Print or save as PDF</button>
                 <p className='card-caption'>The report stays in your browser. What you type here is not saved.</p>
             </section>
-            <article className='report' aria-label='Health report'>
+            <article className='report' data-bs-theme='light' aria-label='Health report'>
                 <header>
                     <h2>Health report</h2>
                     <p>{name.trim() && <><b>{name.trim()}</b>{body.gender && `, ${body.gender}`}. </>}Made on {getDate(today)}. Meals and symptoms since {getDate(first_day)}.</p>

@@ -208,6 +208,17 @@
   },
   {
     "platform": "web",
+    "path": "/setting",
+    "match_type": "exact",
+    "role": "default",
+    "intro": "Make Kumande look the way you like.",
+    "tips": [
+      "Turn on **Dark mode** for light text on a dark background. It changes right away.",
+      "Your choice is only for this device, and it stays after you sign out."
+    ]
+  },
+  {
+    "platform": "web",
     "path": "/profile",
     "match_type": "exact",
     "role": "default",

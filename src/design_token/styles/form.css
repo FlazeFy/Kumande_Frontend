@@ -8,7 +8,7 @@
     font-size: var(--textXMD);
 }
 .form-control::placeholder {
-    color: #6F7880;
+    color: var(--placeholderColor);
 }
 .form-control:hover, .form-select:hover {
     border-color: var(--lineColor);
@@ -307,7 +307,7 @@
     overflow-y: auto;
     border-radius: 18px;
     background: var(--whiteColor);
-    box-shadow: 0 12px 36px rgb(65 65 65 / 24%);
+    box-shadow: 0 12px 36px rgb(var(--shadowRGB) / 24%);
     list-style: none;
 }
 .ingredient-list li {
@@ -340,9 +340,9 @@
     margin-right: 6px;
     color: var(--darkColor);
 }
-.ingredient-mark.is-good { color: #0B6B4C; }
-.ingredient-mark.is-warning { color: #8A4B00; }
-.ingredient-mark.is-danger { color: #B42318; }
+.ingredient-mark.is-good { color: var(--goodInkColor); }
+.ingredient-mark.is-warning { color: var(--warningInkColor); }
+.ingredient-mark.is-danger { color: var(--badInkColor); }
 .ingredient-field > .past-caption, .ingredient-guess {
     margin: 10px 0 0;
 }

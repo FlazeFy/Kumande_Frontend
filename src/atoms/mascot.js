@@ -61,8 +61,9 @@ export default function ComponentMascot({pose = 'idle'}) {
 
     const [left, right] = paws[pose] ?? paws.idle
 
+    // The drawing keeps its colors in dark mode, or its eyes turn white
     return (
-        <svg className={`mascot is-${pose}`} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+        <svg className={`mascot is-${pose}`} data-bs-theme="light" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
             <g stroke={fur_line} strokeWidth="2">
                 <circle cx="20" cy="42" r="10.5" fill={fur}/>
                 <circle cx="80" cy="42" r="10.5" fill={fur}/>

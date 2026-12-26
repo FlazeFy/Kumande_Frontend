@@ -37,7 +37,17 @@
     --tcolMinLG : 180px;
     --tcolMinJumbo : 240px;
     --tcolMinHuge : 360px;
-  
+
+    /* Layout */
+    --pageMax : 1480px;
+    --pageGutter : clamp(16px, 3vw, 40px);
+    --roundedCard : 28px;
+    --roundedPill : 999px;
+    --gap : 16px;
+}
+
+/* Colors. The light ones can be forced on a part of the page, like the paper of a report */
+:root, [data-bs-theme="light"] {
     /* Color Pallete */
     --primaryLightBG : #3366FF;
     --successBG : #2EC193;
@@ -68,12 +78,90 @@
     --dangerInkColor : #A33A30;
     --successInkColor : #00663A;
 
-    /* Layout */
-    --pageMax : 1480px;
-    --pageGutter : clamp(16px, 3vw, 40px);
-    --roundedCard : 28px;
-    --roundedPill : 999px;
-    --gap : 16px;
+    /* Lines and small text */
+    --lineStrongColor : #C9D8E3;
+    --lineOnTintColor : rgb(65 65 65 / 18%);
+    --placeholderColor : #6F7880;
+    --goodInkColor : #0B6B4C;
+    --warningInkColor : #8A4B00;
+    --badInkColor : #B42318;
+
+    /* States */
+    --darkHoverBG : #2B2B2B;
+    --dangerHoverBG : var(--dangerBG);
+    --successHoverBG : var(--successBG);
+    --warningHoverBG : var(--warningBG);
+    --highlightBG : rgb(255 255 255 / 42%);
+    --backdropBG : #414141;
+    --shadowRGB : 65 65 65;
+
+    /* Skeleton */
+    --boneBG : #E3EDF4;
+    --boneShineBG : #F3F9FC;
+    --boneCanvasBG : #D5E3ED;
+    --boneCanvasShineBG : #E4EEF5;
+    --boneValueBG : rgb(255 255 255 / 45%);
+    --boneValueShineBG : rgb(255 255 255 / 95%);
+}
+
+/* Dark mode, set by modules/helpers/theme.js. --blackColor is still the text and --whiteColor the card, so here they are light and dark.
+   Only for the screen, because paper is always white */
+@media screen {
+    [data-bs-theme="dark"] {
+        --infoLightBG : #173646;
+        --hoverBG : #222E38;
+
+        --blackColor : #E8EEF3;
+        --darkColor : #B7C3CD;
+        --whiteColor : #1A242D;
+
+        --canvasBG : #10171D;
+        --surfaceAltBG : #222E38;
+        --lineColor : #35444F;
+        --primarySoftBG : #155069;
+        --primaryMistBG : #173646;
+        --successSoftBG : #1C5A46;
+        --successMistBG : #18382F;
+        --warningSoftBG : #6B4513;
+        --warningMistBG : #402F18;
+        --dangerSoftBG : #78342F;
+        --dangerMistBG : #452725;
+        --dangerInkColor : #FFA79E;
+        --successInkColor : #74DBB8;
+
+        --lineStrongColor : #4A5C69;
+        --lineOnTintColor : rgb(255 255 255 / 20%);
+        --placeholderColor : #94A3AF;
+        --goodInkColor : #74DBB8;
+        --warningInkColor : #F7BE73;
+        --badInkColor : #FFA79E;
+
+        --darkHoverBG : #FFFFFF;
+        --dangerHoverBG : #95423B;
+        --successHoverBG : #247259;
+        --warningHoverBG : #875818;
+        --highlightBG : rgb(255 255 255 / 12%);
+        --backdropBG : #000000;
+        --shadowRGB : 0 0 0;
+
+        --boneBG : #263440;
+        --boneShineBG : #32434F;
+        --boneCanvasBG : #1D2831;
+        --boneCanvasShineBG : #283640;
+        --boneValueBG : rgb(255 255 255 / 10%);
+        --boneValueShineBG : rgb(255 255 255 / 26%);
+
+        /* Bootstrap and the toast have their own dark colors, use ours */
+        --bs-body-bg : var(--whiteColor);
+        --bs-body-color : var(--darkColor);
+        --bs-border-color : var(--lineColor);
+        --toastify-color-light : var(--whiteColor);
+        --toastify-text-color-light : var(--darkColor);
+    }
+    /* The icons are drawn with dark lines */
+    [data-bs-theme="dark"] img[src^="/icons/"] {
+        filter: drop-shadow(0 0 1px rgb(255 255 255 / 80%));
+    }
 }
 
 /* All Pages */

@@ -1,6 +1,7 @@
 /* Full Calendar */
 .fc {
     --fc-border-color: var(--lineColor);
+    --fc-page-bg-color: var(--whiteColor);
     --fc-today-bg-color: var(--primaryMistBG);
     --fc-event-bg-color: var(--primarySoftBG);
     --fc-event-border-color: transparent;
@@ -86,4 +87,13 @@
 }
 .apexcharts-legend-text {
     color: var(--darkColor) !important;
+}
+/* The chart adds its own CSS later, so body is needed to win */
+body .apexcharts-xaxis-label, body .apexcharts-yaxis-label {
+    fill: var(--darkColor);
+}
+body .apexcharts-tooltip.apexcharts-theme-light, body .apexcharts-tooltip.apexcharts-theme-light .apexcharts-tooltip-title, body .apexcharts-xaxistooltip.apexcharts-theme-light {
+    border-color: var(--lineColor);
+    background: var(--whiteColor);
+    color: var(--blackColor);
 }

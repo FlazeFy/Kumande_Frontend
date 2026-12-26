@@ -15,12 +15,12 @@
     display: block;
     max-width: 100%;
     border-radius: var(--roundedPill);
-    background: linear-gradient(100deg, #E3EDF4 30%, #F3F9FC 50%, #E3EDF4 70%);
+    background: linear-gradient(100deg, var(--boneBG) 30%, var(--boneShineBG) 50%, var(--boneBG) 70%);
     background-size: 250% 100%;
     animation: loading 1.5s linear infinite;
 }
 .bone.is-on-canvas {
-    background-image: linear-gradient(100deg, #D5E3ED 30%, #E4EEF5 50%, #D5E3ED 70%);
+    background-image: linear-gradient(100deg, var(--boneCanvasBG) 30%, var(--boneCanvasShineBG) 50%, var(--boneCanvasBG) 70%);
 }
 .bone-card, .bone-tint {
     height: 100%;
@@ -99,7 +99,7 @@
     border-radius: var(--roundedPill);
     background-color: transparent;
     vertical-align: middle;
-    background-image: linear-gradient(100deg, rgba(255, 255, 255, 0.45) 30%, rgba(255, 255, 255, 0.95) 50%, rgba(255, 255, 255, 0.45) 70%);
+    background-image: linear-gradient(100deg, var(--boneValueBG) 30%, var(--boneValueShineBG) 50%, var(--boneValueBG) 70%);
 }
 .week-card.is-loading .week-bar {
     opacity: 0.45;

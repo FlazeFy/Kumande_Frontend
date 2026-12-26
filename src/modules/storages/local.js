@@ -27,7 +27,7 @@ export const getLocal = (name) => {
     }
 }
 
-// Removes the data of the account. The spot of the mascot belongs to the device, so it stays
+// Removes the data of the account. The spot of the mascot and the settings belong to the device, so they stay
 export const clearLocal = () => {
-    Object.keys(localStorage).filter(name => !name.startsWith('assistant_')).forEach(name => localStorage.removeItem(name))
+    Object.keys(localStorage).filter(name => !name.startsWith('assistant_') && !name.startsWith('setting_')).forEach(name => localStorage.removeItem(name))
 }

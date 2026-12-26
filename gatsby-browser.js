@@ -30,6 +30,15 @@ import "./src/design_token/styles/smartdoc.css"
 import "./src/design_token/styles/report.css"
 import "./src/design_token/styles/assistant.css"
 
+import { applyTheme } from "./src/modules/helpers/theme"
+
+// The color mode is already set by gatsby-ssr.js. These are for a page that was open before it changed : from the back button, or in another tab
+export const onClientEntry = () => {
+    applyTheme()
+    window.addEventListener('pageshow', applyTheme)
+    window.addEventListener('storage', applyTheme)
+}
+
 // The mascot, on every page. It is loaded apart from the page, so it can fail without the page noticing
 export const onInitialClientRender = () => {
     import("./src/organisms/assistant")

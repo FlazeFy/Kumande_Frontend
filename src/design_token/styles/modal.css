@@ -19,13 +19,14 @@
     border: 0;
 }
 .modal-backdrop {
-    --bs-backdrop-bg: var(--blackColor);
+    --bs-backdrop-bg: var(--backdropBG);
 }
 
 /* Sweet Alert */
 .swal2-popup {
     border-radius: var(--roundedCard) !important;
     font-family: inherit !important;
+    background: var(--whiteColor) !important;
     color: var(--darkColor) !important;
 }
 .swal2-title {
@@ -41,8 +42,13 @@
 }
 .swal2-styled.swal2-confirm {
     background: var(--blackColor) !important;
+    color: var(--whiteColor) !important;
 }
 .swal2-styled.swal2-cancel {
     background: var(--canvasBG) !important;
+    color: var(--blackColor) !important;
+}
+.swal2-validation-message {
+    background: var(--surfaceAltBG) !important;
     color: var(--blackColor) !important;
 }

@@ -124,3 +124,11 @@ The only part that sends health data to an outside company (Anthropic, through `
 ## Styling
 
 Bootstrap 5 classes plus the CSS variables in `src/design_token/styles/global.css` (`--spaceMD`, `--textMD`, `--primaryColor`, ...), often used in inline styles. Global stylesheets must be imported in `gatsby-browser.js`, after Bootstrap so they can override it, and also listed in `styleguide.config.js` to appear in the component docs. Shared option lists are in `src/design_token/variable/`.
+
+### Dark mode
+
+The user turns it on in Settings (`/setting`). `src/modules/helpers/theme.js` saves it as `setting_theme` and sets `data-bs-theme` on `<html>`, which Bootstrap uses too. `gatsby-ssr.js` does the same in the head, so a dark page doesn't flash white. Keys that start with `setting_` survive a sign out, like `assistant_`.
+
+- The dark colors are a second set of the same variables in `global.css`. In dark mode `--blackColor` is light and `--whiteColor` is dark: read them as "text" and "card".
+- Never write a fixed color in a stylesheet or component. Add a variable with a light and a dark value, and keep text at a contrast of 4.5 or more in both.
+- `data-bs-theme="light"` on an element keeps that part light, like the doctor report and the drawn mascot. Print is always light.

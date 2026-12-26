@@ -739,3 +739,32 @@
         font-size: 10px;
     }
 }
+
+/* Settings */
+.setting-card {
+    max-width: 640px;
+    height: auto;
+}
+.setting-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 16px;
+    cursor: pointer;
+}
+.setting-text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+}
+.setting-row .form-switch {
+    margin: 0;
+    padding: 0;
+}
+.setting-row .form-switch .form-check-input {
+    float: none;
+    width: 52px;
+    height: 30px;
+    margin: 0;
+    cursor: pointer;
+}

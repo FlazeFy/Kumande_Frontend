@@ -23,28 +23,28 @@
     color: var(--whiteColor) !important;
 }
 .btn-primary:hover {
-    background: #2B2B2B !important;
+    background: var(--darkHoverBG) !important;
 }
 .btn-danger, .btn-danger:active {
     background: var(--dangerSoftBG) !important;
     color: var(--blackColor) !important;
 }
 .btn-danger:hover {
-    background: var(--dangerBG) !important;
+    background: var(--dangerHoverBG) !important;
 }
 .btn-success, .btn-success:active {
     background: var(--successSoftBG) !important;
     color: var(--blackColor) !important;
 }
 .btn-success:hover {
-    background: var(--successBG) !important;
+    background: var(--successHoverBG) !important;
 }
 .btn-warning, .btn-warning:active {
     background: var(--warningSoftBG) !important;
     color: var(--blackColor) !important;
 }
 .btn-warning:hover {
-    background: var(--warningBG) !important;
+    background: var(--warningHoverBG) !important;
 }
 .btn-light, .btn-light:active {
     background: var(--whiteColor) !important;

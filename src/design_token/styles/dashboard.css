@@ -59,7 +59,7 @@
     text-align: center;
 }
 .stat-strip > div + div {
-    border-left: 1.5px solid #C9D8E3;
+    border-left: 1.5px solid var(--lineStrongColor);
 }
 .stat-strip .card-value {
     font-size: 19px;
@@ -156,7 +156,7 @@
     text-align: center;
 }
 .week-stat > div + div {
-    border-left: 1.5px solid rgba(65, 65, 65, 0.18);
+    border-left: 1.5px solid var(--lineOnTintColor);
 }
 .week-chart {
     display: grid;
@@ -172,7 +172,7 @@
     transition: background 0.2s;
 }
 .week-day.is-selected {
-    background: rgba(255, 255, 255, 0.42);
+    background: var(--highlightBG);
 }
 .week-bars {
     display: flex;
@@ -257,7 +257,7 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #C9D8E3;
+    background: var(--lineStrongColor);
 }
 .day-dots i.is-filled {
     background: var(--blackColor);
