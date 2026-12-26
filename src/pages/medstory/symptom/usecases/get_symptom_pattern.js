@@ -10,7 +10,6 @@ import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { getMealCount, joinNames } from '../../../../modules/smartdoc/briefing'
 import haidPhaseTokens from '../../../../design_token/variable/haid_phase'
 import ComponentLoading from '../../../../atoms/loading'
-import { urgent_text } from '../../../../organisms/manage_symptom'
 
 export default function GetSymptomPattern({doc}) {
     //Initial variable
@@ -46,15 +45,15 @@ export default function GetSymptomPattern({doc}) {
         }
     }
 
-    const getSuspect = (pattern, { name, followed, total, other_followed, other_total, foods, is_known }) => (
+    const getSuspect = (pattern, { name, followed, total, other_followed, other_total, foods, trait, is_known, is_allergy }) => (
         <li key={name} data-food={name}>
             <b>May be linked to {name}</b>
             <p>
                 It came after {followed} of {getMealCount(total)} with {foods ? `${name.toLowerCase()} (${joinNames(foods.slice(0, 3).map(dt => dt.name))})` : name}, and after {other_followed} of {other_total} other meals. 
-                {pattern.is_urgent ? " Don't eat it again before a doctor has checked it." : ' Leave it out for 2 to 4 weeks and see if it gets better. Ask a doctor or dietitian before you leave out more than one food.'}
+                {pattern.is_urgent ? " Don't eat it again before a doctor has checked it." : trait === 'high_fiber' ? " Fiber is good for you, so don't stop eating it. Try smaller portions for 2 to 4 weeks and see if it gets better." : ' Leave it out for 2 to 4 weeks and see if it gets better. Ask a doctor or dietitian before you leave out more than one food.'}
             </p>
             {
-                pattern.is_allergy && (is_known ? 
+                is_allergy && (is_known ?
                     <p>It is already in your allergies.</p> 
                 : 
                     <button type='button' className='btn btn-light' disabled={adding !== null} onClick={() => addAllergy(name)}><FontAwesomeIcon icon={faPlus}/> {adding === name ? 'Adding...' : `Add ${name} to allergies`}</button>)
@@ -70,14 +69,14 @@ export default function GetSymptomPattern({doc}) {
     }
 
     const getPattern = (pattern) => {
-        const { key, name, total, is_urgent, phase, links, suspects } = pattern
+        const { key, name, total, urgent, phase, links, suspects } = pattern
         const food_text = getFoodText(pattern)
-        const tone = is_urgent ? 'danger' : suspects.length > 0 || links.length > 0 ? 'warning' : 'neutral'
+        const tone = urgent ? 'danger' : suspects.length > 0 || links.length > 0 ? 'warning' : 'neutral'
 
         return (
             <article className={`body-check is-${tone}`} key={key} data-symptom={key}>
                 <h3>{name}, {total} {total === 1 ? 'time' : 'times'}</h3>
-                {is_urgent && <p>{urgent_text}</p>}
+                {urgent && <p>{urgent.reason} {urgent.now}</p>}
                 {
                     (suspects.length > 0 || links.length > 0) &&
                         <ul>

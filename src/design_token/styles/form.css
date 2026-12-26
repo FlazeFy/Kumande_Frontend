@@ -346,6 +346,70 @@
 .ingredient-field > .past-caption, .ingredient-guess {
     margin: 10px 0 0;
 }
+.symptom-options {
+    max-height: min(340px, 48vh);
+    margin-top: 10px;
+    padding: 0 6px 6px;
+    overflow-y: auto;
+    border-radius: 18px;
+    background: var(--surfaceAltBG);
+}
+.symptom-options ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.symptom-options .symptom-group {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    padding: 12px 12px 6px;
+    background: var(--surfaceAltBG);
+    color: var(--blackColor);
+    font-size: var(--textLG);
+    font-weight: 600;
+}
+.symptom-options [role="option"] {
+    /* Below the name of the type, that stays on top */
+    scroll-margin: 44px 0 6px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    color: var(--blackColor);
+    font-size: var(--textMD);
+    cursor: pointer;
+}
+.symptom-options [role="option"]:hover, .symptom-options [aria-selected="true"] {
+    background: var(--primaryMistBG);
+}
+.symptom-options b, .symptom-picked b {
+    font-weight: 600;
+}
+.symptom-options small {
+    margin-left: 4px;
+    color: var(--darkColor);
+    font-size: var(--textSM);
+}
+.symptom-desc {
+    display: block;
+    color: var(--darkColor);
+    font-size: var(--textSM);
+}
+.symptom-picked {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: var(--surfaceAltBG);
+    color: var(--blackColor);
+}
+.symptom-picked .symptom-desc {
+    margin-top: 4px;
+}
+.symptom-picked .btn {
+    flex-shrink: 0;
+}
 .body-test-form {
     display: grid;
     gap: var(--spaceLG);

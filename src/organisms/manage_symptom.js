@@ -1,5 +1,5 @@
 "use client"
-import React, { useRef, useState } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
 import Axios from 'axios'
 import Swal from 'sweetalert2'
 import { getLocal } from '../modules/storages/local'
@@ -10,13 +10,11 @@ import { faFloppyDisk, faTrash } from '@fortawesome/free-solid-svg-icons'
 import { parseUTCDatetime } from '../modules/helpers/date'
 import { severities } from '../modules/smartdoc/symptom_pattern'
 import symptomTokens from '../design_token/variable/symptom.json'
+import InputSymptom from '../molecules/input_symptom'
 import ComponentModal from '../molecules/modal'
 
 // For every button that opens the form
 export const symptom_modal = { 'data-bs-toggle': 'modal', 'data-bs-target': '#manageSymptom' }
-
-const groups = [...new Set(symptomTokens.map(dt => dt.group))]
-export const urgent_text = 'Swelling of the face or trouble breathing can be a serious allergic reaction. If you have it now, get emergency help right away.'
 
 // 2026-12-26T14:30 in the local time, for the datetime field
 const toInput = (date) => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
@@ -38,9 +36,10 @@ const ManageSymptom = ({item, gender, onchange}) => {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${getLocal('token_key')}`
     }
-    const is_urgent = symptomTokens.find(dt => dt.key === form.symptom)?.is_urgent
+    const urgent = symptomTokens.find(dt => dt.key === form.symptom)?.urgent
+    const urgent_text = urgent && `${urgent.reason} ${urgent.now}`
     // Hidden for a male user, but an old record keeps its own choice
-    const options = symptomTokens.filter(dt => dt.key !== 'cramps' || gender !== 'male' || item?.symptom === 'cramps')
+    const options = useMemo(() => symptomTokens.filter(dt => !dt.is_female || gender !== 'male' || item?.symptom === dt.key), [gender, item])
 
     const setField = (key, val) => {
         setError(null)
@@ -54,7 +53,7 @@ const ManageSymptom = ({item, gender, onchange}) => {
             await request()
             closeRef.current?.click()
             await onchange()
-            Swal.fire(is_urgent && message ? { icon: 'warning', title: 'Saved. Are you okay?', text: urgent_text } : { icon: 'success', title: 'Success!', text: message ?? 'Symptom deleted' })
+            Swal.fire(urgent && message ? { icon: 'warning', title: 'Saved. Are you okay?', text: urgent_text } : { icon: 'success', title: 'Success!', text: message ?? 'Symptom deleted' })
         } catch (error) {
             const result = error.response?.data?.result
             const detail = result && typeof result === 'object' ? Object.values(result).flat()[0] : error.response?.data?.message
@@ -88,22 +87,8 @@ const ManageSymptom = ({item, gender, onchange}) => {
     return (
         <form className='haid-form' onSubmit={handleSubmit} noValidate>
             <button type='button' className='d-none' ref={closeRef} data-bs-dismiss='modal' aria-label='Close form'></button>
-            {
-                groups.map(group => (
-                    <fieldset className='type-picker is-2' key={group}>
-                        <legend>{group}</legend>
-                        {
-                            options.filter(dt => dt.group === group).map(({ key, name }) => (
-                                <label key={key}>
-                                    <input type='radio' className='visually-hidden' name='symptom' value={key} checked={form.symptom === key} onChange={() => setField('symptom', key)}/>
-                                    <span>{name}</span>
-                                </label>
-                            ))
-                        }
-                    </fieldset>
-                ))
-            }
-            {is_urgent && <p className='haid-error' role='alert'>{urgent_text}</p>}
+            <InputSymptom id='symptom-input' value={form.symptom} options={options} onchange={(key) => setField('symptom', key)}/>
+            {urgent && <p className='haid-error' role='alert'>{urgent_text}</p>}
             <fieldset className='type-picker'>
                 <legend>How bad is it?</legend>
                 {
@@ -145,7 +130,7 @@ export const useSymptomForm = () => {
  * The form of a symptom, for SmartDoc and the Symptoms page
  *
  * @param {Object} props.selected - From useSymptomForm. Without an item it is a new symptom
- * @param {string} props.gender - Haid cramps are not shown for a male user
+ * @param {string} props.gender - The symptoms of the haid are not shown for a male user
  * @param {Function} props.onchange - Loads the symptoms again
  */
 export default function ComponentSymptomModal({selected, gender, onchange}) {

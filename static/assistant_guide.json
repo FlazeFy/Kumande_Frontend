@@ -329,11 +329,11 @@
     "role": "default",
     "intro": "This is your symptom diary. Write down how you feel, and I look for what may be behind it.",
     "tips": [
-      "Press **Log a symptom**, pick what you felt and how bad it is, and set the time it started. The right time matters.",
+      "Press **Log a symptom** and search what you felt, in English or Indonesian, like \"pusing\". Then pick how bad it is and the time it started.",
       "Tap a symptom in **Symptom diary** to change or delete it.",
       "Read **What it shows** to see if a food, a body number, or your haid may be linked. Food needs at least 3 times of the same symptom.",
       "When a food may be behind an allergy, press the button below it to add it to your allergies.",
-      "Take your symptoms to your doctor with **Doctor report** in **SmartDoc**. Trouble breathing or a swollen face? Get emergency help right away.",
+      "Take your symptoms to your doctor with **Doctor report** in **SmartDoc**. Chest pain, trouble breathing, or a swollen face? Get emergency help right away.",
       "Ask about a pattern in **Ask SmartDoc**. An AI answers there, so you choose first what you share."
     ]
   },

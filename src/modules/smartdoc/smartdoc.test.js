@@ -14,7 +14,8 @@ import { countIngredients, getMealIngredients, getMeals } from './meals.js'
 import { getPlan, getSwaps, getWeekDay } from './plan_check.js'
 import { getReport } from './report.js'
 import { findReminder, getReminderData, getReminderDate, getReminderDays, getRetests } from './retest.js'
-import { getChance, getSymptomPatterns } from './symptom_pattern.js'
+import { searchSymptoms } from './search_symptom.js'
+import { getChance, getSymptomPatterns, trigger_names } from './symptom_pattern.js'
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../design_token/variable/${name}.json`, import.meta.url), 'utf8'))
 const rows = read('main_ingredient')
@@ -62,6 +63,40 @@ test('every rule can be reached', () => {
         assert.ok(tokens.some(dt => dt.key === rule.symptom) && ['watch', 'doctor'].includes(rule.level), rule.symptom)
         assert.ok(rule.status.every(name => statuses.includes(name)), `${rule.metric} ${rule.status}`)
     }
+})
+
+test('every symptom is complete', () => {
+    const names = tokens.flatMap(dt => [dt.key, dt.name])
+    assert.equal(new Set(names).size, names.length)
+    for(const row of tokens){
+        assert.deepEqual(Object.keys(row), ['key', 'name', 'group', 'desc', 'aliases', 'hours', 'is_allergy', 'is_female', 'urgent', 'traits'], row.key)
+        // The API saves the key in 36 characters
+        assert.match(row.key, /^[a-z_]{3,36}$/)
+        assert.ok(row.desc.endsWith('.') && row.desc.length <= 130, row.key)
+        assert.equal(new Set(row.aliases).size, row.aliases.length, row.key)
+        assert.ok(row.traits.every(trait => traits.has(trait) && trigger_names[trait]), row.key)
+        // Food that is not searched has no kinds of food either
+        assert.ok(row.hours === null ? row.traits.length === 0 && !row.is_allergy : row.hours > 0, row.key)
+        assert.ok(row.urgent === null || (row.urgent.reason.endsWith('.') && row.urgent.now.includes('emergency help')), row.key)
+    }
+    assert.deepEqual(tokens.filter(dt => dt.urgent).map(dt => dt.key).sort(), ['blood_stool', 'breathing', 'chest_pain', 'fainting', 'swelling'])
+})
+
+test('symptoms are searched, grouped by type, and sorted by name', () => {
+    const find = (text) => searchSymptoms(tokens, text)
+    const names = (text) => find(text).flatMap(dt => dt.items.map(item => item.row.name))
+    const isSorted = (list) => list.every((dt, idx) => idx === 0 || list[idx - 1].localeCompare(dt, 'en') < 0)
+
+    const all = find('')
+    assert.equal(all.flatMap(dt => dt.items).length, tokens.length)
+    assert.ok(isSorted(all.map(dt => dt.name)) && all.every(dt => isSorted(dt.items.map(item => item.row.name))))
+
+    // In Indonesian, with a typing mistake, in another order, and by type
+    assert.deepEqual(find('gatal')[0].items.map(dt => [dt.row.key, dt.matched]), [['itching', 'gatal'], ['itchy_mouth', 'mulut gatal'], ['itchy_eyes', 'mata gatal']])
+    assert.deepEqual([names('pusing'), names('hedache'), names('nausia'), names('pain chest')], [['Dizziness', 'Headache'], ['Headache'], ['Nausea or vomiting'], ['Chest pain']])
+    assert.deepEqual(find('mood and sleep').map(dt => [dt.name, dt.items.every(item => item.matched === null)]), [['Mood and sleep', true]])
+    // A short text only fits the start of a word, so "ea" is not a headache
+    assert.deepEqual([names('ea'), names('xyzxyz'), names('?').length], [[], [], tokens.length])
 })
 
 test('a meal has its main ingredients and the ones in its name', () => {
@@ -430,6 +465,11 @@ test('an answer without a fact is not shown', () => {
     assert.deepEqual(getSuggestions(full, all_parts).length, 3)
     assert.match(getSuggestions(full, all_parts)[0], /^What does my Gout of 7.8 mean\?$/)
     assert.deepEqual(getSuggestions(full, []), ['What should I ask my doctor?'])
+    // The page only says to get help for chest pain, so it never suggests to ask about it
+    const chest = doc({ symptoms: [symptom('chest_pain', today - 1), symptom('gas', today - 2)] })
+    assert.ok(getSuggestions(chest, all_parts).includes('What may be linked to my gas or burping?'))
+    assert.ok(getSuggestions(chest, all_parts).every(text => getUrgent(text) === null))
+    assert.ok(factsOf(chest).some(dt => dt.text.includes('Chest pain can come from your heart. A doctor must check it.')))
 })
 
 test('the saved chat is grouped by the day of the user', () => {

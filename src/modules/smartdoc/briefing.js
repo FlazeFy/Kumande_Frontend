@@ -40,13 +40,13 @@ const getNumberItems = (readings, links) => Object.entries(readings).flatMap(([k
 })
 
 const getSymptomItems = (patterns, today) => patterns.flatMap(pattern => {
-    const { key, name, last, links, suspects, phase, is_urgent, is_recent } = pattern
+    const { key, name, last, links, suspects, phase, urgent, is_urgent, is_recent } = pattern
     const action = { label: 'See your symptoms', href: '/medstory/symptom' }
     const is_new = today - last.day <= recent_symptom
     const items = []
 
     if(is_urgent && is_new) items.push({ topics: [`symptom:${key}`], score: 100, level: 'doctor', title: `${name} on ${getDayLabel(last.day)}`, action,
-        text: 'This can be a serious allergic reaction. See a doctor, even if it is gone now. If it comes back, get emergency help right away.' })
+        text: `${urgent.reason} See a doctor, even if it is gone now. ${urgent.now}` })
     else if(last.severity === 3 && is_new) items.push({ topics: [`symptom:${key}`], score: 65, level: 'watch', title: `Severe ${name.toLowerCase()} on ${getDayLabel(last.day)}`, action,
         text: "See a doctor if it comes back, or if it doesn't go away." })
 

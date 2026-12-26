@@ -58,8 +58,8 @@ const getLinkFacts = (links) => links.map(link => ({
         : `There are not enough logged meals to say something about the food before the ${link.reading.metric.name} test.`
 }))
 
-const getSymptomFacts = (patterns, is_meal) => patterns.flatMap(({ name, total, last, is_urgent, need, is_searched, phase, suspects, links }) => [
-    { parts: ['symptom'], text: `${name}, logged ${total} ${total === 1 ? 'time' : 'times'}, the last one on ${getDate(last.day)}.${is_urgent ? ' This can be a serious allergic reaction, so a doctor must check it.' : ''}` },
+const getSymptomFacts = (patterns, is_meal) => patterns.flatMap(({ name, total, last, urgent, need, is_searched, phase, suspects, links }) => [
+    { parts: ['symptom'], text: `${name}, logged ${total} ${total === 1 ? 'time' : 'times'}, the last one on ${getDate(last.day)}.${urgent ? ` ${urgent.reason} A doctor must check it.` : ''}` },
     ...suspects.map(dt => ({ parts: ['symptom', 'food'], text: `${name} may be linked to ${dt.name}. It came ${getSuspectText(dt)}. This is a pattern, not a proof.` })),
     is_meal && is_searched && suspects.length === 0 && { parts: ['symptom', 'food'], text: need > 0 ? `${name} is not logged often enough to look for a food.` : `No food stands out before ${name.toLowerCase()}.` },
     phase && { parts: ['symptom', 'cycle'], text: `${phase.total} of the ${phase.all} days with ${name.toLowerCase()} were in the ${phase.name} phase, so the cycle can be the reason.` },
@@ -125,10 +125,12 @@ export const getUrgent = (question) => {
 export const getSuggestions = ({ readings, plan, patterns }, allowed) => {
     const reading = Object.values(readings).filter(dt => dt.tone !== 'good').sort((a, b) => (b.tone === 'danger') - (a.tone === 'danger'))[0]
     const meal = plan.flatMap(dt => dt.meals).find(dt => ['prohibited', 'warning'].includes(dt.level))
+    // About chest pain the page only says to get help, so it is not a question to suggest
+    const pattern = patterns.find(dt => !dt.is_urgent)
     const has = (...parts) => parts.every(part => allowed.includes(part))
     return [
         reading && has('number') && `What does my ${reading.metric.name} of ${reading.value}${reading.metric.unit === '%' ? '%' : ''} mean?`,
-        patterns.length > 0 && has('symptom') && `What may be linked to my ${patterns[0].name.toLowerCase()}?`,
+        pattern && has('symptom') && `What may be linked to my ${pattern.name.toLowerCase()}?`,
         meal && has('number', 'allergy', 'food') && `Why is ${meal.result.name} a problem for me?`,
         'What should I ask my doctor?'
     ].filter(Boolean).slice(0, 3)

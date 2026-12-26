@@ -11,7 +11,7 @@ const getSingular = (word) => {
 }
 
 // "Café-Latté" becomes "cafe latte"
-const cleanText = (val) => String(val ?? '').normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+export const cleanText = (val) => String(val ?? '').normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 const getWords = (val) => cleanText(val).split(' ').filter(Boolean).map(getSingular)
 export const normalizeName = (val) => getWords(val).join(' ')
 
@@ -88,7 +88,7 @@ export const findNamesInText = (index, text) => {
 }
 
 // How many letters are different. Only used for typing mistakes, so it stops above the limit
-const isAlmost = (a, b, limit) => {
+export const isAlmost = (a, b, limit) => {
     if(Math.abs(a.length - b.length) > limit) return false
 
     let prev = Array.from({ length: b.length + 1 }, (_, idx) => idx)

@@ -18,10 +18,12 @@ const recent_days = 30
 export const severities = [{ key: 1, name: 'Mild' }, { key: 2, name: 'Moderate' }, { key: 3, name: 'Severe' }]
 
 // Food that causes the same problem as a group. Three kinds of dairy once each is a pattern, that no single one of them shows
-const trigger_names = {
+export const trigger_names = {
     dairy: 'Dairy', egg: 'Egg', fish: 'Fish', shellfish: 'Shellfish', gluten: 'Gluten', soy: 'Soy', peanut: 'Peanut', tree_nut: 'Tree nut', sesame: 'Sesame',
-    alcohol: 'Alcohol', caffeine: 'Caffeine', saturated_fat: 'Fatty food', high_purine: 'Food with a lot of purines', organ_meat: 'Organ meat', red_meat: 'Red meat'
+    alcohol: 'Alcohol', caffeine: 'Caffeine', saturated_fat: 'Fatty food', high_purine: 'Food with a lot of purines', organ_meat: 'Organ meat', red_meat: 'Red meat', high_fiber: 'Food with a lot of fiber'
 }
+// The other groups can give a symptom too, but nobody is allergic to fat or fiber
+const allergens = ['dairy', 'egg', 'fish', 'shellfish', 'gluten', 'soy', 'peanut', 'tree_nut', 'sesame']
 
 const getLogFactorial = (() => {
     const cache = [0]
@@ -141,11 +143,11 @@ export const getSymptomPatterns = ({ symptoms, tokens, rules, meals, readings, s
 
             return {
                 key: symptom.key, name: symptom.name, total: episodes.length, last,
-                is_urgent: symptom.is_urgent, is_allergy: symptom.is_allergy, is_searched: symptom.hours !== null,
+                urgent: symptom.urgent, is_urgent: Boolean(symptom.urgent), is_searched: symptom.hours !== null,
                 is_recent: today - last.day <= recent_days,
                 need: symptom.hours === null ? 0 : Math.max(0, min_episode - episodes.length),
                 phase, 
-                suspects: suspects.map(dt => ({ ...dt, is_known: isKnown(dt) })),
+                suspects: suspects.map(dt => ({ ...dt, is_known: isKnown(dt), is_allergy: symptom.is_allergy && (!dt.trait || allergens.includes(dt.trait)) })),
                 links: rules
                     .filter(rule => rule.symptom === symptom.key && rule.status.includes(readings[rule.metric]?.status))
                     .map(rule => {
