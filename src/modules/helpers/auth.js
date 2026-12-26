@@ -1,4 +1,4 @@
-import { clearLocal, getLocal } from "../storages/local"
+import { clearLocal, getLocal, storeLocal } from "../storages/local"
 
 export const isLogged = (logval, outval) => {
     try {
@@ -10,6 +10,14 @@ export const isLogged = (logval, outval) => {
     } catch (error) {
         throw error
     }
+}
+
+// After signing in or creating an account. This app has no admin pages, so the role is always user
+export const saveLogin = ({ result, token }) => {
+    storeLocal('token_key', token)
+    storeLocal('username_key', result.username)
+    storeLocal('role_key', 'user')
+    window.location.href = '/dashboard'
 }
 
 // Cached data of the old account must go too. Replace, so the back button does not return to the protected page

@@ -5,7 +5,7 @@ import { useState } from 'react'
 import Swal from 'sweetalert2'
 
 // Component
-import { storeLocal } from '../../../modules/storages/local'
+import { saveLogin } from '../../../modules/helpers/auth'
 import { getErrorMessage } from '../../../modules/helpers/generator'
 import ComponentForm from '../../../organisms/container_form'
 
@@ -94,10 +94,7 @@ export default function PostLogin() {
             } else if(role !== 'user' || !token){
                 showError('Something went wrong. The server gave an invalid login response')
             } else {
-                storeLocal('token_key', token)
-                storeLocal('username_key', result.username)
-                storeLocal('role_key', role)
-                window.location.href = '/dashboard'
+                saveLogin({ result, token })
             }
         } catch (error) {
             const message = error.response?.data?.message
@@ -121,6 +118,7 @@ export default function PostLogin() {
             <form onSubmit={(e) => e.preventDefault()}>
                 <ComponentForm type={"single-line"} props={builder} />
             </form>
+            <p className='login-switch'>New here? <a href='/register'>Create an account</a></p>
         </div>
     )
 }

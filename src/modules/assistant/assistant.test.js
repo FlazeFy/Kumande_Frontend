@@ -96,7 +96,7 @@ test('the built-in guide follows the rules of the data', () => {
 })
 
 test('every page has a guide', () => {
-    const pages = ['/', '/login', '/dashboard', '/history', '/add_consume', '/consume/soto', '/document/consume/soto', '/document/payment/Dec_2026', '/list', '/budget',
+    const pages = ['/', '/login', '/register', '/dashboard', '/history', '/add_consume', '/consume/soto', '/document/consume/soto', '/document/payment/Dec_2026', '/list', '/budget',
         '/schedule', '/stats', '/tag', '/maps', '/profile', '/medstory/mybody', '/medstory/allergic', '/medstory/reminder', '/medstory/haid']
     for(const path of pages) assert.ok(matchGuide(defaultGuide, path, 'user'), path)
     assert.equal(matchGuide(defaultGuide, '/404', 'user'), null)

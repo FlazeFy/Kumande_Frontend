@@ -4,7 +4,7 @@ const web = (path, match_type, role, intro, tips) => ({ platform: 'web', path, m
 
 const defaultGuide = [
     web('/', 'exact', 'default', "Welcome to Kumande! It's a diary for your meals, calories, food budget, and weekly plan. I'm Kuma, and I can explain every page to you.", [
-        "Press **Sign in** to open your own diary.",
+        "New here? Press **Create account** to start your own diary. Press **Sign in** if you already have one.",
         "Press **See the features** to read what you can do here.",
         "Scroll to **Know before the first bite**. Change what the sample person has, then tap a food to see if they can have it, and why.",
         "Tap a phase under **Eat along with your haid** to see what helps in it.",
@@ -22,7 +22,15 @@ const defaultGuide = [
     web('/login', 'exact', 'default', "This is the door to your food diary. You can use your email or your username.", [
         "Fill in **Email or Username** and **Password**, then press **Sign In** or the Enter key.",
         "Something wrong? Read the message that shows up. It tells you what to fix.",
+        "No account yet? Press **Create an account** below the form.",
         "Press the **Kumande** logo to go back to the first page."
+    ]),
+    web('/register', 'exact', 'default', "Nice to meet you! Fill in this form, and your food diary is ready.", [
+        "Pick a **Username** with letters, numbers, dots, - and _. You can use it to sign in, just like your email.",
+        "Use at least 8 characters for the **Password**. Press the eye to see what you typed.",
+        "Your **Gender** is used for the limits of your body numbers. You can change it later in your profile.",
+        "Press **Create account**. A red text below a field tells you what to fix.",
+        "Already have an account? Press **Sign in** below the form."
     ]),
     web('/dashboard', 'exact', 'default', "Here's your day at a glance: what you ate, what you spent, and what's planned next.", [
         "Press **Add consume** when you eat or drink something.",

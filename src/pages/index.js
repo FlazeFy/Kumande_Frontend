@@ -105,7 +105,7 @@ const IndexPage = () => {
 
   useEffect(() => revealOnScroll(revealed), [])
 
-  const cta = isLogged ? { url: '/dashboard', label: 'Open dashboard' } : { url: '/login', label: 'Sign in' }
+  const cta = isLogged ? { url: '/dashboard', label: 'Open dashboard' } : { url: '/register', label: 'Create account' }
 
   return (
     <div className="landing">
@@ -115,7 +115,10 @@ const IndexPage = () => {
           <ul className="topbar-menu landing-menu">
             {menu.map(dt => <li key={dt.url}><a href={dt.url}>{dt.name}</a></li>)}
           </ul>
-          <a className="btn btn-primary" href={cta.url}>{cta.label}</a>
+          <div className="landing-account">
+            {!isLogged && <a className="btn btn-light" href="/login">Sign in</a>}
+            <a className="btn btn-primary" href={cta.url}>{cta.label}</a>
+          </div>
         </nav>
       </header>
       <main>
@@ -197,6 +200,7 @@ const IndexPage = () => {
           <img src="/icons/Eat.png" alt="" width="260" height="260" loading="lazy"/>
           <h2>So, what's for dinner?</h2>
           <a className="btn btn-primary" href={cta.url}>{cta.label} <FontAwesomeIcon icon={faArrowRight}/></a>
+          {!isLogged && <p>Already have an account? <a href="/login">Sign in</a></p>}
         </section>
       </main>
       <footer className="landing-footer">

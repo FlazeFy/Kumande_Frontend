@@ -15,6 +15,7 @@ npm run test:assistant    # unit tests of the mascot (Node's own test runner, No
 npm run test:ingredient   # unit tests of the main ingredient list and its matching
 npm run test:body         # unit tests of the body metrics, the check against an ingredient, and the relation with the haid
 npm run test:smartdoc     # unit tests of SmartDoc: food behind a number, weekly plan, symptom patterns, the briefing, test again, the report, and the facts for the AI
+npm run test:register     # unit tests of the form of a new account
 npx styleguidist server   # component docs for src/atoms (examples in the sibling .md files)
 ```
 
@@ -125,6 +126,13 @@ The only part that sends health data to an outside company (Google, for Gemini, 
 - **Chat** (`ask_chat.js`): `POST /smartdoc/ask` saves the question, the answer, and the text of the findings behind it, encrypted. `GET /smartdoc/chat` gives them back, and the page groups them by the day of the user. Stopping the consent deletes the chat. Don't put it in localStorage, Firestore, or logs.
 - The levels of food are not saved. Under an old answer they are the ones of today, and the text says so.
 - The API adds the questions before a new one, and only when every part they used is still shared.
+
+## Create account
+
+`/register` sends `POST /api/v1/user/create` without a token. The answer is the same as the one of login (`role`, `result`, `token`), so the user is signed in right away (`saveLogin` in `auth.js`). Without a token the page asks to sign in.
+
+- The rules are in `src/modules/helpers/register.js`, and the API checks the same ones. A 409 or 422 has `result: { field: [text] }`, which is shown below that field.
+- The timezone of the browser is sent too (`+07:00`), because the reminders need it.
 
 ## Landing page
 

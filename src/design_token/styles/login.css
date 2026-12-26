@@ -73,6 +73,133 @@
 .login-chip p {
     margin: 0;
 }
+.login-box > .login-switch {
+    margin: 22px 0 0;
+    text-align: center;
+}
+.login-switch a {
+    font-weight: 600;
+}
+
+/* Create account, the mirror of the login page */
+@media (min-width: 900px) {
+    .is-register {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    }
+}
+.is-register .login-side {
+    order: -1;
+}
+.is-register .login-box {
+    padding-block: 28px;
+}
+.is-register .login-box > p {
+    margin-bottom: 24px;
+}
+.register-fields {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+.register-fields label, .register-fields legend {
+    margin: 0 0 6px;
+    color: var(--blackColor);
+    font-size: var(--textXMD);
+    font-weight: 500;
+}
+.register-fields .form-control[aria-invalid="true"] {
+    border-color: var(--dangerInkColor);
+}
+.field-box {
+    position: relative;
+}
+.field-toggle {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--darkColor);
+}
+.field-toggle:hover {
+    background: var(--primaryMistBG);
+    color: var(--blackColor);
+}
+.register-fields .form-control[name="password"] {
+    padding-right: 58px;
+}
+.register-fields .field-error {
+    margin: 6px 0 0;
+    color: var(--dangerInkColor);
+    font-size: var(--textMD);
+    font-weight: 500;
+}
+.choice-pills {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+.choice-pills label {
+    position: relative;
+    margin: 0;
+    cursor: pointer;
+}
+/* Still there for the keyboard and a screen reader */
+.choice-pills input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.choice-pills span {
+    display: grid;
+    place-items: center;
+    min-height: 50px;
+    border-radius: 16px;
+    background: var(--whiteColor);
+    transition: background 0.2s, color 0.2s;
+}
+.choice-pills input:hover + span {
+    background: var(--primaryMistBG);
+}
+.choice-pills input:checked + span {
+    background: var(--blackColor);
+    color: var(--whiteColor);
+}
+.choice-pills input:focus-visible + span {
+    outline: 3px solid var(--primaryColor);
+    outline-offset: 2px;
+}
+.register-fields .card-caption {
+    margin: 8px 0 0;
+}
+.login-avatar {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--warningSoftBG);
+    color: var(--blackColor);
+    font-size: 18px;
+    font-weight: 600;
+}
+.is-register .login-chip {
+    max-width: 80%;
+}
+.is-register .login-chip > div {
+    min-width: 0;
+}
+.is-register .login-chip p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 @media (max-width: 899.98px) {
     .login-page {
         grid-template-columns: minmax(0, 1fr);
@@ -95,6 +222,34 @@
     }
     .login-box {
         margin-block: 0 auto;
+    }
+    /* A long form, so the picture is only a strip with the greeting */
+    .is-register .login-side {
+        height: 128px;
+        border-radius: 28px;
+    }
+    .is-register .login-side::before {
+        display: none;
+    }
+    .is-register .login-art {
+        width: 200px;
+        justify-self: end;
+        margin: 20px 8px 0 0;
+    }
+    .is-register .login-chip.is-top {
+        top: 50%;
+        left: 16px;
+        display: flex;
+        max-width: calc(100% - 130px);
+        translate: 0 -50%;
+    }
+}
+@media (max-width: 379.98px) {
+    .is-register .login-chip.is-top {
+        padding-left: 20px;
+    }
+    .is-register .login-avatar {
+        display: none;
     }
 }
 

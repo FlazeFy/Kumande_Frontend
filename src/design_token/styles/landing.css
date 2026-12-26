@@ -576,6 +576,13 @@ html:has(.landing) {
 .landing-end h2 {
     max-width: none;
 }
+.landing-end p {
+    margin: 0;
+}
+.landing-account {
+    display: flex;
+    gap: 8px;
+}
 .landing-footer {
     display: flex;
     flex-wrap: wrap;
@@ -671,6 +678,10 @@ html:has(.landing) {
 @media (max-width: 575.98px) {
     .feature-grid {
         grid-template-columns: minmax(0, 1fr);
+    }
+    /* There is no room for both, and the first button of the page creates an account */
+    .landing-account .btn-light + .btn-primary {
+        display: none;
     }
     .smart-tools, .check-foods {
         grid-template-columns: minmax(0, 1fr);
