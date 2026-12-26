@@ -1,4 +1,4 @@
-import { getLocal } from "../storages/local"
+import { clearLocal, getLocal } from "../storages/local"
 
 export const isLogged = (logval, outval) => {
     try {
@@ -14,7 +14,7 @@ export const isLogged = (logval, outval) => {
 
 // Cached data of the old account must go too. Replace, so the back button does not return to the protected page
 export const forceLogin = () => {
-    localStorage.clear()
+    clearLocal()
     window.location.replace('/login')
 }
 

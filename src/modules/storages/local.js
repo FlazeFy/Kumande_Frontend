@@ -26,3 +26,8 @@ export const getLocal = (name) => {
         throw error
     }
 }
+
+// Removes the data of the account. The spot of the mascot belongs to the device, so it stays
+export const clearLocal = () => {
+    Object.keys(localStorage).filter(name => !name.startsWith('assistant_')).forEach(name => localStorage.removeItem(name))
+}

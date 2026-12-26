@@ -26,3 +26,11 @@ import "./src/design_token/styles/dashboard.css"
 import "./src/design_token/styles/login.css"
 import "./src/design_token/styles/landing.css"
 import "./src/design_token/styles/haid.css"
+import "./src/design_token/styles/assistant.css"
+
+// The mascot, on every page. It is loaded apart from the page, so it can fail without the page noticing
+export const onInitialClientRender = () => {
+    import("./src/organisms/assistant")
+        .then(({ mountAssistant }) => mountAssistant())
+        .catch(error => console.warn('The assistant is hidden :', error))
+}

@@ -1,0 +1,183 @@
+/* The mascot. Above the navbar (1030), below the backdrop of a modal (1050) */
+.assistant-button, .assistant-bubble, .assistant-hint {
+    position: fixed;
+    z-index: 1040;
+}
+.assistant-button {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    padding: 5px;
+    border: 0;
+    border-radius: var(--roundedCircle);
+    background: var(--whiteColor);
+    box-shadow: 0 6px 20px rgb(65 65 65 / 22%);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition: box-shadow 0.2s, scale 0.2s;
+}
+.assistant-button:hover {
+    scale: 1.06;
+}
+.assistant-button.is-dragging {
+    cursor: grabbing;
+    scale: 1.1;
+    box-shadow: 0 14px 32px rgb(65 65 65 / 28%);
+}
+.mascot {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+}
+.mascot.is-waving .mascot-paw {
+    animation: mascot-wave 0.7s ease-in-out infinite alternate;
+}
+.mascot.is-talking .mascot-mouth {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: mascot-talk 0.18s ease-in-out infinite alternate;
+}
+@keyframes mascot-wave {
+    from { transform: translate(-3px, 5px); }
+    to { transform: translate(1px, -5px); }
+}
+@keyframes mascot-talk {
+    from { transform: scaleY(0.35); }
+}
+
+.assistant-hint {
+    margin: 0;
+    padding: 7px 14px;
+    border-radius: var(--roundedPill);
+    background: var(--blackColor);
+    color: var(--whiteColor);
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.assistant-bubble {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--roundedXLG);
+    background: var(--whiteColor);
+    box-shadow: 0 12px 36px rgb(65 65 65 / 24%);
+}
+/* The tail, on the edge next to the button */
+.assistant-bubble::after {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    background: var(--whiteColor);
+    rotate: 45deg;
+}
+.assistant-bubble.is-top::after {
+    bottom: -6px;
+    left: calc(var(--tail) - 8px);
+}
+.assistant-bubble.is-bottom::after {
+    top: -6px;
+    left: calc(var(--tail) - 8px);
+}
+.assistant-bubble.is-left::after {
+    right: -6px;
+    top: calc(var(--tail) - 8px);
+}
+.assistant-bubble.is-right::after {
+    left: -6px;
+    top: calc(var(--tail) - 8px);
+}
+.assistant-bubble[style*="bottom"]:is(.is-left, .is-right)::after {
+    top: auto;
+    bottom: calc(var(--tail) - 8px);
+}
+.assistant-bubble header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spaceSM);
+    padding: 12px 12px 8px 20px;
+}
+.assistant-bubble header p {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.assistant-bubble header b {
+    margin-right: 6px;
+    font-size: var(--textXLG);
+}
+.assistant-bubble header .topbar-round {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    background: var(--surfaceAltBG);
+}
+.assistant-body {
+    position: relative;
+    z-index: 1;
+    min-height: 0;
+    padding: 0 20px 18px;
+    border-radius: 0 0 var(--roundedXLG) var(--roundedXLG);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.assistant-body:focus {
+    outline: none;
+}
+.assistant-body:focus-visible {
+    outline: 3px solid var(--primaryColor);
+    outline-offset: -3px;
+}
+.assistant-body p {
+    margin: 0;
+    color: var(--blackColor);
+}
+.assistant-body ul {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding-left: 18px;
+}
+.assistant-body li::marker {
+    color: var(--primaryColor);
+}
+.assistant-body li.is-waiting::marker {
+    color: transparent;
+}
+.is-untyped {
+    opacity: 0;
+}
+.assistant-dots {
+    display: flex;
+    gap: 6px;
+    padding: 6px 0;
+}
+.assistant-dots i {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--roundedCircle);
+    background: var(--primaryColor);
+    animation: assistant-dot 0.5s ease-in-out infinite alternate;
+}
+.assistant-dots i:nth-of-type(2) { animation-delay: 0.15s; }
+.assistant-dots i:nth-of-type(3) { animation-delay: 0.3s; }
+@keyframes assistant-dot {
+    to { transform: translateY(-5px); }
+}
+
+@media print {
+    .assistant {
+        display: none;
+    }
+}

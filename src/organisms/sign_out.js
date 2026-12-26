@@ -9,7 +9,7 @@ import Axios from 'axios'
 import Swal from 'sweetalert2'
 
 import { forceLogin } from '../modules/helpers/auth'
-import { getLocal } from '../modules/storages/local'
+import { clearLocal, getLocal } from '../modules/storages/local'
 
 export default function ComponentSignOut() {
     const keyToken = getLocal("token_key")
@@ -26,7 +26,7 @@ export default function ComponentSignOut() {
                 window.location.reload(false)
                 return response.data.message
             } else {
-                localStorage.clear()
+                clearLocal()
                 window.location.href = '/'
             }
         } catch (error) {

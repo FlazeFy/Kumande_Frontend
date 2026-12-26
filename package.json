@@ -13,7 +13,9 @@
     "build": "gatsby build",
     "serve": "gatsby serve -p 3001",
     "clean": "gatsby clean",
-    "test": "jest"
+    "test": "jest",
+    "test:assistant": "node --no-warnings --test src/modules/assistant/assistant.test.js",
+    "guide": "node --no-warnings scripts/build_assistant_guide.mjs"
   },
   "dependencies": {
     "@firebase/storage": "^0.12.6",

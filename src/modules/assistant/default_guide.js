@@ -1,0 +1,127 @@
+// The built-in guide of the mascot. After a change, run `npm run guide` to write static/assistant_guide.json again.
+// Only describe what really works on the page, and name every button exactly as the page does. **text** is shown in bold
+const web = (path, match_type, role, intro, tips) => ({ platform: 'web', path, match_type, role, intro, tips })
+
+const defaultGuide = [
+    web('/', 'exact', 'default', "Welcome to Kumande! It's a diary for your meals, calories, food budget, and weekly plan. I'm Kuma, and I can explain every page to you.", [
+        "Press **Sign in** to open your own diary.",
+        "Press **See the features** to read what you can do here.",
+        "Press **Telegram bot** at the bottom to open our bot."
+    ]),
+    web('/', 'exact', 'user', "Welcome back! You're already signed in, so your diary is one tap away.", [
+        "Press **Open dashboard** to see your day.",
+        "Press **See the features** to read what you can do here.",
+        "Press **Telegram bot** at the bottom to open our bot."
+    ]),
+    web('/login', 'exact', 'default', "This is the door to your food diary. You can use your email or your username.", [
+        "Fill in **Email or Username** and **Password**, then press **Sign In** or the Enter key.",
+        "Something wrong? Read the message that shows up. It tells you what to fix.",
+        "Press the **Kumande** logo to go back to the first page."
+    ]),
+    web('/dashboard', 'exact', 'default', "Here's your day at a glance: what you ate, what you spent, and what's planned next.", [
+        "Press **Add consume** when you eat or drink something.",
+        "Look at **Today Calories** to see how close you are to your target. Press it to open your history.",
+        "Switch the week chart between **Calories** and **Spending**, and use the arrows to see older weeks.",
+        "Tap a day in that chart to compare it with the week before.",
+        "Pick a day in **Meal schedule** to see its plan, or press **Edit** to change it.",
+        "Press the budget card to see your monthly budgets."
+    ]),
+    web('/history', 'exact', 'default', "Everything you ate and drank is here, sorted by day.", [
+        "Press a meal to see all of its details.",
+        "Use **Order By Date** to put the newest or the oldest first.",
+        "Use **Filter By Favorite** and **Filter By Type** to see fewer meals.",
+        "Drag the ends of **Calorie** to only see meals in that range.",
+        "Raise **Limit Per Page** to see up to 100 meals at once.",
+        "Press **Add Consume** to write down a new one."
+    ]),
+    web('/add_consume', 'exact', 'default', "Had something to eat or drink? Tell me about it here, and I'll keep it in your history.", [
+        "Type the **Name** first. If you had it before, pick it from the list and I fill in the rest.",
+        "Picked the wrong one? Press **Start over**.",
+        "Add a photo if you like. It can be a JPG or PNG under 7 MB.",
+        "Check **Consume at**. The time decides if it counts as breakfast, lunch, or dinner.",
+        "Choose **Free** or **Gift** as the **Method** when you didn't pay. You don't need a price then.",
+        "Press the save button at the bottom when you're done."
+    ]),
+    web('/consume', 'prefix', 'default', "This page is all about one meal: where it came from, what it cost, and when it's planned.", [
+        "Press **Toggle Edit** to change the name, calorie, tags, and more. Press **Save Changes** when you're done.",
+        "Press the pencil in the **Payment** table to change or delete a payment.",
+        "Press **Preview Doc** to get this meal as a document.",
+        "Press **See On Maps** to find the place. You only see it when the meal has a location.",
+        "Scroll down to find similar meals."
+    ]),
+    web('/document/consume', 'prefix', 'default', "Here's your meal as a document, ready to keep or print.", [
+        "Use the buttons on top of the preview to download or print it.",
+        "Press **Back** to return to the meal."
+    ]),
+    web('/document/payment', 'prefix', 'default', "Here are all food payments of one month in a document.", [
+        "Use the buttons on top of the preview to download or print it.",
+        "Press **Back** to return to your budgets."
+    ]),
+    web('/list', 'exact', 'default', "Lists keep meals that belong together, so you can compare their calories and price.", [
+        "Press a list to open it.",
+        "Change **List Name** or **Description**, then press **Save Changes**.",
+        "Look at **Statistic Calorie** and **Statistic Price** to see which meal weighs the most.",
+        "Check **Comparison to All Consume** to see if the list is lighter or cheaper than your usual meals.",
+        "Press **Delete List** to remove it. You get asked first."
+    ]),
+    web('/budget', 'exact', 'default', "Set a food budget for each month, and see how much is left.", [
+        "Press **Add Budget**, pick the **Year** and **Month**, type the amount, then press **Save Budget**.",
+        "Look at the ring to see what's left. **Overload!** means you spent more than planned.",
+        "Press a month to see every payment in it.",
+        "Press **Preview Doc** in that window to get the payments as a document.",
+        "Press **Delete Budget** there to remove the limit of that month."
+    ]),
+    web('/schedule', 'exact', 'default', "Plan breakfast, lunch, and dinner for the whole week. The calendar below shows what you really had.", [
+        "Tap a cell in the table to plan that meal.",
+        "Set the **Time**, pick something from **Available Consume**, then press **Create Schedule**.",
+        "Check **Total Calorie** and **Total Price** before you save.",
+        "Tap a meal under **Assigned Consume** to take it off the plan.",
+        "Use **Select Context** to show spending, calories, or all meals in the calendar."
+    ]),
+    web('/stats', 'exact', 'default', "Charts that show your eating habits. Pick a topic, and I draw it.", [
+        "Open **Select Context** to choose a topic.",
+        "Choose **Consume** to see your usual types, places, and main ingredients.",
+        "Choose **Spending** or **Budget** to see this year, month by month.",
+        "Choose **Health** to see your calories for each day of this month."
+    ]),
+    web('/tag', 'exact', 'default', "Tags are small labels for your meals, like \"spicy\" or \"office\". Here you can see how often you use them.", [
+        "Press **Add New Tag**, type a **Tag Name**, then press **Add New Tag** again to save it.",
+        "Press the chart button on a tag to see what it cost you and how many calories it holds."
+    ]),
+    web('/maps', 'exact', 'default', "This map shows cafes and restaurants pinned with PinMarker. Good for finding your next meal!", [
+        "Drag the map to look around.",
+        "Zoom in when the names are too close to each other."
+    ]),
+    web('/profile', 'exact', 'default', "This is you! Your account, and a short summary of your food and health data.", [
+        "Change your data under **My Data**, then press **Save Changes**.",
+        "Press **Multi Login** to get a QR code. Send it to @KumandeBot on Telegram to connect your account."
+    ]),
+    web('/medstory/mybody', 'exact', 'default', "Your latest body data, and how your meals relate to it. It's only a guide, so bring your results to a doctor.", [
+        "Read the label on each card to see if a number is low, normal, or high.",
+        "Press **See History** to see your older results.",
+        "Press **Add New Test** there to add your blood pressure, glucose, gout, and cholesterol.",
+        "Press **Add New Data** there to add your weight, height, and daily calorie target.",
+        "Scroll to **What You Ate** to see which meals to watch."
+    ]),
+    web('/medstory/allergic', 'exact', 'default', "Tell me what you can't eat, and I check the name of every meal for it.", [
+        "Press the big card on top, type the **Allergic Name**, then press **Save Changes**.",
+        "Look for the warning sign. It marks an allergic we found in your meals, with the meal names below it.",
+        "Press an allergic to change it, or press **Delete Allergic** to remove it."
+    ]),
+    web('/medstory/reminder', 'exact', 'default', "Reminders help you remember the healthy things, like a yearly check.", [
+        "Tap a reminder to turn it on or off.",
+        "Press **Make your Reminder** to create your own.",
+        "Pick how often under **Type**, choose the date, then press **Add Context**. You can add up to 10.",
+        "Use **Attachment** to add a location, a link, or an image.",
+        "Press **Save** to finish."
+    ]),
+    web('/medstory/haid', 'exact', 'default', "Keep track of your haid, see which phase you're in, and get tips for it. The dates are estimates, so don't use them as birth control.", [
+        "Press **Add haid** and fill in the **First day**. Leave the **Last day** empty if it's still going.",
+        "Press **Haid ended** on the day it stops.",
+        "Pick a phase to read what to eat and do in it.",
+        "Tap a past day in the calendar to add a haid, or tap a haid to change it.",
+        "Your phases are set by themselves. Choose **Set myself** in the form to change the days."
+    ])
+]
+
+export default defaultGuide
