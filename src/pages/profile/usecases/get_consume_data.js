@@ -1,60 +1,24 @@
 import React from 'react'
-import { useState, useEffect } from "react"
+import ComponentDonut from '../../../molecules/donut'
 import ComponentProfileSummaryInfo from '../../../organisms/container_profile_summary'
+import useCachedData from '../../../modules/storages/use_cached_data'
 
-// Component
-import { getCleanTitleFromCtx } from '../../../modules/helpers/converter'
-
-// Modules
-import { getLocal, storeLocal } from '../../../modules/storages/local'
-import ComponentAlertBox from '../../../molecules/alert_box'
-import ComponentLoading from '../../../atoms/loading'
+const colors = { Food: 'var(--primaryColor)', Drink: 'var(--dangerBG)', Snack: 'var(--primaryLightBG)' }
 
 export default function GetConsumeData({ctx}) {
     //Initial variable
-    const [error, setError] = useState(null)
-    const [isLoaded, setIsLoaded] = useState(false)
-    const [item, setItem] = useState([])
-    const token = getLocal("token_key")
+    const { status, data, reload } = useCachedData('/consume/total/bytype', ctx)
+    const rows = (data ?? []).map(dt => ({ label: dt.context, value: Number(dt.total), color: colors[dt.context] ?? 'var(--placeholderColor)' }))
+    const total = rows.reduce((sum, dt) => sum + dt.value, 0)
 
-    useEffect(() => {
-        fetch(`${process.env.GATSBY_API_URL}/api/v1/consume/total/bytype`, {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
-        })
-        .then(res => res.json())
-            .then(
-            (result) => {
-                setIsLoaded(true)
-                setItem(result.data)
-                const item = result.data
-                storeLocal(ctx + "_sess",JSON.stringify(item))             
-            },
-            (error) => {
-                if(getLocal(ctx + "_sess") !== null){
-                    setIsLoaded(true)
-                    setItem(JSON.parse(getLocal(ctx + "_sess")))
-                } else {
-                    setIsLoaded(true)
-                    setError(error)
-                }
-            }
-        )
-    },[ctx,token])
-
-    if (error) {
-        return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
-    } else if (!isLoaded) {
-        return (
-            <ComponentLoading type="summary"/>
-        )
-    } else {
-        return (
-            <div> 
-                <ComponentProfileSummaryInfo items={item} builder={null} urlImg={'/icons/ConsumeData.png'} title="Consume Total"/>
-            </div>
-        )
-    }
+    return (
+        <ComponentProfileSummaryInfo title="Consume Total" url="/history" url_name="See History" urlImg='/icons/ConsumeData.png' status={status} onretry={reload}
+            empty={total === 0 && 'No consume yet. Your meals are counted here by type.'} stats={rows.map(dt => ({ ...dt, value: dt.value.toLocaleString() }))}
+            media={
+                <ComponentDonut slices={rows.map(dt => ({ value: dt.value, color: dt.color, title: `${dt.label}, ${dt.value}` }))} label={`${total} consumes by type`}>
+                    <b>{total.toLocaleString()}</b>
+                    <small>total</small>
+                </ComponentDonut>
+            }/>
+    )
 }
-  

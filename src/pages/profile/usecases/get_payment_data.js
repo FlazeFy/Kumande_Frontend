@@ -1,73 +1,23 @@
 import React from 'react'
-import { useState, useEffect } from "react"
 import ComponentProfileSummaryInfo from '../../../organisms/container_profile_summary'
+import { getSingleData } from '../../../modules/helpers/converter'
+import useCachedData from '../../../modules/storages/use_cached_data'
 
-// Component
-import { getCleanTitleFromCtx, getSingleData } from '../../../modules/helpers/converter'
-
-// Modules
-import { getLocal, storeLocal } from '../../../modules/storages/local'
-import ComponentAlertBox from '../../../molecules/alert_box'
-import ComponentLoading from '../../../atoms/loading'
+const showPrice = (val) => `Rp. ${Math.round(val).toLocaleString()}`
 
 export default function GetPaymentData({ctx}) {
     //Initial variable
-    const [error, setError] = useState(null)
-    const [isLoaded, setIsLoaded] = useState(false)
-    const [item, setItem] = useState([])
-    const token = getLocal("token_key")
+    const { status, data, reload } = useCachedData('/count/payment', ctx)
+    const item = getSingleData(data)
+    const total_days = Number(item?.total_days ?? 0)
+    const total_payment = Number(item?.total_payment ?? 0)
 
-    const builder = [
-        {
-            "column_name":"Total Days",
-            "object_name":"total_days",
-            "extra_desc":null
-        },
-        {
-            "column_name":"Total Payment",
-            "object_name":"total_payment",
-            "extra_desc":null
-        }
-    ]
-
-    useEffect(() => {
-        fetch(`${process.env.GATSBY_API_URL}/api/v1/count/payment`, {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
-        })
-        .then(res => res.json())
-            .then(
-            (result) => {
-                setIsLoaded(true)
-                const item = [getSingleData(result.data)].filter(Boolean)
-                setItem(item)
-                storeLocal(ctx + "_sess",JSON.stringify(item))             
-            },
-            (error) => {
-                if(getLocal(ctx + "_sess") !== null){
-                    setIsLoaded(true)
-                    setItem(JSON.parse(getLocal(ctx + "_sess")))
-                } else {
-                    setIsLoaded(true)
-                    setError(error)
-                }
-            }
-        )
-    },[ctx,token])
-
-    if (error) {
-        return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
-    } else if (!isLoaded) {
-        return (
-            <ComponentLoading type="summary"/>
-        )
-    } else {
-        return (
-            <div> 
-                <ComponentProfileSummaryInfo items={item} builder={builder} urlImg={'/icons/BudgetData.png'} title="Spending Info"/>
-            </div>
-        )
-    }
+    return (
+        <ComponentProfileSummaryInfo title="Spending Info" url="/budget" url_name="See Budget" urlImg='/icons/BudgetData.png' status={status} onretry={reload}
+            empty={total_days === 0 && 'No payment yet. Add a price to a consume to see your spending.'} stats={[
+                { label: 'Total Payment', value: showPrice(total_payment) },
+                { label: 'Total Days', value: total_days.toLocaleString() },
+                { label: 'Average / Day', value: showPrice(total_payment / total_days) }
+            ]}/>
+    )
 }
-  

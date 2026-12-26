@@ -1,104 +1,134 @@
 "use client"
-import React, { useCallback, useRef } from 'react'
+import React, { useEffect, useState } from 'react'
 import { getLocal } from '../../../modules/storages/local'
-import { useState, useEffect } from "react"
-import GetListStarted from './get_list_started'
-import ManageList from './manage_list'
-import ComponentContainerTag from '../../../molecules/container_tag'
-import ComponentContainerConsumeList from '../../../organisms/container_consume_list'
-import ComponentContainerDescription from '../../../molecules/container_description'
-import ComponentTextProps from '../../../molecules/text_props'
-import ComponentAlertBox from '../../../molecules/alert_box'
-import { getCleanTitleFromCtx } from '../../../modules/helpers/converter'
+import { convertDatetime } from '../../../modules/helpers/converter'
+import { getMealSlices, getSum } from '../../../modules/helpers/meal_slices'
+import { fetchData } from '../../../modules/body/fetch_data'
+import ComponentDonut from '../../../molecules/donut'
 import ComponentLoading from '../../../atoms/loading'
+import GetListStarted from './get_list_started'
 
-export default function GetListDashboard({ctx}) {
+// The API answers with its own page size
+const page_limit = 20
+const max_slice = 4
+
+const getAverage = (rows) => rows.length > 0 ? Math.round(getSum(rows) / rows.length).toLocaleString() : null
+
+export default function GetListDashboard() {
     //Initial variable
-    const [error, setError] = useState(null)
-    const [isLoaded, setIsLoaded] = useState(false)
+    const [error, setError] = useState(false)
     const [items, setItems] = useState(null)
+    const [page, setPage] = useState(1)
+    const [maxPage, setMaxPage] = useState(1)
+    const [attempt, setAttempt] = useState(0)
     const token = getLocal("token_key")
-    const [listData, setListData] = useState(null)
-
-    // Ref
-    const listDataRef = useRef(null)
-
-    const handleListData = (id) => {
-        setListData(id)
-    }
-    
-    const fetchData = useCallback(() => {
-        fetch(`${process.env.GATSBY_API_URL}/api/v1/list/limit/20/order/desc`, {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
-        })
-        .then(res => {
-            return res.json().then(result => ({status:res.status, result:result}))
-        }).then(({status, result}) => {
-            setIsLoaded(true)
-
-            if(status === 200){
-                setItems(result.data.data) 
-            } else {
-                setItems(null)
-            }
-        }).catch(error=> {
-            if(getLocal(ctx + "_sess") !== null){
-                setIsLoaded(true)
-                setItems(JSON.parse(getLocal(ctx + "_sess")))
-            } else {
-                setIsLoaded(true)
-                setError(error)
-            }
-        })
-    }, [token,ctx])
 
     useEffect(() => {
-        fetchData()
-    },[fetchData])
+        // The answer of a page that is no longer open must not replace this one
+        let is_active = true
+        setError(false)
 
-    if (error) {
-        return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
-    } else if (!isLoaded) {
+        fetchData(`/list/limit/${page_limit}/order/desc?page=${page}`, token)
+            .then(result => {
+                if(!is_active) return
+                setItems(result?.data ?? [])
+                setMaxPage(result?.last_page ?? 1)
+            })
+            .catch(() => is_active && setError(true))
+
+        return () => {
+            is_active = false
+        }
+    }, [page, attempt, token])
+
+    const handlePage = (val) => {
+        setItems(null)
+        setPage(val)
+    }
+
+    const getCard = (dt) => {
+        const meals = dt.consume ?? []
+        const calories = meals.map(row => ({ name: row.consume_name, value: Number(row.calorie) || 0 })).filter(row => row.value > 0)
+        // A meal without a payment has no price, so it doesn't pull the average down
+        const prices = meals.map(row => ({ value: Number(row.average_price) || 0 })).filter(row => row.value > 0)
+        const total = getSum(calories)
+        const avg_price = getAverage(prices)
+
         return (
-            <ComponentLoading type="lists"/>
-        )
-    } else {
-        return (
-            <div className='row g-3'>
+            <article className='card-box list-card' key={dt.id}>
+                <div>
+                    <h2 className='card-title'><a className='stretched-link' href={`/list/${dt.id}`}>{dt.list_name}</a></h2>
+                    <p className='card-caption'>{meals.length === 0 ? 'No meal yet' : `${meals.length} meal${meals.length > 1 ? 's' : ''}`}, created at {convertDatetime(dt.created_at, 'calendar').slice(0, 10)}</p>
+                    {dt.list_desc && <p className='list-desc' title={dt.list_desc}>{dt.list_desc}</p>}
+                </div>
+                <div className='list-share'>
+                    <ComponentDonut slices={getMealSlices(calories, max_slice).map(slice => ({ ...slice, title: `${slice.name}, ${slice.value.toLocaleString()} Cal` }))} label={`Total ${total.toLocaleString()} Cal`}>
+                        <b>{total.toLocaleString()}</b>
+                        <small>Cal</small>
+                    </ComponentDonut>
+                    {
+                        calories.length > 0 ?
+                            <ul className='chart-legend'>
+                                {
+                                    getMealSlices(calories, max_slice).map((slice, idx) => (
+                                        <li key={idx}>
+                                            <i style={{background: slice.color}}/>
+                                            <span title={slice.name}>{slice.name}</span>
+                                            <b>{slice.value.toLocaleString()}</b>
+                                        </li>
+                                    ))
+                                }
+                            </ul>
+                        :
+                            <p className='mb-0'>{meals.length === 0 ? 'Open the list to add your first meal.' : 'No calorie in these meals yet.'}</p>
+                    }
+                </div>
                 {
-                    items != null ?
-                        <>
-                            {
-                                items.map((dt, idx) => {
-                                    return(
-                                        <div className='col-lg-6' key={`list_dashboard_${idx}`}>
-                                            <button className='btn container p-3 text-start h-100' data-bs-toggle="modal" data-bs-target={"#listConsumeModal"} onClick={(e) => handleListData(dt.id)}>
-                                                <div className='row'>
-                                                    <div className='col'>
-                                                        <ComponentTextProps props_type="created at" props_title={dt.list_name} props_content={dt.created_at}/>
-                                                    </div>
-                                                    <div className='col'>
-                                                        <ComponentContainerDescription container_title="Description" container_body={dt.list_desc}/>
-                                                    </div>
-                                                </div>
-                                                <div className='mt-4'/>
-                                                <ComponentContainerTag container_title="Tags" list_tag={dt.list_tag}/>
-                                                <div className='mt-4'/>
-                                                <ComponentContainerConsumeList container_title="List Consume" list_consume={dt.consume}/>
-                                            </button>
-                                        </div>
-                                    )
-                                })
-                            }
-                        </>
-                    : 
-                        <GetListStarted ctx="list_started"/>
+                    dt.list_tag?.length > 0 &&
+                        <div className='list-tags'>
+                            {dt.list_tag.map(tag => <span className='level-chip' key={tag.slug_name}>#{tag.tag_name}</span>)}
+                        </div>
                 }
-                {items && <ManageList id={listData} ref={listDataRef} fetchData={fetchData}/>}
-            </div>
+                {
+                    meals.length > 0 &&
+                        <dl className='list-average'>
+                            <div>
+                                <dt>Average calorie</dt>
+                                <dd>{calories.length > 0 ? `${getAverage(calories)} Cal` : 'None'}</dd>
+                            </div>
+                            <div>
+                                <dt>Average price</dt>
+                                <dd>{avg_price ? `Rp. ${avg_price}` : 'No price'}</dd>
+                            </div>
+                        </dl>
+                }
+            </article>
         )
     }
+
+    if(error){
+        return <p className='smart-notice' role='alert'>We couldn't load your lists. <button type='button' className='btn btn-link p-0 align-baseline' onClick={() => setAttempt(attempt + 1)}>Try again</button></p>
+    }
+    if(!items){
+        return <ComponentLoading type="lists"/>
+    }
+    if(items.length === 0 && page === 1){
+        return <GetListStarted/>
+    }
+
+    return (
+        <>
+            <div className='list-grid'>{items.map(getCard)}</div>
+            {
+                maxPage > 1 &&
+                    <nav className='mt-4' aria-label='List pages'>
+                        {
+                            Array.from({ length: maxPage }, (_, i) => (
+                                <button type='button' key={`page_${i}`} onClick={() => handlePage(i + 1)} aria-current={page === i + 1 ? 'page' : undefined} className={page === i + 1 ? 'btn btn-page active' : 'btn btn-page'}>{i + 1}</button>
+                            ))
+                        }
+                    </nav>
+            }
+        </>
+    )
 }
-  

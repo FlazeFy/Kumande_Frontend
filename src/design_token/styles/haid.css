@@ -4,19 +4,14 @@
 .is-ovulation { --phaseColor: var(--primaryColor); --phaseSoftBG: var(--primarySoftBG); --phaseMistBG: var(--primaryMistBG); }
 .is-luteal { --phaseColor: var(--warningBG); --phaseSoftBG: var(--warningSoftBG); --phaseMistBG: var(--warningMistBG); }
 
-.haid-grid {
+/* One section per row. The phase of today is in the right column, above Ask SmartDoc */
+.haid-stack {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--gap);
-}
-@media (min-width: 992px) {
-    .haid-now.card-box { position: sticky; top: 96px; align-self: start; height: auto; }
-    .haid-grid > :nth-last-child(2) { grid-column: 2; order: 2; }
-    .haid-grid > :nth-last-child(1) { grid-column: 1; order: 1; }
 }
 .haid-notice {
     display: flex;
-    grid-column: 1 / -1;
     align-items: center;
     gap: 12px;
     margin: 0;
@@ -44,20 +39,33 @@
 }
 
 /* Now */
-.haid-now {
+.haid-now.card-box {
     display: grid;
-    align-content: space-between;
-    justify-items: center;
-    gap: 18px;
-    text-align: center;
+    gap: 14px;
+    height: auto;
 }
 .haid-now p {
     margin: 0;
 }
+.haid-now h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--blackColor);
+}
+.haid-now-body {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+.haid-now-body > div:last-child {
+    flex: 1;
+    min-width: 0;
+}
 .phase-ring {
     position: relative;
-    width: 100%;
-    max-width: 260px;
+    width: 128px;
+    flex-shrink: 0;
 }
 .phase-ring svg {
     display: block;
@@ -81,40 +89,55 @@
     inset: 0;
     display: grid;
     place-content: center;
-    gap: 2px;
+    justify-items: center;
+    font-size: var(--textSM);
+    line-height: 1.25;
 }
 .phase-ring-text b {
     font-size: 24px;
     font-weight: 600;
     letter-spacing: -0.02em;
+    line-height: 1.1;
     color: var(--blackColor);
 }
 .haid-action {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
     gap: 8px;
+}
+.haid-action .btn {
+    flex: 1 1 auto;
+}
+.haid-action .btn-light {
+    background: var(--primaryMistBG) !important;
 }
 .haid-stats {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: 100%;
-    padding: 14px 6px;
-    border-radius: 22px;
-    background: var(--canvasBG);
-}
-.haid-stats > div {
-    display: grid;
-    gap: 2px;
+    gap: 4px;
+    margin: 10px 0 0;
     font-size: var(--textSM);
 }
-.haid-stats > div + div {
-    border-left: 1.5px solid var(--lineStrongColor);
+.haid-stats > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
 }
-.haid-stats b {
-    font-size: var(--textXMD);
+.haid-stats dt {
+    font-weight: 400;
+}
+.haid-stats dd {
+    margin: 0;
     font-weight: 600;
+    text-align: right;
     color: var(--blackColor);
+}
+@media (min-width: 768px) and (max-width: 1199.98px) {
+    .haid-now .haid-stats {
+        max-width: 320px;
+    }
+    .haid-action .btn {
+        flex: 0 0 auto;
+    }
 }
 
 /* Recommendation */
@@ -198,9 +221,6 @@
 }
 
 /* Body info next to the phase */
-.cycle-body {
-    grid-column: 1 / -1;
-}
 .cycle-body > .card-caption {
     margin-bottom: 14px;
 }
@@ -439,11 +459,6 @@ button.haid-day:hover {
     border-radius: 16px;
     background: var(--dangerMistBG);
     color: var(--dangerInkColor);
-}
-@media (max-width: 991.98px) {
-    .haid-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
 }
 @media (max-width: 575.98px) {
     .phase-advice {

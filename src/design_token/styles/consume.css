@@ -1,0 +1,212 @@
+/* Consume detail page */
+.consume-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--gap);
+}
+.consume-main, .consume-side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap);
+}
+.consume-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+}
+.consume-summary {
+    display: grid;
+    gap: 18px;
+}
+.consume-summary h3 {
+    font-size: var(--textXMD);
+}
+.consume-when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+}
+.consume-when .level-chip {
+    margin-left: auto;
+}
+.consume-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+}
+.consume-stats > div {
+    padding: 12px 16px;
+    border-radius: 18px;
+    background: var(--surfaceAltBG);
+}
+.consume-stats dt {
+    font-size: var(--textSM);
+    font-weight: 400;
+}
+.consume-stats dd {
+    margin: 0;
+    color: var(--blackColor);
+    font-size: 17px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.consume-summary .consume-comment-holder {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.consume-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+}
+.consume-rows {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.consume-pair .card-title {
+    margin-bottom: 14px;
+}
+.consume-pair .card-head {
+    margin-bottom: 14px;
+}
+.consume-pair .card-head .card-title {
+    margin: 0;
+}
+.consume-rows li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 64px;
+    padding: 10px 10px 10px 16px;
+    border-radius: 18px;
+    background: var(--surfaceAltBG);
+}
+.consume-rows li > div {
+    min-width: 0;
+}
+.consume-rows li > b {
+    padding-right: 8px;
+    white-space: nowrap;
+}
+.consume-rows b {
+    color: var(--blackColor);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.consume-empty {
+    margin: 0;
+}
+.consume-side .card-title {
+    margin-bottom: 14px;
+    overflow-wrap: anywhere;
+}
+.consume-allergic {
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: var(--dangerMistBG);
+    color: var(--blackColor);
+}
+.consume-map {
+    overflow: hidden;
+    margin-bottom: 14px;
+    border-radius: 20px;
+    background: var(--canvasBG);
+}
+.consume-similar {
+    display: grid;
+    gap: 16px;
+    margin-top: var(--gap);
+}
+.consume-similar > .btn {
+    justify-self: start;
+}
+.tag-count {
+    margin-left: 4px;
+    font-size: var(--textSM);
+    font-weight: 400;
+}
+.similar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 10px;
+}
+.similar-grid .consume-box.is-mini {
+    margin: 0;
+}
+
+/* Photos of a consume */
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+}
+.gallery-tile {
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    border-radius: 18px;
+    background: var(--surfaceAltBG);
+}
+.gallery-tile img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    transition: transform 0.25s;
+}
+.gallery-tile:hover img {
+    transform: scale(1.04);
+}
+.gallery-form {
+    display: grid;
+    gap: var(--spaceMD);
+}
+.gallery-form .photo-drop {
+    aspect-ratio: auto;
+    height: 240px;
+}
+
+@media (max-width: 991.98px) {
+    /* One column. The body check follows the summary, so it is not below the photos */
+    .consume-page {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .consume-main, .consume-side {
+        display: contents;
+    }
+    .consume-main > :first-child {
+        order: -2;
+    }
+    .consume-side > :first-child {
+        order: -1;
+    }
+}
+@media (max-width: 767.98px) {
+    .consume-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 575.98px) {
+    .consume-pair {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* .btn-light is white, like the panels here */
+.consume-rows .btn-light, .consume-similar > .btn-light {
+    background: var(--primaryMistBG) !important;
+}
+.consume-rows .btn-light {
+    flex-shrink: 0;
+    width: 44px;
+    padding: 0;
+}

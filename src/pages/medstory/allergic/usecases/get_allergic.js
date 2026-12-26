@@ -13,7 +13,7 @@ import ComponentTextIcon from '../../../../atoms/text_icon'
 import ComponentAlertBox from '../../../../molecules/alert_box'
 import ComponentLoading from '../../../../atoms/loading'
 
-export default function GetAllergic({ctx}) {
+export default function GetAllergic({ctx, onchange}) {
     //Initial variable
     const [error, setError] = useState(null)
     const [isLoaded, setIsLoaded] = useState(false)
@@ -63,6 +63,11 @@ export default function GetAllergic({ctx}) {
         fetchAllergic()
     }, [fetchAllergic]);
 
+    const handleChange = () => {
+        fetchAllergic()
+        onchange()
+    }
+
     const openEditAllergicModal = (dt) => {
         setAllergicName(dt.allergic_context)
         setAllergicDesc(dt.allergic_desc)
@@ -86,7 +91,7 @@ export default function GetAllergic({ctx}) {
             })
 
             if(response.status === 200){
-                fetchAllergic()
+                handleChange()
                 Swal.fire({
                     title: "Success!",
                     text: response.data.message,
@@ -132,7 +137,7 @@ export default function GetAllergic({ctx}) {
                     })
     
                     if (response.status === 200) {
-                        fetchAllergic()
+                        handleChange()
                         Swal.fire({
                             title: "success",
                             text: response.data.message,
@@ -190,7 +195,7 @@ export default function GetAllergic({ctx}) {
                 {itemsAllergic && <p className='card-caption'>Last Updated at {convertDatetime(itemsAllergic[0].created_at,'calendar')}</p>}
                 <div className='row g-3 mt-1'>
                     <div className='col-12'>
-                        <PostAllergic fetchAllergic={fetchAllergic} count={itemsAllergic ? itemsAllergic.length : 0} total_found={total_found_allergic}/>
+                        <PostAllergic fetchAllergic={handleChange} count={itemsAllergic ? itemsAllergic.length : 0} total_found={total_found_allergic}/>
                     </div>
                     {
                         itemsAllergic ?     

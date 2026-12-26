@@ -5,7 +5,8 @@ import { getWeekDay } from './plan_check.js'
 import { getSuspectText } from './report.js'
 
 // Change it when more is sent, or when it goes to someone else. Then every user is asked again
-export const consent_version = 1
+// The API has one version for each company : 1 is Anthropic, 2 is Google
+export const consent_version = 2
 export const max_question = 500
 export const max_history = 3
 const max_fact = 60

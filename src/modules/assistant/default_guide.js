@@ -43,11 +43,12 @@ const defaultGuide = [
         "Choose **Free** or **Gift** as the **Method** when you didn't pay. You don't need a price then."
     ]),
     web('/consume', 'prefix', 'default', "This page is all about one meal: where it came from, what it cost, and when it's planned.", [
-        "Press **Toggle Edit** to change the name, calorie, tags, and more. Press **Save Changes** when you're done.",
-        "Press the pencil in the **Payment** table to change or delete a payment.",
+        "Press **Edit** to change the name, calorie, tags, and more. Press **Save Changes** when you're done.",
+        "Read **For your body** to see if the main ingredient is safe for you, and why.",
+        "Press the pencil in **Payment** to change or delete a payment, and **Add Photo** to keep a picture.",
         "Press **Preview Doc** to get this meal as a document.",
         "Press **See On Maps** to find the place. You only see it when the meal has a location.",
-        "Scroll down to find similar meals."
+        "Scroll down to **Similar Consume**, and pick what should be the same: the ingredient, the place, or the month."
     ]),
     web('/document/consume', 'prefix', 'default', "Here's your meal as a document, ready to keep or print.", [
         "Use the buttons on top of the preview to download or print it.",
@@ -64,25 +65,31 @@ const defaultGuide = [
         "Press **Back** to return to SmartDoc."
     ]),
     web('/list', 'exact', 'default', "Lists keep meals that belong together, so you can compare their calories and price.", [
-        "Press a list to open it.",
+        "Press **Add List**, type a name, then press **Save List**. After that you can put meals in it.",
+        "The ring on a card shows how the calories are shared between its meals. Below it are the average calorie and price.",
+        "Press a card to open the list on its own page. There you can change it and see its numbers."
+    ]),
+    web('/list', 'prefix', 'default', "This page is all about one list: its meals, their calories, and their price.", [
+        "Press **Add Consume**, pick a meal, then press **Add**. The bin next to a meal takes it out of the list.",
         "Change **List Name** or **Description**, then press **Save Changes**.",
         "Look at **Statistic Calorie** and **Statistic Price** to see which meal weighs the most.",
         "Check **Comparison to All Consume** to see if the list is lighter or cheaper than your usual meals.",
-        "Press **Delete List** to remove it. You get asked first."
+        "Press **Delete List** to remove it. You get asked first, and the meals stay in your history.",
+        "Press **Back to Lists** to return."
     ]),
     web('/budget', 'exact', 'default', "Set a food budget for each month, and see how much is left.", [
         "Press **Add Budget**, pick the **Year** and **Month**, type the amount, then press **Save Budget**.",
-        "Look at the ring to see what's left. **Overload!** means you spent more than planned.",
-        "Press a month to see every payment in it.",
+        "The ring shows how much of the limit is used, and the text next to it what's left. **Overload!** means you spent more than planned.",
+        "Press a month to see what's left, what you spent, and every payment in it.",
         "Press **Preview Doc** in that window to get the payments as a document.",
         "Press **Delete Budget** there to remove the limit of that month."
     ]),
-    web('/schedule', 'exact', 'default', "Plan breakfast, lunch, and dinner for the whole week. The calendar below shows what you really had.", [
-        "Tap a cell in the table to plan that meal.",
+    web('/schedule', 'exact', 'default', "Plan breakfast, lunch, and dinner for the next 7 days. The calendar shows what you really had.", [
+        "Tap a **+** in **Weekly Schedule** to plan that meal, or tap a planned meal to change it.",
         "Set the **Time**, pick something from **Available Consume**, then press **Create Schedule**.",
         "Check **Total Calorie** and **Total Price** before you save.",
         "Tap a meal under **Assigned Consume** to take it off the plan.",
-        "Use **Select Context** to show spending, calories, or all meals in the calendar."
+        "Switch the calendar between **Calories**, **Spending**, and **Meals**. A darker day has more of it. Use the arrows to see older months."
     ]),
     web('/stats', 'exact', 'default', "Charts that show your eating habits. Pick a topic, and I draw it.", [
         "Open **Select Context** to choose a topic.",
@@ -104,35 +111,38 @@ const defaultGuide = [
     ]),
     web('/profile', 'exact', 'default', "This is you! Your account, and a short summary of your food and health data.", [
         "Change your data under **My Data**, then press **Save Changes**.",
-        "Press **Multi Login** to get a QR code. Send it to @KumandeBot on Telegram to connect your account."
+        "Press **Multi Login** to get a QR code. Send it to @KumandeBot on Telegram to connect your account. Don't share it with anybody else.",
+        "Look at **Consume Total**, **Spending Info**, and **Body Info** for a short summary. The link on each card opens the full page."
     ]),
     web('/medstory/mybody', 'exact', 'default', "Your latest body data, and how your meals relate to it. It's only a guide, so bring your results to a doctor.", [
         "Read the label on each card to see if a number is low, normal, or high. With a haid saved, it also shows your phase on that day.",
         "Press **Add New Test** to add your results, like blood pressure, glucose, or LDL. Fill in only what you have, and pick the day of the test.",
         "Press **See History** to see your older results. Press **Add New Data** there to add your weight, height, and daily calorie target.",
-        "Type a food under **Ingredients and Your Body** to see if it's safe for you, and why.",
-        "Look below it for the ingredients of your last meals, with the ones to avoid first.",
-        "Scroll to **What You Ate** to see which meals to watch."
+        "Type a food under **Ingredients and Your Body** to see if it's safe for you, and why. Below it are the ingredients of your last meals.",
+        "Scroll to **What You Ate** to see which meals to watch.",
+        "Ask what a number means in **Ask SmartDoc**. An AI answers there, so you choose first what you share."
     ]),
     web('/medstory/allergic', 'exact', 'default', "Tell me what you can't eat, and I check the name of every meal for it.", [
         "Press the big card on top, type the **Allergic Name**, then press **Save Changes**.",
         "Look for the warning sign. It marks an allergic we found in your meals, with the meal names below it.",
-        "Press an allergic to change it, or press **Delete Allergic** to remove it."
+        "Press an allergic to change it, or press **Delete Allergic** to remove it.",
+        "Ask about your findings in **Ask SmartDoc**. An AI answers there, so you choose first what you share."
     ]),
     web('/medstory/reminder', 'exact', 'default', "Reminders help you remember the healthy things, like a yearly check.", [
         "Tap a reminder to turn it on or off.",
         "Press **Make your Reminder** to create your own.",
         "Pick how often under **Type**, choose the date, then press **Add Context**. You can add up to 10.",
         "Use **Attachment** to add a location, a link, or an image.",
-        "Press **Save** to finish."
+        "Press **Save** to finish.",
+        "Ask about your findings in **Ask SmartDoc**. An AI answers there, so you choose first what you share."
     ]),
     web('/medstory/haid', 'exact', 'default', "Keep track of your haid, see which phase you're in, and get tips for it. The dates are estimates, so don't use them as birth control.", [
-        "Press **Add haid** and fill in the **First day**. Leave the **Last day** empty if it's still going.",
-        "Press **Haid ended** on the day it stops.",
+        "The ring shows the day and phase you're in. Press **Add haid** and fill in the **First day**. Leave the **Last day** empty if it's still going, and press **Haid ended** on the day it stops.",
         "Pick a phase to read what to eat and do in it. I leave out the food that doesn't fit your body info or allergies.",
         "Read **Your body in this phase** to see what to watch now, like low hemoglobin during your haid.",
         "Tap a past day in the calendar to add a haid, or tap a haid to change it. A dot is a day with a body test.",
-        "Your phases are set by themselves. Choose **Set myself** in the form to change the days."
+        "Your phases are set by themselves. Choose **Set myself** in the form to change the days.",
+        "Ask about your phase in **Ask SmartDoc**. An AI answers there, so you choose first what you share."
     ]),
     web('/medstory/smartdoc', 'exact', 'default', "SmartDoc puts your meals, body info, allergies, and haid together. It's only a guide, so see a doctor when something worries you.", [
         "Start with **What matters now**. It has the 3 most important things. Press **Doctor report** to take everything to your doctor.",

@@ -24,7 +24,7 @@ export default function ComponentContainerMaps(props) {
     return (
         <>
             {props.container_title && <ComponentText text_type="sub_heading" body={props.container_title}/>}
-            <div style={{ height: '400px', width: '100%'}}>
+            <div style={{ height: props.height ?? '400px', width: '100%'}}>
                 <GoogleMapReact 
                     bootstrapURLKeys={{ key: "AIzaSyDXu2ivsJ8Hj6Qg1punir1LR2kY9Q_MSq8" }}
                     defaultCenter={defaultProps.center}

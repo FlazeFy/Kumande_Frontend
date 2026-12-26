@@ -1,193 +1,103 @@
 "use client"
-import React from 'react'
-import { useState, useEffect } from "react"
+import React, { useEffect, useState } from 'react'
 import { getLocal } from '../../../../modules/storages/local'
-import Swal from 'sweetalert2'
-
-//Font awesome classicon
-import { getCleanTitleFromCtx, ucFirstWord } from '../../../../modules/helpers/converter'
+import { parseUTCDatetime } from '../../../../modules/helpers/converter'
 import { getMonthName } from '../../../../modules/helpers/generator'
-import ComponentTextMessageNoData from '../../../../atoms/text_message_no_data'
 import ComponentContainerConsume from '../../../../organisms/container_consume'
-import ComponentAlertBox from '../../../../molecules/alert_box'
 import ComponentLoading from '../../../../atoms/loading'
 
-export default function GetSimilarConsume({ctx, consume_from, consume_type, provide, main_ing, month, year, slug}) {
+const max_shown = 6
+
+const getMonth = (val) => {
+    const date = parseUTCDatetime(val)
+    return { month: date.getMonth() + 1, year: date.getFullYear() }
+}
+const isSame = (a, b) => Boolean(a) && Boolean(b) && String(a).toLowerCase() === String(b).toLowerCase()
+
+export default function GetSimilarConsume({item, consume_at}) {
     //Initial variable
-    ctx = `${ctx}`
-    const [error, setError] = useState(null)
-    const [isLoaded, setIsLoaded] = useState(false)
+    const [error, setError] = useState(false)
+    const [rows, setRows] = useState(null)
+    const [picked, setPicked] = useState(null)
+    const [isAll, setIsAll] = useState(false)
+    const [attempt, setAttempt] = useState(0)
     const token = getLocal("token_key")
 
-    const [itemsConsumeFrom, setItemsConsumeFrom] = useState([])
-    const [itemsConsumeType, setItemsConsumeType] = useState([])
-    const [itemsProvide, setItemsProvide] = useState([])
-    const [itemsMainIng, setItemsMainIng] = useState([])
-    const [itemsCreatedAt, setItemsCreatedAt] = useState([])
+    const { slug_name, consume_from, consume_type } = item
+    const { provide, main_ing } = item.consume_detail[0] ?? {}
+    const { month, year } = getMonth(consume_at)
 
     useEffect(() => {
+        // The answer from before a change must not replace the new one
+        let is_active = true
+        setError(false)
+
         fetch(`${process.env.GATSBY_API_URL}/api/v1/consume/by/context/all/all`, {
             method: 'POST',
             headers: {
+                Accept: 'application/json',
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({
-                limit: 7,
-                consume_from:consume_from,
-                consume_type:consume_type,
-                provide:provide,
-                main_ing:main_ing,
-                date:`${month}_${year}`, 
-            })
+            body: JSON.stringify({ consume_from, consume_type, provide, main_ing, date: `${month}_${year}` })
         })
-        .then(res => res.json())
-            .then(
-            (result) => {
-                setIsLoaded(true)
-                setError(null)
-                if(result.data != null){
-                    let item_consume_from = []
-                    let item_consume_type = []
-                    let item_provide = []
-                    let item_main_ing = []
-                    let item_created_at = []
-                    
-                    result.data.forEach(el => {
-                        const detail = [].concat(el.consume_detail)[0]
+        .then(res => res.json().then(result => {
+            if(!res.ok && res.status !== 404) throw new Error(`Similar consume answered ${res.status}`)
+            if(is_active) setRows((result.data ?? []).filter(dt => dt.slug_name !== slug_name))
+        }))
+        .catch(() => is_active && setError(true))
 
-                        if(el.consume_from === consume_from && item_consume_from.length < 6){
-                            item_consume_from.push(el)
-                        } else if(el.consume_type === consume_type && item_consume_type.length < 6){
-                            item_consume_type.push(el)
-                        } else if(detail.provide === provide && item_provide.length < 6){
-                            item_provide.push(el)
-                        } else if(detail.main_ing === main_ing && item_main_ing.length < 6){
-                            item_main_ing.push(el)
-                        } else if(item_created_at.length < 6){
-                            item_created_at.push(el)
-                        }
-                    });
+        return () => {
+            is_active = false
+        }
+    }, [slug_name, consume_from, consume_type, provide, main_ing, month, year, token, attempt])
 
-                    setItemsConsumeFrom(item_consume_from)
-                    setItemsConsumeType(item_consume_type)
-                    setItemsCreatedAt(item_created_at)
-                    setItemsMainIng(item_main_ing)
-                    setItemsProvide(item_provide)
-                }        
-            },
-            (error) => {
-                setError(true)
-                Swal.fire({
-                    icon: "error",
-                    title: "Oops...",
-                    text: "Something went wrong!",
-                })
-            }
-        )
-    },[consume_from, consume_type, main_ing, month, provide, token,year])
+    // From the closest match to the widest one. A meal can be in more than one
+    const isDetail = (dt, key, val) => [].concat(dt.consume_detail ?? []).some(row => isSame(row[key], val))
+    const groups = [
+        { key: 'main_ing', label: main_ing, title: 'Same main ingredient', check: dt => isDetail(dt, 'main_ing', main_ing) },
+        { key: 'provide', label: provide, title: 'Same place', check: dt => isDetail(dt, 'provide', provide) },
+        { key: 'from', label: consume_from, title: 'Same from', check: dt => dt.consume_from === consume_from },
+        { key: 'type', label: consume_type, title: 'Same type', check: dt => dt.consume_type === consume_type },
+        { key: 'month', label: `${getMonthName(month - 1)} ${year}`, title: 'Same month', check: dt => {
+            const date = dt.consume_at && getMonth(dt.consume_at)
+            return Boolean(date) && date.month === month && date.year === year
+        }}
+    ].map(dt => ({ ...dt, items: (rows ?? []).filter(dt.check) })).filter(dt => dt.items.length > 0)
+    const active = groups.find(dt => dt.key === picked) ?? groups[0]
 
-    if (error) {
-        return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
-    } else if (!isLoaded) {
+    const getBody = () => {
+        if(error) return <p className='smart-notice' role='alert'>We couldn't load similar meals. <button type='button' className='btn btn-link p-0 align-baseline' onClick={() => setAttempt(attempt + 1)}>Try again</button></p>
+        if(!rows) return <ComponentLoading type="picks"/>
+        if(!active) return <p className='consume-empty'>Nothing similar yet. It fills up when you add more meals.</p>
+
         return (
-            <ComponentLoading type="similar"/>
-        )
-    } else {
-        return (
-            <div className='container p-3 mt-3'>
-                <h5>Similar Consume From <span className='btn btn-primary rounded-pill py-1 ms-1' style={{fontSize:"var(--textMD)"}}>{ucFirstWord(consume_from)}</span></h5>
-                <div className='row'>
+            <>
+                <div className='tag-picker' role='group' aria-label='What is similar'>
                     {
-                        itemsConsumeFrom.length > 0 ?
-                            itemsConsumeFrom.map((elmt, idx)=>{
-                                if(elmt.slug_name !== slug){
-                                    return (
-                                        <div className='col-lg-4 col-md-6 col-sm-12' key={idx}>
-                                            <ComponentContainerConsume type="mini" items={elmt} func={(e)=> window.location.href ='/consume/'+elmt.slug_name}/>
-                                        </div>
-                                    )
-                                }
-                                return null
-                            })
-                        :
-                            <ComponentTextMessageNoData is_with_image={false}  message="No Data Found"/>
+                        groups.map(dt => (
+                            <button type='button' key={dt.key} title={dt.title} aria-pressed={dt.key === active.key} onClick={() => {
+                                setPicked(dt.key)
+                                setIsAll(false)
+                            }}>{dt.label} <span className='tag-count'>{dt.items.length}</span></button>
+                        ))
                     }
                 </div>
-                <h5 className='mt-4'>Similar Consume Type <span className='btn btn-primary rounded-pill py-1 ms-1' style={{fontSize:"var(--textMD)"}}>{ucFirstWord(consume_type)}</span></h5>
-                <div className='row'>
-                    {
-                        itemsConsumeType.length > 0 ?
-                            itemsConsumeType.map((elmt, idx)=>{
-                                if(elmt.slug_name !== slug){
-                                    return (
-                                        <div className='col-lg-4 col-md-6 col-sm-12' key={idx}>
-                                            <ComponentContainerConsume type="mini" items={elmt} func={(e)=> window.location.href ='/consume/'+elmt.slug_name}/>
-                                        </div>
-                                    )
-                                }
-                                return null
-                            })
-                        :
-                            <ComponentTextMessageNoData is_with_image={false}  message="No Data Found"/>
-                    }
+                <div className='similar-grid'>
+                    {(isAll ? active.items : active.items.slice(0, max_shown)).map(dt => <ComponentContainerConsume type="mini" items={dt} key={dt.slug_name}/>)}
                 </div>
-                <h5 className='mt-4'>Similar Provide <span className='btn btn-primary rounded-pill py-1 ms-1' style={{fontSize:"var(--textMD)"}}>{ucFirstWord(provide)}</span></h5>
-                <div className='row'>
-                    {
-                        itemsProvide.length > 0 ?
-                            itemsProvide.map((elmt, idx)=>{
-                                if(elmt.slug_name !== slug){
-                                    return (
-                                        <div className='col-lg-4 col-md-6 col-sm-12' key={idx}>
-                                            <ComponentContainerConsume type="mini" items={elmt} func={(e)=> window.location.href ='/consume/'+elmt.slug_name}/>
-                                        </div>
-                                    )
-                                }
-                                return null
-                            })
-                        :
-                            <ComponentTextMessageNoData is_with_image={false}  message="No Data Found"/>
-                    }
-                </div>
-                <h5 className='mt-4'>Similar Main Ingredient <span className='btn btn-primary rounded-pill py-1 ms-1' style={{fontSize:"var(--textMD)"}}>{ucFirstWord(main_ing)}</span></h5>
-                <div className='row'>
-                    {
-                        itemsMainIng.length > 0 ?
-                            itemsMainIng.map((elmt, idx)=>{
-                                if(elmt.slug_name !== slug){
-                                    return (
-                                        <div className='col-lg-4 col-md-6 col-sm-12' key={idx}>
-                                            <ComponentContainerConsume type="mini" items={elmt} func={(e)=> window.location.href ='/consume/'+elmt.slug_name}/>
-                                        </div>
-                                    )
-                                }
-                                return null
-                            })
-                        :
-                            <ComponentTextMessageNoData is_with_image={false}  message="No Data Found"/>
-                    }
-                </div>
-                <h5 className='mt-4'>Similar Date Created In <span className='btn btn-primary rounded-pill py-1 ms-1' style={{fontSize:"var(--textMD)"}}>{getMonthName(month - 1)} {year}</span></h5>
-                <div className='row'>
-                    {
-                        itemsCreatedAt.length > 0 ?
-                            itemsCreatedAt.map((elmt, idx)=>{
-                                if(elmt.slug_name !== slug){
-                                    return (
-                                        <div className='col-lg-4 col-md-6 col-sm-12' key={idx}>
-                                            <ComponentContainerConsume type="mini" items={elmt} func={(e)=> window.location.href ='/consume/'+elmt.slug_name}/>
-                                        </div>
-                                    )
-                                }
-                                return null
-                            })
-                        :
-                            <ComponentTextMessageNoData is_with_image={false}  message="No Data Found"/>
-                    }
-                </div>
-            </div>
+                {
+                    active.items.length > max_shown && !isAll &&
+                        <button type='button' className='btn btn-light mt-3' onClick={() => setIsAll(true)}>Show all {active.items.length}</button>
+                }
+            </>
         )
     }
+
+    return (
+        <section className='page-panel consume-similar'>
+            <h2 className='card-title'>Similar Consume</h2>
+            {getBody()}
+        </section>
+    )
 }
-  

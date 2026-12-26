@@ -47,7 +47,7 @@ const useRows = (load) => {
  * Everything of SmartDoc. The API only stores the data, all the findings are made here and never saved
  *
  * @returns {Object} body (from useBodyCheck), sources (meals, schedule, symptoms, and tests, each with a status and refresh()), 
- * today, first_day (of the loaded meals and symptoms), meals, eaten (of countIngredients), links, plan, patterns, retests, alerts, notes (of getReadingNotes), and briefing
+ * today, first_day (of the loaded meals and symptoms), meals, eaten (of countIngredients), links, plan, patterns, retests, alerts, notes (of getReadingNotes), briefing, and refresh() for the body, allergy, and haid data
  */
 export default function useSmartDoc() {
     const [range] = useState(getRange)
@@ -83,6 +83,8 @@ export default function useSmartDoc() {
         return {
             body, today, first_day: range.first_day, meals, eaten, links, plan, patterns, retests, alerts,
             sources: { meals: meal_rows, symptoms, schedule, tests },
+            // What the user can change on the other MedStory pages
+            refresh: () => Promise.all([body.refresh(), haid.refresh(), tests.refresh()]),
             notes: getReadingNotes({ rules: haid.metric_rules, readings, summary: haid.summary }),
             briefing: getBriefing({ readings, links, plan, patterns, meals, check, today, phase_food, is_haid: Boolean(haid.summary), alerts, retests })
         }

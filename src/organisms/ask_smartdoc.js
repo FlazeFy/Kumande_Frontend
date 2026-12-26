@@ -1,17 +1,17 @@
 "use client"
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Axios from 'axios'
 import Swal from 'sweetalert2'
-import { getLocal } from '../../../../modules/storages/local'
+import { getLocal } from '../modules/storages/local'
 
 //Font awesome classicon
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faPaperPlane } from '@fortawesome/free-solid-svg-icons'
-import { fetchData } from '../../../../modules/body/fetch_data'
-import { ask_parts, checkFoods, consent_version, getFacts, getSuggestions, getUrgent, max_history, max_question, readAnswer } from '../../../../modules/smartdoc/ask_facts'
-import { body_levels } from '../../../../molecules/body_check'
-import ComponentLoading from '../../../../atoms/loading'
-import ManageAskConsent from './manage_ask_consent'
+import { fetchData } from '../modules/body/fetch_data'
+import { ask_parts, checkFoods, consent_version, getFacts, getSuggestions, getUrgent, max_history, max_question, readAnswer } from '../modules/smartdoc/ask_facts'
+import { body_levels } from '../molecules/body_check'
+import ComponentLoading from '../atoms/loading'
+import ComponentAskConsent from './ask_consent'
 
 const max_wait = 60000
 
@@ -23,7 +23,8 @@ const getFoodRow = (result) => (
     </li>
 )
 
-export default function GetAsk({doc}) {
+// doc is the result of useSmartDoc. is_refreshing : the findings are loaded again, so nothing can be asked yet
+export default function ComponentAskSmartDoc({doc, is_refreshing}) {
     //Initial variable
     const { body, sources, plan, patterns } = doc
     // status is loading, error, missing (the API can't do this), or ready
@@ -34,6 +35,7 @@ export default function GetAsk({doc}) {
     const [urgent, setUrgent] = useState(null)
     const [error, setError] = useState(null)
     const [isSending, setIsSending] = useState(false)
+    const chatRef = useRef(null)
 
     const token = getLocal('token_key')
     const url = `${process.env.GATSBY_API_URL}/api/v1/smartdoc`
@@ -46,7 +48,7 @@ export default function GetAsk({doc}) {
         { name: 'body info and allergies', data: body }, { name: 'haid', data: body.haid }, { name: 'meals', data: sources.meals }, { name: 'schedule', data: sources.schedule },
         { name: 'symptoms', data: sources.symptoms }, { name: 'older tests', data: sources.tests }
     ]
-    const is_loading = loaded.some(dt => dt.data.status === 'loading')
+    const is_loading = is_refreshing || loaded.some(dt => dt.data.status === 'loading')
 
     const fetchConsent = useCallback(() => fetchData('/smartdoc/consent', token)
         .then(data => {
@@ -60,6 +62,16 @@ export default function GetAsk({doc}) {
     useEffect(() => {
         fetchConsent()
     }, [fetchConsent])
+
+    // Next to the page only the conversation scrolls. Start at the newest question, so the answer is read from its top
+    useEffect(() => {
+        const box = chatRef.current
+        const last = box?.querySelector('.ask-chat > li:last-child')
+        if(last) box.scrollTop += last.getBoundingClientRect().top - box.getBoundingClientRect().top
+    }, [chat])
+    useEffect(() => {
+        if(isSending && chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight
+    }, [isSending])
 
     const getFactList = (allowed, foods) => getFacts({
         data: { 
@@ -160,25 +172,27 @@ export default function GetAsk({doc}) {
 
     const getContent = () => {
         if(consent.status === 'loading') return <ComponentLoading type='text'/>
-        if(consent.status === 'missing') return <p className='mb-0'>This isn't available yet. Everything above works without it.</p>
-        if(consent.status === 'error') return <p className='mb-0'>We couldn't check your permission, so nothing can be sent. <button type='button' className='btn btn-link p-0 align-baseline' onClick={fetchConsent}>Try again</button></p>
+        if(consent.status === 'missing') return <p className='mb-0'>This isn't available yet. Everything else works without it.</p>
+        if(consent.status === 'error') return <p className='mb-0' role='alert'>We couldn't check your permission, so nothing can be sent. <button type='button' className='btn btn-link p-0 align-baseline' onClick={fetchConsent}>Try again</button></p>
         if(consent.parts.length === 0 || isEditing) return (
-            <ManageAskConsent parts={consent.parts} getPreview={getFactList} isSubmitting={isSending} error={error} onstop={handleStop} oncancel={() => setIsEditing(false)}
-                onsave={(parts) => changeConsent(() => Axios.put(`${url}/consent`, { version: consent_version, parts, is_adult: true }, { headers }))}/>
+            <div className='ask-body'><ComponentAskConsent parts={consent.parts} getPreview={getFactList} isSubmitting={isSending} error={error} onstop={handleStop} oncancel={() => setIsEditing(false)}
+                onsave={(parts) => changeConsent(() => Axios.put(`${url}/consent`, { version: consent_version, parts, is_adult: true }, { headers }))}/></div>
         )
 
         return (
             <>
-                <div aria-live='polite'>
-                    {chat.length > 0 && <ol className='ask-chat'>{chat.map(getAnswer)}</ol>}
-                    {isSending && <p className='ask-wait'>Reading your findings...</p>}
+                <div className='ask-body' ref={chatRef}>
+                    <div aria-live='polite'>
+                        {chat.length > 0 && <ol className='ask-chat'>{chat.map(getAnswer)}</ol>}
+                        {isSending && <p className='ask-wait'>Reading your findings...</p>}
+                    </div>
+                    {
+                        chat.length === 0 && !is_loading &&
+                            <div className='smart-foods ask-suggestions'>
+                                {getSuggestions({ readings: body.readings, plan, patterns }, consent.parts).map(text => <button type='button' className='level-chip' key={text} disabled={isSending} onClick={() => ask(text)}>{text}</button>)}
+                            </div>
+                    }
                 </div>
-                {
-                    chat.length === 0 && !is_loading &&
-                        <div className='smart-foods ask-suggestions'>
-                            {getSuggestions({ readings: body.readings, plan, patterns }, consent.parts).map(text => <button type='button' className='level-chip' key={text} disabled={isSending} onClick={() => ask(text)}>{text}</button>)}
-                        </div>
-                }
                 {
                     urgent &&
                         <div className='haid-error' role='alert' data-urgent={urgent.type}>
@@ -204,11 +218,11 @@ export default function GetAsk({doc}) {
     }
 
     return (
-        <section className='card-box' id='ask'>
+        <section className='card-box ask-panel' id='ask'>
             <div className='smart-head'>
                 <div>
                     <h2 className='card-title'>Ask SmartDoc <span className='level-chip'>AI</span></h2>
-                    <p className='card-caption'>Ask what a finding means, in your own words. The AI explains it, but the rules above decide.</p>
+                    <p className='card-caption'>Ask what a finding means, in your own words. The AI explains it, but the rules of SmartDoc decide.</p>
                 </div>
                 {consent.status === 'ready' && consent.parts.length > 0 && !isEditing && <button type='button' className='btn btn-light' disabled={isSending} onClick={() => setIsEditing(true)}>Change what I share</button>}
             </div>

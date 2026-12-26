@@ -59,6 +59,7 @@ test('no match stays hidden', () => {
 test('the button stays inside the window', () => {
     assert.deepEqual(clampPosition({ x: -50, y: 9999 }, { width: 390, height: 800 }), { x: 8, y: 800 - button_size - 8 })
     assert.deepEqual(getDefaultPosition({ width: 1000, height: 800 }), { x: 916, y: 716 })
+    assert.deepEqual(getDefaultPosition({ width: 1000, height: 800 }, 20, true), { x: 20, y: 716 })
 })
 
 test('the bubble never leaves the window or covers the button', () => {

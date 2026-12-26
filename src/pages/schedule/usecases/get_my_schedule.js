@@ -5,7 +5,7 @@ import Axios from 'axios'
 import Swal from 'sweetalert2'
 
 // Modules
-import { getCleanTitleFromCtx, ucFirstWord } from '../../../modules/helpers/converter'
+import { getCleanTitleFromCtx } from '../../../modules/helpers/converter'
 import { getLocal, storeLocal } from '../../../modules/storages/local'
 
 // Components
@@ -22,6 +22,8 @@ import ComponentTextMessageNoData from '../../../atoms/text_message_no_data'
 import ComponentAlertBox from '../../../molecules/alert_box'
 import ComponentLoading from '../../../atoms/loading'
 
+const categories = ['Breakfast','Lunch','Dinner']
+
 export default function GetMySchedule(props) {
     //Initial variable
     const [error, setError] = useState(null)
@@ -31,6 +33,7 @@ export default function GetMySchedule(props) {
     const [isConsumeLoading, setIsConsumeLoading] = useState(false)
     const token = getLocal("token_key")
     const days = getAllDay()
+    const today = new Date()
     const [selectedConsume, setSelectedConsume] = useState([])
     const [totalCalories, setTotalCalories] = useState(0)
     const [totalPrice, setTotalPrice] = useState(0)
@@ -125,6 +128,14 @@ export default function GetMySchedule(props) {
             }
         )
         .finally(() => setIsConsumeLoading(false))
+    }
+
+    // One meal time can have more than one consume
+    const getMeal = (day, category) => (items ?? []).filter(item => item['day'] === day && item['time'] === category).map(item => item['schedule_consume']).join(', ')
+
+    const getPlanText = () => {
+        const total = days.reduce((sum, dy) => sum + categories.filter(category => getMeal(dy.slice(0, 3), category)).length, 0)
+        return `${total} of ${days.length * categories.length} meals planned. Tap one to change it.`
     }
 
     const handleButtonClick = (day, category, consume) => {
@@ -237,7 +248,7 @@ export default function GetMySchedule(props) {
             })
 
             Swal.hideLoading()
-            if(response.status === 200){
+            if([200, 201].includes(response.status)){
                 setSelectedConsume([])
                 getAvailableConsume(1)
                 fetchSchedule()
@@ -266,38 +277,47 @@ export default function GetMySchedule(props) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(props.ctx)}/>
     } else if (!isLoaded) {
         return (
-            <div className='mb-3'><ComponentLoading type="table"/></div>
+            <ComponentLoading type="table"/>
         )
     } else {
         return (
-            <div className='page-panel mb-3'>
-                <h2 className='card-title mb-3'>{getCleanTitleFromCtx(ucFirstWord(props.ctx))}</h2>
-                <div className='table-scroll'><table className="table table-click" id='table_my_schedule'>
+            <section className='page-panel plan-panel'>
+                <div className='card-head'>
+                    <div>
+                        <h2 className='card-title'>Weekly Schedule</h2>
+                        <p className='card-caption'>{getPlanText()}</p>
+                    </div>
+                </div>
+                <table className='plan-table'>
                     <thead>
                         <tr>
-                            <th scope="col">Day</th>
-                            <th scope="col"><img className='img-icon-lg' src={'/icons/Breakfast.png'} alt=""/><br/>Breakfast</th>
-                            <th scope="col"><img className='img-icon-lg' src={'/icons/Lunch.png'} alt=""/><br/>Lunch</th>
-                            <th scope="col"><img className='img-icon-lg' src={'/icons/Dinner.png'} alt=""/><br/>Dinner</th>
+                            <th scope='col'><span className='visually-hidden'>Day</span></th>
+                            {categories.map(category => <th scope='col' key={category}><img src={`/icons/${category}.png`} alt=''/> {category}</th>)}
                         </tr>
                     </thead>
                     <tbody>
                         {
                             days.map((dy, idx) => {
                                 const day = dy.slice(0, 3)
-                                const cell_class = idx === 0 ? 'bg-success-light' : ''
+                                const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + idx)
 
                                 return (
-                                    <tr key={`days_tbody_${idx}`}>
-                                        <td className={cell_class}>{dy}</td>
+                                    <tr key={dy} className={idx === 0 ? 'is-today' : ''}>
+                                        <th scope='row'>
+                                            <span aria-hidden='true'>{day}</span>
+                                            <b aria-hidden='true'>{date.getDate()}</b>
+                                            <span className='visually-hidden'>{dy}{idx === 0 && ', today'}</span>
+                                        </th>
                                         {
-                                            ['Breakfast','Lunch','Dinner'].map(category => {
-                                                const found = items && items.find(item => item['day'] === day && item['time'] === category)
+                                            categories.map(category => {
+                                                const meal = getMeal(day, category)
 
                                                 return (
-                                                    <td className={cell_class} key={category}>
-                                                        <button className='cell-click' data-bs-toggle="modal" data-bs-target={"#scheduleTableEdit"} aria-label={found ? undefined : `Plan ${category} on ${dy}`}
-                                                            onClick={() => handleButtonClick(day, category, found ? found['schedule_consume'] : null)}>{found ? found['schedule_consume'] : '-'}</button>
+                                                    <td key={category}>
+                                                        <button className={meal ? 'plan-cell is-planned' : 'plan-cell'} data-bs-toggle='modal' data-bs-target='#scheduleTableEdit' title={meal || undefined}
+                                                            aria-label={meal ? `${meal}, ${category} on ${dy}. Change it` : `Plan ${category} on ${dy}`} onClick={() => handleButtonClick(day, category, meal || null)}>
+                                                            {meal ? <span>{meal}</span> : <FontAwesomeIcon icon={faPlus}/>}
+                                                        </button>
                                                     </td>
                                                 )
                                             })
@@ -307,8 +327,8 @@ export default function GetMySchedule(props) {
                             })
                         }
                     </tbody>
-                </table></div>
-                <div className="modal fade" id={"scheduleTableEdit"} aria-labelledby="exampleModalLabel" aria-hidden="true">
+                </table>
+                <div className="modal fade" id={"scheduleTableEdit"} tabIndex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
                     <div className="modal-dialog modal-xl">
                         <div className="modal-content">
                             <div className="modal-header">
@@ -328,7 +348,7 @@ export default function GetMySchedule(props) {
                                             <label htmlFor="floatingInput">Category</label>
                                         </div>
                                         <div className="form-floating mt-3">
-                                            <input type="time" className="form-control" id="floatingInput" defaultValue={scheduleTime}></input>
+                                            <input type="time" className="form-control" id="floatingInput" value={scheduleTime} onChange={(e) => setScheduleTime(e.target.value)}></input>
                                             <label htmlFor="floatingInput">Time</label>
                                         </div>
                                         {
@@ -398,8 +418,7 @@ export default function GetMySchedule(props) {
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
         )
     }
 }
-  

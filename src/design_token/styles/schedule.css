@@ -1,0 +1,208 @@
+/* Schedule page. Both panels have the same height, the calendar fills what is left */
+.schedule-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+}
+.schedule-grid .card-head {
+    min-height: 50px;
+    margin-bottom: 16px;
+}
+
+/* Weekly Schedule */
+.plan-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0 6px;
+}
+.plan-table thead th {
+    padding: 0 4px 4px;
+    color: var(--blackColor);
+    font-size: var(--textMD);
+    font-weight: 600;
+    text-align: center;
+}
+.plan-table thead th:first-child {
+    width: 64px;
+}
+.plan-table thead img {
+    width: 30px;
+    height: 30px;
+    margin-right: 4px;
+}
+.plan-table tbody th, .plan-table td {
+    height: 66px;
+    padding: 0 3px;
+}
+.plan-table tbody th {
+    border-radius: 18px;
+    font-size: var(--textSM);
+    font-weight: 500;
+    text-align: center;
+}
+.plan-table tbody th > span, .plan-table tbody th > b {
+    display: block;
+    line-height: 1.3;
+}
+.plan-table tbody th > b {
+    font-size: 18px;
+}
+.plan-table .is-today th {
+    background: var(--primarySoftBG);
+    color: var(--blackColor);
+}
+.plan-cell {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 6px 10px;
+    border: 1.5px dashed var(--lineStrongColor);
+    border-radius: 18px;
+    background: transparent;
+    color: var(--darkColor);
+    font-size: var(--textMD);
+    line-height: 1.35;
+    transition: background 0.2s;
+}
+.plan-cell.is-planned {
+    border: 0;
+    background: var(--primaryMistBG);
+    color: var(--blackColor);
+    font-weight: 500;
+}
+.plan-cell > span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+.plan-cell:hover {
+    background: var(--primarySoftBG);
+    color: var(--blackColor);
+}
+
+/* Daily Calendar */
+.calendar-panel {
+    display: flex;
+    flex-direction: column;
+}
+.calendar-panel .card-head {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.calendar-panel .week-type {
+    margin: 0;
+}
+.calendar-panel .week-type button {
+    padding-inline: 14px;
+    font-size: var(--textMD);
+}
+.calendar-panel h3 {
+    margin: 0;
+    font-size: 18px;
+}
+.calendar-week, .calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+}
+.calendar-week {
+    margin: 14px 0 6px;
+    font-size: var(--textSM);
+    text-align: center;
+}
+.calendar-days {
+    flex: 1;
+    grid-auto-rows: minmax(58px, 1fr);
+    margin: 0 0 14px;
+    padding: 0;
+    list-style: none;
+}
+.calendar-days li {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+    padding: 6px 8px;
+    border-radius: 14px;
+    background: var(--surfaceAltBG);
+    font-size: var(--textSM);
+    line-height: 1.3;
+}
+.calendar-days b {
+    font-size: var(--textMD);
+    text-align: right;
+}
+.calendar-days li[data-level="1"] { background: color-mix(in srgb, var(--primarySoftBG) 25%, var(--surfaceAltBG)); }
+.calendar-days li[data-level="2"] { background: color-mix(in srgb, var(--primarySoftBG) 50%, var(--surfaceAltBG)); }
+.calendar-days li[data-level="3"] { background: color-mix(in srgb, var(--primarySoftBG) 75%, var(--surfaceAltBG)); }
+.calendar-days li[data-level="4"] { background: var(--primarySoftBG); }
+.calendar-days li:not([data-level="0"]) {
+    color: var(--blackColor);
+}
+.calendar-days li.is-today {
+    box-shadow: inset 0 0 0 2.5px var(--blackColor);
+}
+.calendar-days.is-loading li {
+    opacity: 0.45;
+    animation: loading-pulse 1.2s ease-in-out infinite alternate;
+}
+.calendar-panel .stat-strip .card-value {
+    font-size: 16px;
+}
+.calendar-panel .smart-notice {
+    margin: 0;
+}
+
+@media (max-width: 1099.98px) {
+    .schedule-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (max-width: 575.98px) {
+    .plan-table thead th:first-child {
+        width: 44px;
+    }
+    .plan-table thead img {
+        display: block;
+        margin: 0 auto 2px;
+    }
+    .plan-table thead th {
+        font-size: var(--textSM);
+    }
+    .plan-cell {
+        padding: 6px 4px;
+        border-radius: 14px;
+        font-size: var(--textXSM);
+    }
+    .plan-table tbody th {
+        border-radius: 14px;
+    }
+    .calendar-week, .calendar-days {
+        gap: 4px;
+    }
+    .calendar-days li {
+        padding: 5px;
+        border-radius: 10px;
+        font-size: var(--textXSM);
+    }
+    .calendar-days b {
+        font-size: var(--textXSM);
+    }
+    .calendar-panel .stat-strip .card-value {
+        font-size: var(--textMD);
+    }
+}
+@media (max-width: 359.98px) {
+    .calendar-days li {
+        padding: 5px 2px;
+    }
+    .calendar-days b {
+        font-size: 10px;
+        letter-spacing: -0.02em;
+        text-align: center;
+    }
+}

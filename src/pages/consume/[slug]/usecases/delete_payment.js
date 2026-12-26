@@ -2,67 +2,44 @@
 import React from 'react'
 import Axios from 'axios'
 import Swal from 'sweetalert2'
-
-import ComponentButton from '../../../../atoms/button'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faTrash } from '@fortawesome/free-solid-svg-icons'
 import { getLocal } from '../../../../modules/storages/local'
 
-export default function DeletePayment(props) {
-    //Initial variable
-    const token = getLocal("token_key")
-
+export default function DeletePayment({id, onchange}) {
     // Services
-    const handleSubmit = async (id) => {
-        Swal.fire({
+    const handleDelete = async () => {
+        const answer = await Swal.fire({
             title: "Are you sure?",
             text: "This will also impact on your budget analyze",
             icon: "warning",
             showCancelButton: true,
             confirmButtonText: "Yes, Delete it!",
             cancelButtonText: "No, Cancel!"
-        }).then(async (result) => {
-            if (result.isConfirmed) {
-                try {
-                    let response = await Axios.delete(`${process.env.GATSBY_API_URL}/api/v1/payment/delete/${id}`, {
-                        headers: {
-                            'Accept': 'application/json',
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${token}`,
-                        }
-                    })
-                    
-                    if(response.status === 200){
-                        Swal.fire({
-                            title: "Success!",
-                            text: response.data.message,
-                            icon: "success"
-                        }).then((result) => {
-                            if (result.isConfirmed || result.dismiss === Swal.DismissReason.backdrop) {
-                                props.fetchConsume()
-                            }
-                        })
-                    } else {
-                        Swal.fire({
-                            icon: "error",
-                            title: "Oops...",
-                            text: "Something went wrong!",
-                        })
-                    }
-                } catch (error) {
-                    Swal.fire({
-                        icon: "error",
-                        title: "Oops...",
-                        text: "Something went wrong!",
-                    })
-                }
-            } else if (result.dismiss === Swal.DismissReason.cancel) {
-                Swal.fire({
-                    title: "Cancelled",
-                    text: "Delete payment dismissed",
-                    icon: "error"
-                })
-            }
         })
+        if(!answer.isConfirmed) return
+
+        try {
+            const response = await Axios.delete(`${process.env.GATSBY_API_URL}/api/v1/payment/delete/${id}`, {
+                headers: {
+                    'Accept': 'application/json',
+                    'Authorization': `Bearer ${getLocal("token_key")}`,
+                }
+            })
+            onchange()
+            Swal.fire({
+                title: "Success!",
+                text: response.data.message,
+                icon: "success"
+            })
+        } catch (error) {
+            Swal.fire({
+                icon: "error",
+                title: "Oops...",
+                text: "Something went wrong!",
+            })
+        }
     }
 
-    return <ComponentButton onclick={(e)=>handleSubmit(props.id)} button_name='Delete' button_type='danger'/>
+    return <button type='button' className='btn btn-danger' onClick={handleDelete}><FontAwesomeIcon icon={faTrash}/> Delete Payment</button>
 }

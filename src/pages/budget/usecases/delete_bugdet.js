@@ -37,11 +37,8 @@ export default function DeleteBudget(props) {
                             title: "Success!",
                             text: response.data.message,
                             icon: "success"
-                        }).then((result) => {
-                            if (result.isConfirmed || result.dismiss === Swal.DismissReason.backdrop) {
-                                props.fetchData()
-                            }
                         })
+                        props.fetchData()
                     } else {
                         Swal.fire({
                             icon: "error",

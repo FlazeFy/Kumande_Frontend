@@ -22,8 +22,10 @@ const SchedulePage = () => {
 
   return (
     <ComponentPageLayout active="schedule" title="Schedule" caption="Plan the week's meals, then check them against what you really had.">
-      <GetMySchedule ctx="my_schedule"/>
-      <GetDailyCalendar ctx={calendarType} onchange={handleCalendarTypeChange}/>
+      <div className="schedule-grid">
+        <GetMySchedule ctx="my_schedule"/>
+        <GetDailyCalendar ctx={calendarType} onchange={handleCalendarTypeChange}/>
+      </div>
     </ComponentPageLayout>
   )
 }

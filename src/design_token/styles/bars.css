@@ -123,13 +123,6 @@
 .dropdown-menu > li.active > a {
     background: var(--primarySoftBG);
 }
-.dropdown-item.is-soon {
-    color: var(--darkColor);
-    cursor: default;
-}
-.dropdown-item.is-soon:hover {
-    background: transparent;
-}
 .label-soon {
     margin-left: auto;
     padding: 2px 9px;

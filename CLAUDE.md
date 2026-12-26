@@ -113,9 +113,12 @@ The add and edit consume forms, the consume detail, and My Body Info say if a ma
 
 ### Ask SmartDoc
 
-The only part that sends health data to an outside company (Anthropic, through `POST /smartdoc/ask`). The AI explains what the rules found. It never decides what is safe.
+The only part that sends health data to an outside company (Google, for Gemini, through `POST /smartdoc/ask`). The AI explains what the rules found. It never decides what is safe.
 
-- **Consent** (`manage_ask_consent.js`): no box is ticked in advance, and the user sees exactly what is sent. Raise `consent_version` in `ask_facts.js`, and in the API, when the text or the shared data changes. Then everyone is asked again.
+`src/organisms/medstory_layout.js` shows it as the sticky right column of every MedStory page. A page that changes body, allergy, or haid data raises `version`, so the AI never gets the findings from before the change. `side` puts a small card above it that stays in view too, like the phase ring of the haid page.
+
+- **Consent** (`src/organisms/ask_consent.js`): no box is ticked in advance, and the user sees exactly what is sent. Raise `consent_version` in `ask_facts.js`, and in the API, when the text or the shared data changes. Then everyone is asked again. The version belongs to the provider (`AiConsent::VERSIONS` in the API: 1 is Anthropic, 2 is Gemini), so changing `AI_CHAT_PROVIDER` needs a new text and version here too.
+- The text says that Google doesn't use the data to improve its products. That is only true for a Gemini project with active billing.
 - **Facts** (`ask_facts.js`): the AI only gets short sentences of finished findings, each with the parts it needs (`number`, `symptom`, `cycle`, `allergy`, `food`). A fact is only sent when all its parts are allowed. Never add a name, email, note, or meal name to a fact.
 - The levels under an answer come from `check()`, never from the AI. An answer that uses no known fact is replaced by a fixed text, and so is every answer about medicine or a diagnosis.
 - Words of an emergency are caught in the browser, before anything is sent.

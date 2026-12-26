@@ -55,14 +55,6 @@
 .table-click tbody tr td {
     padding: 6px !important;
 }
-#table_my_schedule .img-icon-lg {
-    width: 54px;
-    height: 54px;
-}
-#table_my_schedule td:first-child {
-    font-weight: 600;
-    color: var(--blackColor);
-}
 
 /* Data Table */
 .rdt_Table, .rdt_TableHeadRow, .rdt_TableRow, .rdt_Pagination {

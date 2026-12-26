@@ -14,7 +14,7 @@ export const clampPosition = ({ x, y }, { width, height }) => ({
     y: clamp(y, margin, Math.max(margin, height - button_size - margin))
 })
 
-export const getDefaultPosition = ({ width, height }, bottom = 20) => clampPosition({ x: width - button_size - 20, y: height - button_size - bottom }, { width, height })
+export const getDefaultPosition = ({ width, height }, bottom = 20, is_left = false) => clampPosition({ x: is_left ? 20 : width - button_size - 20, y: height - button_size - bottom }, { width, height })
 
 // Opens above or below the button, on the side with more room. On a low screen, like a phone held sideways, it opens beside the button.
 // The bubble is anchored on the edge next to the button, so a short text still sits close to it

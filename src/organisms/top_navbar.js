@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react"
 
 //Font awesome classicon
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faBars, faBell, faBriefcaseMedical, faCalendar, faChartSimple, faChevronDown, faClockRotateLeft, faGear, faHashtag, faKitchenSet, faList, faMap, faMoneyBill, faPhotoFilm, faRightFromBracket, faTableColumns, faUser, faXmark } from "@fortawesome/free-solid-svg-icons"
+import { faBars, faBell, faBriefcaseMedical, faCalendar, faChartSimple, faChevronDown, faClockRotateLeft, faGear, faHashtag, faList, faMap, faMoneyBill, faRightFromBracket, faTableColumns, faUser, faXmark } from "@fortawesome/free-solid-svg-icons"
 
 // Atoms
 import ComponentButton from "../atoms/button"
@@ -24,16 +24,12 @@ const main_menu = [
     { url: 'medstory/mybody', icon: faBriefcaseMedical, button_name: 'MedStory' }
 ]
 
-// is_soon : the page doesn't exist yet
 const more_menu = [
     { label_menu: 'Insight' },
     { url: 'stats', icon: faChartSimple, button_name: 'Statistics' },
     { url: 'tag', icon: faHashtag, button_name: 'Tags' },
     { label_menu: 'PinMarker' },
     { url: 'maps', icon: faMap, button_name: 'Maps' },
-    { url: 'gallery', icon: faPhotoFilm, button_name: 'Gallery', is_soon: true },
-    { label_menu: 'Culineira' },
-    { url: 'kitchen', icon: faKitchenSet, button_name: 'Kitchen', is_soon: true },
     { label_menu: 'App' },
     { url: 'setting', icon: faGear, button_name: 'Settings' }
 ]
@@ -76,7 +72,7 @@ export default function ComponentTopNavbar({active}) {
         <>
             <header className="topbar">
                 <nav className="topbar-inner" aria-label="Main menu">
-                    <a className="topbar-brand" href="/dashboard">
+                    <a className="topbar-brand" href="/">
                         <img src="/logo.png" alt=""/> Kumande
                     </a>
                     <ul className={isOpen ? "topbar-menu is-open" : "topbar-menu"} id="topbar_menu">
@@ -92,18 +88,10 @@ export default function ComponentTopNavbar({active}) {
                             <ul className="dropdown-menu dropdown-menu-end">
                                 {
                                     more_menu.map(dt => {
-                                        const icon = <FontAwesomeIcon icon={dt.icon} fixedWidth/>
-
                                         if('label_menu' in dt){
                                             return <li key={dt.label_menu} className="dropdown-header">{dt.label_menu}</li>
-                                        } else if(dt.is_soon){
-                                            return (
-                                                <li key={dt.url}>
-                                                    <span className="dropdown-item is-soon" id={`${dt.url}_menu_nav_btn`}>{icon} {dt.button_name} <span className="label-soon">Soon</span></span>
-                                                </li>
-                                            )
                                         }
-                                        return <ComponentButton key={dt.url} url={dt.url} icon={icon} button_name={dt.button_name} button_type="menu" active={active}/>
+                                        return <ComponentButton key={dt.url} url={dt.url} icon={<FontAwesomeIcon icon={dt.icon} fixedWidth/>} button_name={dt.button_name} button_type="menu" active={active}/>
                                     })
                                 }
                             </ul>

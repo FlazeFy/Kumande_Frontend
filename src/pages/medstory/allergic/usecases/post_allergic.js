@@ -32,7 +32,7 @@ export default function PostAllergic({fetchAllergic, count, total_found}) {
                 }
             })
 
-            if(response.status === 200){
+            if([200, 201].includes(response.status)){
                 fetchAllergic()
                 Swal.fire({
                     title: "Success!",

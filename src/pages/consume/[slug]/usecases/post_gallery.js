@@ -1,122 +1,64 @@
 "use client"
-import React from 'react'
+import React, { useRef, useState } from 'react'
 import Axios from 'axios'
-import { useState } from 'react'
 import Swal from 'sweetalert2'
-import { getDownloadURL, ref, uploadBytes } from "firebase/storage"
-import { v4 } from "uuid"
-import { storage } from '../../../../modules/firebase/init'
-
-// Component
-import ComponentForm from '../../../../organisms/container_form'
-import ComponentBreakLine from '../../../../atoms/breakline'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faFloppyDisk } from '@fortawesome/free-solid-svg-icons'
 import { getLocal } from '../../../../modules/storages/local'
+import InputImage from '../../../../molecules/input_image'
 
-export default function PostGallery(props) {
+export default function PostGallery({ctx, consume_id, onchange}) {
     //Initial variable
-    const [galleryDesc, setGalleryDesc] = useState(null)
-    const [galleryUrl, setGalleryUrl] = useState(null)
-    const token = getLocal("token_key")
-
-    const [resMsgDesc, setResMsgDesc] = useState("")
-    const [resMsgAll, setResMsgAll] = useState("")
-
-    const builder = [
-        {
-            type: 'textarea',
-            id:'desc-input',
-            class: 'form-control',
-            label: 'Description',
-            placeholder: 'Type description',
-            is_required: true,
-            max: 144,
-            handleChange: (event) => {
-                setGalleryDesc(event.target.value)
-            },
-            errorMsg: resMsgDesc
-        },
-        {
-            type: 'upload',
-            id:'file-input',
-            class: 'form-control',
-            label: 'Gallery Image',
-            is_required: true,
-            handleChange: (event) => {
-                event = event.target.files[0]
-
-                if (event === null) return
-                    const imageRef = ref(storage, `consume/${event.name + v4()}`)
-                    uploadBytes(imageRef, event).then((snapshot) => {
-                        getDownloadURL(snapshot.ref).then((url) => {
-                            setGalleryUrl(url)
-                        }
-                    )
-                })
-            }
-        },
-        {
-            type: 'submit',
-            class: 'btn btn-success rounded-pill',
-            id:'submit-btn',
-            label: 'Submit',
-            placeholder: null,
-            toogle_disabled: false,
-            handleClick: (event) => {
-                handleSubmit(event)
-            },
-            errorMsg: resMsgAll
-        }
-    ]
+    const [file, setFile] = useState(null)
+    const [galleryDesc, setGalleryDesc] = useState("")
+    const [isSaving, setIsSaving] = useState(false)
+    const formRef = useRef(null)
 
     // Services
     const handleSubmit = async (e) => {
-        Swal.showLoading()
-        const data = {
-            consume_id: props.consume_id,
-            gallery_desc: galleryDesc,
-            gallery_url: galleryUrl
-        }
-
+        e.preventDefault()
+        setIsSaving(true)
         try {
-            let response = await Axios.post(`${process.env.GATSBY_API_URL}/api/v1/consume/gallery`, JSON.stringify(data), {
+            // The API stores the photo itself, so it needs the file and not a url
+            const data = new FormData()
+            data.append('consume_id', consume_id)
+            data.append('file', file)
+            if(galleryDesc.trim()) data.append('gallery_desc', galleryDesc.trim())
+
+            await Axios.post(`${process.env.GATSBY_API_URL}/api/v1/consume/gallery`, data, {
                 headers: {
                     'Accept': 'application/json',
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`,
+                    'Authorization': `Bearer ${getLocal("token_key")}`,
                 }
             })
-            
-            Swal.hideLoading()
-            if(response.status === 200){
-                props.onsubmit()
-                Swal.fire({
-                    title: "Success!",
-                    text: response.data.message,
-                    icon: "success"
-                })
-            } else {
-                Swal.fire({
-                    icon: "error",
-                    title: "Oops...",
-                    text: response.data.message,
-                })
-            }
+            formRef.current?.closest('.modal')?.querySelector('.btn_close_modal')?.click()
+            setFile(null)
+            setGalleryDesc("")
+            onchange()
+            Swal.fire({
+                title: "Success!",
+                text: "Photo added",
+                icon: "success"
+            })
         } catch (error) {
             Swal.fire({
                 icon: "error",
                 title: "Oops...",
-                text: "Something went wrong!",
+                text: error.response?.status === 422 && error.response.data?.message ? error.response.data.message : "Something went wrong!",
             })
+        } finally {
+            setIsSaving(false)
         }
     }
 
-    return <>
-        {
-            galleryUrl && <>
-                <img className='img img-fluid' src={galleryUrl} alt={galleryUrl} title={galleryUrl}></img>
-                <ComponentBreakLine label={1}/>
-            </>
-        }
-        <ComponentForm type={"single-line"} props={builder} />
-    </>
+    return (
+        <form ref={formRef} className='gallery-form' onSubmit={handleSubmit}>
+            <InputImage id={`${ctx}_file`} file={file} onchange={setFile}/>
+            <div className="form-floating">
+                <textarea className="form-control" id={`${ctx}_desc`} placeholder="Description (optional)" style={{minHeight:"90px"}} value={galleryDesc} onChange={(e) => setGalleryDesc(e.target.value)} maxLength={144}></textarea>
+                <label htmlFor={`${ctx}_desc`}>Description (optional)</label>
+            </div>
+            <button type='submit' className='btn btn-primary w-100' disabled={!file || isSaving}><FontAwesomeIcon icon={faFloppyDisk}/> {isSaving ? 'Uploading...' : 'Save Photo'}</button>
+        </form>
+    )
 }

@@ -271,36 +271,8 @@ hr {
     color: var(--blackColor) !important;
 }
 
-/* Only for the marquee, never bare : bootstrap also use .fade on modal */
-.tag-list .fade {
-    pointer-events: none;
-    background: linear-gradient(90deg, var(--canvasBG), transparent 30%, transparent 70%, var(--canvasBG));
-    position: absolute;
-    inset: 0;
-    opacity: 1;
-}
-
 .bar-inner{
     background: var(--primaryColor) !important;
-}
-  
-.loop-slider .inner {
-    display: flex;
-    width: fit-content;
-    animation-name: loop;
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
-    animation-direction: var(--direction);
-    animation-duration: var(--duration);
-}
-  
-@keyframes loop {
-    0% {
-        transform: translateX(0);
-    }
-    100% {
-        transform: translateX(-50%);
-    }
 }
 
 /* Loading */

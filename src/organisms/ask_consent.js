@@ -1,6 +1,6 @@
 "use client"
 import React, { useState } from 'react'
-import { ask_parts } from '../../../../modules/smartdoc/ask_facts'
+import { ask_parts } from '../modules/smartdoc/ask_facts'
 
 /**
  * Nothing is sent to the AI before this form. Every box starts empty, because a choice that is already made is not a permission
@@ -9,7 +9,7 @@ import { ask_parts } from '../../../../modules/smartdoc/ask_facts'
  * @param {function} props.getPreview - Gives the facts that would be sent for these parts
  * @param {function} props.onsave - Called with the parts. props.onstop takes the permission back
  */
-export default function ManageAskConsent({parts, getPreview, onsave, onstop, oncancel, isSubmitting, error}) {
+export default function ComponentAskConsent({parts, getPreview, onsave, onstop, oncancel, isSubmitting, error}) {
     //Initial variable
     const is_allowed = parts.length > 0
     const [selected, setSelected] = useState(parts)
@@ -28,9 +28,9 @@ export default function ManageAskConsent({parts, getPreview, onsave, onstop, onc
             <div>
                 <h3>Before you start</h3>
                 <ul>
-                    <li>The answers are written by <b>Claude</b>, an AI of <b>Anthropic</b>, a company in the United States. Your question and the parts you pick below are sent to it.</li>
+                    <li>The answers are written by <b>Gemini</b>, an AI of <b>Google</b>, a company in the United States. Your question and the parts you pick below are sent to it, and can be processed in any country where Google works.</li>
                     <li>Your name, email, notes, and the names of your meals are never added. Don't type them in a question.</li>
-                    <li>Kumande doesn't save your questions or the answers. Anthropic deletes them within 30 days and doesn't train its AI with them. If its safety check flags a question, it can be kept for up to 2 years.</li>
+                    <li>Kumande doesn't save your questions or the answers. Google keeps them for up to 55 days to find misuse, and its staff can read a question that is flagged. It doesn't use them to improve its products.</li>
                     <li>The AI only explains what SmartDoc found. It can't say what is safe, find an illness, or give advice about medicine, and it can be wrong.</li>
                     <li>You can stop at any time. The rest of SmartDoc works the same without it.</li>
                 </ul>
@@ -55,7 +55,7 @@ export default function ManageAskConsent({parts, getPreview, onsave, onstop, onc
             }
             <label className='form-check'>
                 <input type='checkbox' className='form-check-input' name='agree' checked={isAgreed} onChange={(e) => setIsAgreed(e.target.checked)}/>
-                <span>I'm 18 or older, and I agree that Kumande sends my questions and the health data I picked to Anthropic.</span>
+                <span>I'm 18 or older, and I agree that Kumande sends my questions and the health data I picked to Google.</span>
             </label>
             {error && <p className='haid-error' role='alert'>{error}</p>}
             <div className='ask-actions'>

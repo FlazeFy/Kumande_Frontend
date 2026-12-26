@@ -1,71 +1,49 @@
 import React, { useState, useEffect } from 'react'
-import Swal from 'sweetalert2'
 import QRCode from 'qrcode'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faQrcode, faXmark } from '@fortawesome/free-solid-svg-icons'
-import ComponentAlertBox from '../../../molecules/alert_box'
-import ComponentLoading from '../../../atoms/loading'
 
 export default function GetQRCode({ id }) {
-    const [error, setError] = useState(null)
-    const [isLoaded, setIsLoaded] = useState(false)
-    const [qrCodeUrl, setQrCodeUrl] = useState('')
+    const [error, setError] = useState(false)
+    const [qrCodeUrl, setQrCodeUrl] = useState(null)
 
     useEffect(() => {
-        const generateQR = async text => {
-            try {
-                const url = await QRCode.toDataURL(text)
-                setQrCodeUrl(url)
-                setIsLoaded(true)
-            } catch (err) {
-                console.error('Error generating QR code:', err)
-                setError(err)
-                Swal.fire({
-                    title: 'Error!',
-                    text: 'Something went wrong. Call the Admin!',
-                    icon: 'error',
-                })
-                setIsLoaded(true)
-            }
-        }
-
-        generateQR(id)
+        setError(false)
+        QRCode.toDataURL(id).then(setQrCodeUrl).catch(() => setError(true))
     }, [id])
 
-    if (error) {
-        return <ComponentAlertBox message={error.message} type='danger' context={'QR Code'}/>
-    } else if (!isLoaded) {
-        return (
-            <ComponentLoading type="button"/>
-        )
-    } else {
-        return (
-            <>
-                <button className="btn btn-success" data-bs-toggle="modal" id="sign-out-btn" data-bs-target={"#qrcodeModal"}>
-                    <FontAwesomeIcon icon={faQrcode} className='me-2'/> Multi Login
-                </button>
-                <div className="modal fade" id={"qrcodeModal"} aria-labelledby="exampleModalLabel" aria-hidden="true">
-                    <div className="modal-dialog">
-                        <div className="modal-content">
-                            <div className="modal-header">
-                                <h5 className="modal-title" id="exampleModalLabel">Connect to Other Kumande Apps</h5>
-                                <button type="button" className="btn_close_modal" data-bs-dismiss="modal" aria-label="Close"><FontAwesomeIcon icon={faXmark}/></button>
-                            </div>
-                            <div className="modal-body text-center p-4">
-                                <img src={qrCodeUrl} alt={qrCodeUrl} style={{width:'250px'}}/>
-                                <div className='text-start'>
-                                    <h6>How to Connect :</h6>
-                                    <ol>
-                                        <li>Open your <b>Telegram</b> Apps</li>
-                                        <li>Search and chat with Bot <b>@KumandeBot</b> or click this link <a href='https://t.me/KumandeBot'>t.me/KumandeBot</a></li>
-                                        <li>Capture and Send this QR to chat box</li>
-                                    </ol>
-                                </div>
+    return (
+        <>
+            <button type="button" className="btn btn-primary" data-bs-toggle="modal" data-bs-target="#qrcodeModal">
+                <FontAwesomeIcon icon={faQrcode} className='me-1'/> Multi Login
+            </button>
+            <div className="modal fade" id="qrcodeModal" tabIndex="-1" aria-labelledby="qrcodeLabel" aria-hidden="true">
+                <div className="modal-dialog">
+                    <div className="modal-content">
+                        <div className="modal-header">
+                            <h5 className="modal-title" id="qrcodeLabel">Connect to Other Kumande Apps</h5>
+                            <button type="button" className="btn_close_modal" data-bs-dismiss="modal" aria-label="Close"><FontAwesomeIcon icon={faXmark}/></button>
+                        </div>
+                        <div className="modal-body text-center p-4">
+                            {
+                                error ?
+                                    <p className='smart-notice' role='alert'>We couldn't make your QR code. Reload the page to try again.</p>
+                                :
+                                    qrCodeUrl && <img className='profile-qrcode' src={qrCodeUrl} alt="QR code of your account"/>
+                            }
+                            <div className='text-start mt-3'>
+                                <h6>How to Connect :</h6>
+                                <ol>
+                                    <li>Open your <b>Telegram</b> Apps</li>
+                                    <li>Search and chat with Bot <b>@KumandeBot</b> or click this link <a href='https://t.me/KumandeBot'>t.me/KumandeBot</a></li>
+                                    <li>Capture and Send this QR to chat box</li>
+                                </ol>
+                                <p className='smart-notice mb-0'>Only send this code to the bot. Somebody else who has it could connect to your account.</p>
                             </div>
                         </div>
                     </div>
                 </div>
-            </>
-        )
-    }
+            </div>
+        </>
+    )
 }

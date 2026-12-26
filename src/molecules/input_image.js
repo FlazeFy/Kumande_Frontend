@@ -10,7 +10,8 @@ import { faCamera, faTrash } from "@fortawesome/free-solid-svg-icons"
 const allowed_type = ['image/jpeg', 'image/png']
 const max_size = 7000000
 
-export default function InputConsumeImage({file, old_url, onchange}) {
+// id must be unique on the page. old_url is a photo that is already uploaded
+export default function InputImage({id, file, old_url, onchange}) {
     //Initial variable
     const [preview, setPreview] = useState(null)
     const [isDragging, setIsDragging] = useState(false)
@@ -48,7 +49,7 @@ export default function InputConsumeImage({file, old_url, onchange}) {
                 onDragOver={(e) => { e.preventDefault(); setIsDragging(true) }}
                 onDragLeave={() => setIsDragging(false)}
                 onDrop={(e) => { e.preventDefault(); setIsDragging(false); handleFile(e.dataTransfer.files[0]) }}>
-                <input type='file' id='consume-image-input' className='visually-hidden' ref={inputRef} accept='image/jpeg,image/png' aria-label='Consume image'
+                <input type='file' id={id} className='visually-hidden' ref={inputRef} accept='image/jpeg,image/png' aria-label='Consume image'
                     onChange={(e) => { handleFile(e.target.files[0]); e.target.value = '' }}/>
                 {image && <img src={image} alt='Consume preview'/>}
                 <span className='photo-hint'>

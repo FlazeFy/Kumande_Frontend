@@ -1,87 +1,46 @@
 "use client"
-import React from 'react'
-import { useState, useEffect } from "react"
-import { getLocal } from '../../../modules/storages/local'
+import React, { useEffect, useState } from 'react'
 
 //Font awesome classicon
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faAdd } from "@fortawesome/free-solid-svg-icons"
-import ComponentTextIcon from '../../../atoms/text_icon'
-import ComponentAlertBox from '../../../molecules/alert_box'
-import { getCleanTitleFromCtx } from '../../../modules/helpers/converter'
-import ComponentLoading from '../../../atoms/loading'
+import { faPlus } from "@fortawesome/free-solid-svg-icons"
+import { getLocal } from '../../../modules/storages/local'
+import { fetchRows } from '../../../modules/body/fetch_data'
+import { type_icon } from '../../../organisms/container_consume'
 
-export default function GetListStarted({ ctx }) {
+const max_example = 8
+
+export default function GetListStarted() {
     // Initial state variables
-    const [error, setError] = useState(null)
-    const [isLoaded, setIsLoaded] = useState(false)
-    const [chunkedItems, setChunkedItems] = useState([])
+    const [meals, setMeals] = useState([])
     const token = getLocal("token_key")
 
+    // Only an example of what can go in a list, so the page also works without it
     useEffect(() => {
-        fetch(`${process.env.GATSBY_API_URL}/api/v1/consume/list/select`, {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
-        })
-            .then(res => res.json())
-            .then(
-                (result) => {
-                    setIsLoaded(true)
+        fetchRows('/consume/list/select', token).then(rows => setMeals(rows.slice(0, max_example))).catch(() => null)
+    }, [token])
 
-                    const chunkArray = (array, size) => {
-                        const chunked = []
-                        for (let i = 0; i < array.length; i += size) {
-                            chunked.push(array.slice(i, i + size))
-                        }
-                        return chunked
-                    }
-                    setChunkedItems(chunkArray(result.data ?? [], 6))
-                },
-                (error) => {
-                    if (getLocal(ctx + "_sess") !== null) {
-                        setIsLoaded(true)
-                    } else {
-                        setIsLoaded(true)
-                        setError(error)
-                    }
+    return (
+        <section className='page-panel list-started'>
+            <img src='/icons/Confused.png' alt=''/>
+            <div>
+                <h2>You don't have a list yet</h2>
+                <p>Put your favorite food, a diet menu, or cheap lunches together. Then see which meal has the most calories, and which one costs the most.</p>
+                {
+                    meals.length > 0 &&
+                        <>
+                            <p className='card-caption'>Meals you can put in it</p>
+                            <ul className='list-tags'>
+                                {
+                                    meals.map(dt => (
+                                        <li className='level-chip' key={dt.slug_name}>{type_icon[dt.consume_type] && <FontAwesomeIcon icon={type_icon[dt.consume_type]}/>} {dt.consume_name}</li>
+                                    ))
+                                }
+                            </ul>
+                        </>
                 }
-            );
-    }, [ctx, token]);
-
-    if (error) {
-        return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
-    } else if (!isLoaded) {
-        return (
-            <ComponentLoading type="summary"/>
-        );
-    } else {
-        return (
-            <div className='row h-100'>
-                <div className='col-lg-5 mx-auto my-auto'>
-                    <div className="tag-list">
-                        {
-                            chunkedItems.map((chunk, chunkIndex) => (
-                                <div className="loop-slider mx-auto mb-3" key={chunkIndex} style={{ '--duration': '15951ms', '--direction': 'normal' }}>
-                                    <div className="inner">
-                                        {
-                                            chunk.map((dt, idx) => (
-                                                <ComponentTextIcon text_style={{whiteSpace:"nowrap"}} key={idx} text_type={dt.consume_type} body={dt.consume_name}/>
-                                            ))
-                                        }
-                                    </div>
-                                </div>
-                            ))
-                        }
-                        <div className="fade"></div>
-                    </div>
-                </div>
-                <div className='col-lg-4 mx-auto text-center'>
-                    <img className='img img-fluid' src={'/icons/Confused.png'} alt={'/icons/Confused.png'} />
-                    <h5>Confused how to manage your consume schedule? Do you want to group all in similiar list or your favorite food?</h5>
-                    <button className='btn btn-primary mt-4'><FontAwesomeIcon icon={faAdd} className='me-2'/> Make List Now!</button>
-                </div>
+                <button type='button' className='btn btn-primary' data-bs-toggle="modal" data-bs-target="#addListModal"><FontAwesomeIcon icon={faPlus}/> Make List Now!</button>
             </div>
-        );
-    }
+        </section>
+    )
 }

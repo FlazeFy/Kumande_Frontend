@@ -10,7 +10,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faClock, faFloppyDisk, faRotateLeft, faWandMagicSparkles } from "@fortawesome/free-solid-svg-icons"
 import { add_firestore } from '../../../modules/firebase/command'
 import GetExistedConsume from './get_existed_consume'
-import InputConsumeImage from './input_consume_image'
+import InputImage from '../../../molecules/input_image'
 import { convertDatetime, getConsumeTimeCategory, getListData, getSingleData } from '../../../modules/helpers/converter'
 import consumeFromTokens from '../../../design_token/variable/consume_from'
 import consumeTypeTokens from '../../../design_token/variable/consume_type'
@@ -229,7 +229,7 @@ export default function PostConsume() {
     return (
         <form className='consume-form' onSubmit={handleSubmit}>
             <aside className='form-card'>
-                <InputConsumeImage file={imageFile} old_url={oldImage} onchange={handleImage}/>
+                <InputImage id='consume-image-input' file={imageFile} old_url={oldImage} onchange={handleImage}/>
             </aside>
             <div className='form-main'>
                 <section className='form-card'>

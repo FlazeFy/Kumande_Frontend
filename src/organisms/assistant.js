@@ -19,6 +19,8 @@ const drag_distance = 6
 const key_step = 24
 // The zoom buttons of Google Maps are in the same corner
 const default_bottom = { '/maps': 130 }
+// Ask SmartDoc is in that corner on every MedStory page, from the width where it is a column in smartdoc.css
+const isLeft = (path) => path.startsWith('/medstory/') && window.innerWidth >= 1200
 const arrow_keys = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 
 const warn = (error) => console.warn('The assistant is hidden :', error)
@@ -151,7 +153,7 @@ function ComponentAssistant() {
 
     const guide = React.useMemo(() => rows ? matchGuide(rows, path, getRole()) : null, [rows, path])
     const is_shown = guide !== null
-    const position = saved ? clampPosition(saved, view) : getDefaultPosition(view, default_bottom[path])
+    const position = saved ? clampPosition(saved, view) : getDefaultPosition(view, default_bottom[path], isLeft(path))
 
     useEffect(() => {
         let is_mounted = true
