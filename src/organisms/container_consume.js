@@ -6,6 +6,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faBowlRice, faCake, faEdit, faHeart, faLocationDot, faMugSaucer, faTriangleExclamation } from "@fortawesome/free-solid-svg-icons"
 import { convertDatetime, getConsumeTimeCategory, parseUTCDatetime, ucFirstChar } from '../modules/helpers/converter'
 import ManagePayment from '../pages/consume/[slug]/usecases/manage_payment'
+import GetBodyCheck from '../pages/consume/[slug]/usecases/get_body_check'
 import ComponentTextMessageNoData from '../atoms/text_message_no_data'
 import ComponentContainerMaps from '../molecules/container_maps'
 import ComponentButton from '../atoms/button'
@@ -113,6 +114,7 @@ export default function ComponentContainerConsume({items, type, func, fetchConsu
                         {chips}
                         <span className='btn btn-primary rounded-pill px-3 py-1 consume-from-holder'>{items['consume_from']}</span>
                     </div>
+                    <GetBodyCheck main_ing={detail['main_ing']} consume_name={items['consume_name']}/>
                     <h2 className='card-title'>Tags</h2>
                     <div className='consume-chips'>
                         {tags && tags.length > 0 ? tags : <ComponentTextMessageNoData is_with_image={false} message="No Tag found"/>}

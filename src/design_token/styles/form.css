@@ -336,8 +336,51 @@
     color: var(--darkColor);
     font-size: var(--textSM);
 }
+.ingredient-mark {
+    margin-right: 6px;
+    color: var(--darkColor);
+}
+.ingredient-mark.is-good { color: #0B6B4C; }
+.ingredient-mark.is-warning { color: #8A4B00; }
+.ingredient-mark.is-danger { color: #B42318; }
 .ingredient-field > .past-caption, .ingredient-guess {
     margin: 10px 0 0;
+}
+.body-test-form {
+    display: grid;
+    gap: var(--spaceLG);
+    text-align: left;
+}
+.body-test-form fieldset {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spaceMD);
+}
+.body-test-form legend {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--blackColor);
+}
+.body-test-form .form-text {
+    margin: 4px 0 0 4px;
+    font-size: var(--textSM);
+}
+.body-test-pressure {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+@media (max-width: 767.98px) {
+    .body-test-form fieldset {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 479.98px) {
+    .body-test-form fieldset {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 @media (max-width: 991.98px) {
     .consume-form {

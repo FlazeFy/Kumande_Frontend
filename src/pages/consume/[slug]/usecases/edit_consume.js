@@ -15,6 +15,9 @@ import ComponentBreakLine from '../../../../atoms/breakline'
 import ComponentTextMessageNoData from '../../../../atoms/text_message_no_data'
 import ComponentLoading from '../../../../atoms/loading'
 import InputIngredient from '../../../../molecules/input_ingredient'
+import ComponentBodyCheck from '../../../../molecules/body_check'
+import useBodyCheck from '../../../../modules/body/use_body_check'
+import { confirmBodyCheck } from '../../../../modules/body/confirm_check'
 
 export default function EditConsume(props){
     //Initial variable
@@ -23,6 +26,7 @@ export default function EditConsume(props){
     const [item, setItem] = useState(null)
     const [resMsgAll, setResMsgAll] = useState([])
     const token = getLocal("token_key")
+    const body = useBodyCheck()
     
     // Form
     const [consumeName, setConsumeName] = useState(props.data.consume_name)
@@ -100,6 +104,10 @@ export default function EditConsume(props){
     }
 
     const handleSubmit = async (e) => {
+        // Changing only the comment or tags of an old consume doesn't need the question again
+        const is_food_changed = consumeName !== props.data.consume_name || consumeMainIng !== props.data.consume_detail[0]['main_ing']
+        if(is_food_changed && !await confirmBodyCheck(body, consumeMainIng, consumeName)) return
+
         const consumeDetail = [{
             provide: consumeProvide,
             calorie: consumeCal,
@@ -192,7 +200,7 @@ export default function EditConsume(props){
                 </div>
                 <div className='row mb-3'>
                     <div className='col'>
-                        <InputIngredient id="edit-main-ing-input" value={consumeMainIng ?? ''} consume_name={consumeName} onchange={setConsumeMainIng}/>
+                        <InputIngredient id="edit-main-ing-input" value={consumeMainIng ?? ''} consume_name={consumeName} body={body} onchange={setConsumeMainIng}/>
                     </div>
                     <div className='col'>
                         <div className="form-floating">
@@ -200,6 +208,7 @@ export default function EditConsume(props){
                             <label htmlFor="floatingInput">Calorie</label>
                         </div>
                     </div>
+                    <ComponentBodyCheck body={body} name={consumeMainIng ?? ''} consume_name={consumeName}/>
                 </div>
                 <div className='row mb-3'>
                     <div className='col'>

@@ -436,6 +436,78 @@
 .level-chip.is-warning { background: var(--warningSoftBG); }
 .level-chip.is-danger { background: var(--dangerSoftBG); }
 
+/* Body check, how a main ingredient relates to the body info */
+.body-check-holder:empty {
+    display: none;
+}
+.body-check {
+    padding: 16px 20px;
+    border-radius: 20px;
+    background: var(--surfaceAltBG);
+    color: var(--blackColor);
+    font-size: var(--textMD);
+}
+.body-check.is-good { background: var(--successMistBG); }
+.body-check.is-warning { background: var(--warningMistBG); }
+.body-check.is-danger { background: var(--dangerMistBG); }
+.body-check h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.body-check p {
+    margin: 6px 0 0;
+}
+.body-check ul {
+    display: grid;
+    gap: 12px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.body-check .level-chip {
+    margin-right: 4px;
+}
+.body-check .body-check-note {
+    margin-top: 12px;
+    font-size: var(--textSM);
+}
+.row > .body-check-holder, .consume-chips + .body-check-holder {
+    margin-top: 16px;
+}
+.body-search {
+    display: grid;
+    gap: 14px;
+    max-width: 640px;
+}
+.body-group {
+    margin-top: var(--gap);
+}
+.body-group > summary {
+    margin-bottom: 12px;
+    color: var(--blackColor);
+    font-weight: 600;
+    cursor: pointer;
+}
+.body-group-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 14px;
+    align-items: start;
+}
+.body-missing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: var(--gap);
+}
+.body-missing p {
+    flex-basis: 100%;
+    margin: 0;
+}
+
 /* Chart */
 .chart-legend {
     display: grid;

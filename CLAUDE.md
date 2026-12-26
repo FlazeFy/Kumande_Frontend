@@ -13,6 +13,7 @@ npm run serve             # serve the production build on port 3001
 npm run guide             # write static/assistant_guide.json from the built-in guide text
 npm run test:assistant    # unit tests of the mascot (Node's own test runner, Node 22.7 or newer)
 npm run test:ingredient   # unit tests of the main ingredient list and its matching
+npm run test:body         # unit tests of the body metrics, and of the check against an ingredient
 npx styleguidist server   # component docs for src/atoms (examples in the sibling .md files)
 ```
 
@@ -69,7 +70,19 @@ Kuma floats over every page and explains it. `gatsby-browser.js` mounts `src/org
 - **List:** `src/design_token/variable/main_ingredient.json`, one row per line. The API seeds its `main_ingredient` table from a copy of this file. The field starts with this list and switches to `GET /api/v1/main_ingredient` when that answers, because it also has the ingredients the user added.
 - `name` is English and singular, and is what gets saved. `aliases` are other names of the same ingredient (Indonesian, spelling, brand), so "ayam" is saved as "Chicken". `dishes` are meals made of it, only used to search and guess.
 - A name or alias belongs to one ingredient only, a dish can be in many. Run `npm run test:ingredient` after a change.
+- `traits` say what the ingredient is made of or rich in (`high_purine`, `alcohol`, `dairy`, ...). They connect it to the body info. An ingredient of the user has none (`null`), so it is never called safe.
 - The client sends the name as `consume_detail[].main_ing`, never an id. The API looks up the ingredient, or adds it for that user.
+
+## Body info and ingredients
+
+The add and edit consume forms, the consume detail, and My Body Info say if a main ingredient is safe, needs a warning, or is prohibited for the user, always with the reason.
+
+- **Metrics:** `src/modules/body/metric.js` has every body metric with its unit, limits, and status. The cards, the form, and the check all use it, so never write a limit somewhere else. All metrics are optional, and a missing one is `null` (`0` in older data).
+- **Rules:** `src/design_token/variable/body_rule.json`, one row per line: a metric with this status, and an ingredient with this trait, gives this level and reason. The API seeds its `body_rule` table from a copy, and `GET /api/v1/body_rule` replaces the built-in rows when it answers.
+- **Check:** `check_ingredient.js` compares one ingredient with the latest numbers and the allergies. The worst level wins, and all reasons are shown. `useBodyCheck` (`use_body_check.js`) loads the data for it.
+- Only say "safe" when something was compared: no body number is `empty`, and an ingredient that is not in the list is `unknown`. A failed request is an error, not an empty body info.
+- The level is never saved with the consume, because it changes with every new test. The numbers of a body test don't go to Firestore.
+- Run `npm run test:body` after a change of the metrics, rules, or traits. Check the medical source of a new limit first.
 
 ## Styling
 

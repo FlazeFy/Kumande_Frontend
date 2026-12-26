@@ -16,6 +16,7 @@
     "test": "jest",
     "test:assistant": "node --no-warnings --test src/modules/assistant/assistant.test.js",
     "test:ingredient": "node --no-warnings --test src/modules/ingredient/ingredient.test.js",
+    "test:body": "node --no-warnings --test src/modules/body/body.test.js",
     "guide": "node --no-warnings scripts/build_assistant_guide.mjs"
   },
   "dependencies": {

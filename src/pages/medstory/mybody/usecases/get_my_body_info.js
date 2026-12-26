@@ -4,14 +4,15 @@ import { useState, useEffect } from "react"
 import { getLocal } from '../../../../modules/storages/local'
 import ComponentSegmentBar from '../../../../molecules/segment_bar'
 import ComponentVitalCard from '../../../../molecules/vital_card'
-import { convertDatetime, getCleanTitleFromCtx, ucFirstWord } from '../../../../modules/helpers/converter'
+import { convertDatetime, getCleanTitleFromCtx, ucFirstChar, ucFirstWord } from '../../../../modules/helpers/converter'
+import { getReadings, metrics } from '../../../../modules/body/metric'
 import GetManageBody from './get_manage_body'
+import PostBodyInfo from './post_body_info'
 import Swal from 'sweetalert2'
 import Axios from 'axios'
 import GetDataTable from '../../../../modules/templates/get_data_table'
 import { faTriangleExclamation } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import ComponentTextMessageNoData from '../../../../atoms/text_message_no_data'
 import ComponentAlertBox from '../../../../molecules/alert_box'
 import ComponentLoading from '../../../../atoms/loading'
 
@@ -21,7 +22,7 @@ const getLevelChip = (level) => {
     return <span className={`level-chip is-${tone}`}>{level}</span>
 }
 
-export default function GetMyBodyInfo({ctx}) {
+export default function GetMyBodyInfo({ctx, onchange, children}) {
     //Initial variable
     const [error, setError] = useState(null)
     const [isLoaded, setIsLoaded] = useState(false)
@@ -50,6 +51,10 @@ export default function GetMyBodyInfo({ctx}) {
             if (status === 200) {
                 setItems(result.data)
                 return result.data
+            } else if (status === 404) {
+                // A new user has no body info yet
+                setItems(null)
+                return null
             } else {
                 setItems(null)
                 throw new Error('Failed to fetch body info')
@@ -75,7 +80,7 @@ export default function GetMyBodyInfo({ctx}) {
         })
     }, [token, ctx])
 
-    const fetchAnalyze = async (blood_pressure, blood_glucose, calorie, height, weight, gout) => {
+    const fetchAnalyze = useCallback(async (blood_pressure, blood_glucose, calorie, height, weight, gout) => {
         const formatDate = (date) => {
             const d = new Date(date)
             const year = d.getFullYear()
@@ -126,11 +131,12 @@ export default function GetMyBodyInfo({ctx}) {
                 text: "Something went wrong!",
             })
         }
-    }
+    }, [])
 
-    useEffect(() => {
-        fetchBodyInfo()
+    const fetchAll = useCallback(() => {
+        return fetchBodyInfo()
             .then(bodyInfo => {
+                if(!bodyInfo) return null
                 const blood_pressure = bodyInfo.blood_pressure
                 const blood_glucose = bodyInfo.blood_glucose
                 const calorieDaily = bodyInfo.result
@@ -138,12 +144,23 @@ export default function GetMyBodyInfo({ctx}) {
                 const weight = bodyInfo.weight
                 const gout = bodyInfo.gout
 
+                // The analyze service needs all of them, and they are optional
+                if(![blood_pressure, blood_glucose, calorieDaily, height, weight, gout].every(Boolean)) return null
                 return fetchAnalyze(blood_pressure, blood_glucose, calorieDaily, height, weight, gout)
             })
             .catch(error => {
                 console.error('Error:', error);
             });
-    }, [fetchBodyInfo]);
+    }, [fetchBodyInfo, fetchAnalyze]);
+
+    useEffect(() => {
+        fetchAll()
+    }, [fetchAll]);
+
+    const handleChange = () => {
+        fetchAll()
+        onchange()
+    }
     
     if (error) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
@@ -190,55 +207,12 @@ export default function GetMyBodyInfo({ctx}) {
             },
         ];
 
-        // Null when it was never measured, or zero in the older data
-        const bmi = Number(items?.bmi) || null
-        const glucose = Number(items?.blood_glucose) || null
-        const gout = Number(items?.gout) || null
-        const cholesterol = Number(items?.cholesterol) || null
-        const [systolic, diastolic] = (items?.blood_pressure ?? '').split('/').map(Number)
-
-        // BMI Status (Source : CDC)
-        const bmi_status = bmi >= 30.0 ? 'Obesity' : 
-            bmi >= 25.0 ? 'Overweight':
-            bmi >= 18.5 ? 'Healthy Weight':
-            'Underweight'
-
-        // Glucose Status : Fasting (Source : CDC)
-        const glucose_status = glucose >= 126 ? 'Diabetes' :
-            glucose >= 100 ? 'Prediabetes' :
-            glucose >= 70 ? 'Normal' :
-            'Low'
-
-        // Gout Status : Fasting (Source : https://www.medicalnewstoday.com/articles/uric-acid-level)
-        const top_gout = items?.gender === 'male' ? 7.0 : 6.0
-        const bottom_gout = items?.gender === 'male' ? 2.5 : 1.5
-        const gout_status = gout > top_gout ? 'High' :
-            gout >= bottom_gout ? 'Normal' :
-            'Low'
-
-        // Total Cholesterol Status (Source : https://www.healthline.com/health/high-cholesterol/levels-by-age#adults)
-        // by gender
-        const cholesterol_status = cholesterol >= 240 ? 'High' :
-            cholesterol >= 200 ? 'Pre-High' :
-            cholesterol >= 120 ? 'Normal' :
-            'Low'
-
-        // Blood Preasure (Source : https://www.health.harvard.edu/heart-health/reading-the-new-blood-pressure-guidelines)
-        const systolic_status = systolic > 140 ? 'High' :
-            systolic > 120 ? 'Pre-High' :
-            systolic > 90 ? 'Normal' : 'Low'
-        const diastolic_status = diastolic > 90 ? 'High' :
-            diastolic > 80 ? 'Pre-High' :
-            diastolic > 60 ? 'Normal' : 'Low'
-
-        const getTone = (status) => 
-            ['High', 'Diabetes', 'Obesity'].includes(status) ? 'danger' :
-            ['Normal', 'Healthy Weight'].includes(status) ? 'good' : 'warning'
-        const getPosition = (val, bottom, top) => (val - bottom) / (top - bottom) * 100
-
-        // The card shows the more severe of the two
-        const severity = ['good', 'warning', 'danger']
-        const pressure_status = severity.indexOf(getTone(diastolic_status)) > severity.indexOf(getTone(systolic_status)) ? diastolic_status : systolic_status
+        const readings = getReadings(items)
+        const filled = metrics.filter(dt => readings[dt.key])
+        const missing = metrics.filter(dt => !readings[dt.key])
+        const summaries = { blood_pressure: summaryBloodPreasure, blood_glucose: summaryBloodGlucose, gout: summaryGout }
+        // The numbers can come from different tests, so each one has its own date
+        const getTestedAt = (key) => items.tested_at?.[key] ?? (key === 'bmi' ? items.calorie_updated : null)
 
         const analyzes = [
             { title: 'Blood Pressure', data: itemsBloodPreasure, columns: columnsBloodPreasure },
@@ -253,31 +227,47 @@ export default function GetMyBodyInfo({ctx}) {
                         <h2 className='card-title'>My Body Info</h2>
                         {items && <p className='card-caption'>Last Updated at {convertDatetime(items.created_at,'calendar')}</p>}
                     </div>
-                    <GetManageBody ctx={"manage_body"}/>
+                    <div className='d-flex flex-wrap gap-2'>
+                        <PostBodyInfo onchange={handleChange}/>
+                        <GetManageBody ctx={"manage_body"} onchange={handleChange}/>
+                    </div>
                 </div>
                 {
                     summaryCalorieAll &&
                         <p className='vital-notice'><FontAwesomeIcon icon={faTriangleExclamation}/> {summaryCalorieAll}</p>
                 }
                 <div className='vital-grid'>
-                    <ComponentVitalCard title='Blood Pressure' status={pressure_status} tone={getTone(pressure_status)} value={systolic && diastolic ? `${systolic}/${diastolic}` : null}
-                        range='Normal up to 120/80 mmHg' summary={summaryBloodPreasure}>
-                        <div className='vital-pressure'>
-                            <p><span>Systolic</span> <b>{systolic}</b></p>
-                            <ComponentSegmentBar value={systolic} max={140} label={`Systolic ${systolic}, ${systolic_status}`} total={12}/>
-                            <p><span>Diastolic</span> <b>{diastolic}</b></p>
-                            <ComponentSegmentBar value={diastolic} max={90} label={`Diastolic ${diastolic}, ${diastolic_status}`} total={12}/>
-                        </div>
-                    </ComponentVitalCard>
-                    <ComponentVitalCard title='Glucose' status={glucose_status} tone={getTone(glucose_status)} value={glucose} unit='mg/dL'
-                        percentage={getPosition(glucose, 70, 126)} range='Normal 70 to 99 mg/dL' summary={summaryBloodGlucose}/>
-                    <ComponentVitalCard title='Gout' status={gout_status} tone={getTone(gout_status)} value={gout} unit='mg/dL'
-                        percentage={getPosition(gout, bottom_gout, top_gout)} range={`Normal ${bottom_gout} to ${top_gout} mg/dL`} summary={summaryGout}/>
-                    <ComponentVitalCard title='Cholesterol' status={cholesterol_status} tone={getTone(cholesterol_status)} value={cholesterol} unit='mg/dL'
-                        percentage={getPosition(cholesterol, 120, 240)} range='Normal 120 to 199 mg/dL'/>
-                    <ComponentVitalCard title='BMI' status={bmi_status} tone={getTone(bmi_status)} value={bmi} unit='kg/m²'
-                        percentage={getPosition(bmi, 18.5, 35.0)} range={items?.calorie_updated ? `Last Updated at ${convertDatetime(items.calorie_updated,'calendar')}` : 'Healthy 18.5 to 24.9'}/>
+                    {
+                        filled.map(({ key, name, hint, unit }) => {
+                            const { value, status, tone, normal, percentage, ...reading } = readings[key]
+                            const tested_at = getTestedAt(key)
+
+                            return (
+                                <ComponentVitalCard key={key} title={name} status={status} tone={tone} value={value} unit={unit} percentage={percentage} summary={summaries[key]}
+                                    range={<>{hint && <>{ucFirstChar(hint)}<br/></>}{normal}{tested_at && <><br/>Tested {convertDatetime(tested_at, 'calendar')}</>}</>}>
+                                    {
+                                        key === 'blood_pressure' ?
+                                            <div className='vital-pressure'>
+                                                <p><span>Systolic</span> <b>{reading.systolic}</b></p>
+                                                <ComponentSegmentBar value={reading.systolic} max={140} label={`Systolic ${reading.systolic}, ${reading.systolic_status}`} total={12}/>
+                                                <p><span>Diastolic</span> <b>{reading.diastolic}</b></p>
+                                                <ComponentSegmentBar value={reading.diastolic} max={90} label={`Diastolic ${reading.diastolic}, ${reading.diastolic_status}`} total={12}/>
+                                            </div>
+                                        : undefined
+                                    }
+                                </ComponentVitalCard>
+                            )
+                        })
+                    }
                 </div>
+                {
+                    missing.length > 0 &&
+                        <div className='body-missing'>
+                            <p className='card-caption'>Not filled in yet, and all optional</p>
+                            {missing.map(dt => <span className='level-chip' key={dt.key}>{dt.name}</span>)}
+                        </div>
+                }
+                {children}
                 <h2 className='card-title mt-5'>What You Ate</h2>
                 <p className='card-caption mb-3'>How each meal relates to your numbers.</p>
                 {
@@ -289,7 +279,7 @@ export default function GetMyBodyInfo({ctx}) {
                             </section>
                         ))
                     :
-                        <ComponentTextMessageNoData is_with_image={false} message="No Analyze Found"/>
+                        <p className='card-caption'>Nothing to compare yet. This needs your blood pressure, glucose, gout, weight, height, and daily calorie.</p>
                 }
             </>
         )

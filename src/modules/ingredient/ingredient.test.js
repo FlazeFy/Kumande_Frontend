@@ -11,7 +11,7 @@ const search = (text) => searchIngredients(index, text).map(dt => dt.row.name)
 test('the list follows the rules of the data', () => {
     const owners = {}
     for(const row of rows){
-        assert.deepEqual(Object.keys(row), ['name', 'category', 'aliases', 'dishes'], row.name)
+        assert.deepEqual(Object.keys(row), ['name', 'category', 'aliases', 'dishes', 'traits'], row.name)
         assert.ok(row.name.length <= 75 && row.category.length <= 36, row.name)
         for(const text of [row.name, ...row.aliases, ...row.dishes]) assert.ok(text === text.trim() && normalizeName(text), `${row.name} : "${text}"`)
         // One name belongs to one ingredient, otherwise the API can't know which one is meant

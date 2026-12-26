@@ -8,6 +8,12 @@ const isRow = (dt) => dt && typeof dt.name === 'string' && Array.isArray(dt.alia
 
 let default_index
 
+// An API without the traits, or an ingredient of the user. Null means that nothing is known about it, so it can't be called safe
+const addTraits = (rows) => {
+    const traits = new Map(mainIngredientTokens.map(dt => [dt.name, dt.traits]))
+    return rows.map(dt => ({ ...dt, traits: Array.isArray(dt.traits) ? dt.traits : traits.get(dt.name) ?? null }))
+}
+
 // Starts with the built-in list, so the suggestions never wait. The list of the API also has what the user added
 export default function useIngredient() {
     const token = getLocal("token_key")
@@ -25,7 +31,7 @@ export default function useIngredient() {
             .then(res => res.ok ? res.json() : null)
             .then(result => {
                 const rows = Array.isArray(result?.data) ? result.data.filter(isRow) : []
-                if(is_mounted && rows.length > 0) setIndex(createIndex(rows))
+                if(is_mounted && rows.length > 0) setIndex(createIndex(addTraits(rows)))
             })
             .catch(() => {})
 

@@ -18,6 +18,9 @@ import paymentMethodTokens from '../../../design_token/variable/payment_method'
 import { type_icon } from '../../../organisms/container_consume'
 import ComponentLoading from '../../../atoms/loading'
 import InputIngredient from '../../../molecules/input_ingredient'
+import ComponentBodyCheck from '../../../molecules/body_check'
+import useBodyCheck from '../../../modules/body/use_body_check'
+import { confirmBodyCheck } from '../../../modules/body/confirm_check'
 
 const firestore_timeout = 5000
 const free_method = ['Free', 'Gift']
@@ -42,6 +45,7 @@ const getLocalNow = () => {
 export default function PostConsume() {
     //Initial variable
     const token = getLocal("token_key")
+    const body = useBodyCheck()
     const [tags, setTags] = useState(null)
     const [form, setForm] = useState(empty_form)
     const [consumeAt, setConsumeAt] = useState('')
@@ -145,6 +149,7 @@ export default function PostConsume() {
 
     const handleSubmit = async (e) => {
         e.preventDefault()
+        if(!await confirmBodyCheck(body, form.main_ing, form.consume_name)) return
         setIsSubmitting(true)
 
         try {
@@ -266,12 +271,13 @@ export default function PostConsume() {
                         }
                     </fieldset>
                     <div className='form-row'>
-                        <InputIngredient id="consume-main-ing-input" value={form.main_ing} consume_name={form.consume_name} onchange={(val) => setField('main_ing', val)}/>
+                        <InputIngredient id="consume-main-ing-input" value={form.main_ing} consume_name={form.consume_name} body={body} onchange={(val) => setField('main_ing', val)}/>
                         <div className="form-floating">
                             <input type="number" className="form-control" id="consume-calorie-input" placeholder="Calorie" required min={0} value={form.calorie} onChange={(e) => setField('calorie', e.target.value)}/>
                             <label htmlFor="consume-calorie-input">Calorie (Cal)</label>
                         </div>
                     </div>
+                    <ComponentBodyCheck body={body} name={form.main_ing} consume_name={form.consume_name}/>
                 </section>
                 <section className='form-card'>
                     <h2 className='card-title'>

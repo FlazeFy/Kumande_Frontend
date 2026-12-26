@@ -1,5 +1,5 @@
 "use client"
-import { faCalculator, faClockRotateLeft, faDroplet, faPaperPlane, faPlus, faTrash, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { faCalculator, faClockRotateLeft, faPaperPlane, faPlus, faTrash, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import React, { useCallback } from 'react'
 import { useState, useEffect } from "react"
@@ -9,11 +9,16 @@ import { convertDatetime, getCleanTitleFromCtx } from '../../../../modules/helpe
 import { add_firestore } from '../../../../modules/firebase/command'
 import Axios from 'axios'
 import $ from 'jquery'
+import { input_metrics } from '../../../../modules/body/metric'
+import { body_test_modal } from './post_body_info'
 import ComponentBodyBoxDashboard from '../../../../organisms/container_body_info'
 import ComponentAlertBox from '../../../../molecules/alert_box'
 import ComponentLoading from '../../../../atoms/loading'
 
-export default function GetManageBody({ctx}) {
+// Older data has a zero for a metric that was not measured
+const isFilled = (val) => Number(val ?? 0) !== 0
+
+export default function GetManageBody({ctx, onchange}) {
     //Initial variable
     const [error, setError] = useState(null)
     const [isLoaded, setIsLoaded] = useState(false)
@@ -23,7 +28,6 @@ export default function GetManageBody({ctx}) {
     const [itemsDashboard, setItemsDashboard] = useState(null)
     
     // Toogle
-    const [showInputRow, setShowInputRow] = useState(false)
     const [showInputCalRow, setShowInputCalRow] = useState(false)
     const [showChecboxBodyInfo, setShowChecboxBodyInfo] = useState(false)
     const [showChecboxCal, setShowChecboxCal] = useState(false)
@@ -33,12 +37,6 @@ export default function GetManageBody({ctx}) {
     const [height, setHeight] = useState(null)
     const [calorie, setCalorie] = useState(null)
 
-    // Body info form
-    const [bloodPressure, setBloodPressure] = useState(null)
-    const [glucose, setGlucose] = useState(null)
-    const [gout, setGout] = useState(null)
-    const [cholesterol, setCholesterol] = useState(null)
-    
     const fetchManageBody = useCallback(() => {
         fetch(`${process.env.GATSBY_API_URL}/api/v1/user/my_body_history`, {
             headers: {
@@ -69,20 +67,13 @@ export default function GetManageBody({ctx}) {
     }, [fetchManageBody]);
 
     // Add
-    const handleAddNewTestClick = () => {
-        setShowInputRow(true)
-    };
     const handleAddNewCalClick = () => {
         setShowInputCalRow(true)
     };
 
     // Cancel
     const closeManageBodyModal = () => {
-        setShowInputRow(false)
         setShowInputCalRow(false)
-    }
-    const cancelAddTest = () => {
-        setShowInputRow(false)
     }
     const cancelAddCal = () => {
         setShowInputCalRow(false)
@@ -111,10 +102,8 @@ export default function GetManageBody({ctx}) {
                     Authorization: `Bearer ${token}`
                 }
             })
-            if(response.status !== 200){
-                window.location.reload(false)
-                return response.data.message
-            } else {
+            // The API answers 201, and Axios throws on every error
+            if(response.status < 300){
                 setShowInputCalRow(false)
                 Swal.fire({
                     title: 'Success!',
@@ -122,44 +111,7 @@ export default function GetManageBody({ctx}) {
                     icon: 'success',
                 })  
                 fetchManageBody()
-            }
-        } catch (error) {
-            Swal.fire({
-                title: 'Error!',
-                text: 'Something wrong happen. Call the Admin!',
-                icon: 'error',
-            })  
-        }
-    }
-
-    const handleSubmitBodyInfo = async (e) => {
-        try {
-            let data = {
-                type: 'body_info',
-                blood_pressure: bloodPressure,
-                blood_glucose: glucose,
-                gout: gout,
-                cholesterol: cholesterol,
-            }
-
-            data.firebase_id = await add_firestore(data, 'body_info')     
-
-            const response = await Axios.post(`${process.env.GATSBY_API_URL}/api/v1/user/body_info/create`, data, {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            })
-            if(response.status !== 200){
-                window.location.reload(false)
-                return response.data.message
-            } else {
-                setShowInputRow(false)
-                Swal.fire({
-                    title: 'Success!',
-                    text: 'Body data saved',
-                    icon: 'success',
-                })  
-                fetchManageBody()
+                onchange()
             }
         } catch (error) {
             Swal.fire({
@@ -202,6 +154,7 @@ export default function GetManageBody({ctx}) {
                             icon: 'success',
                         })  
                         fetchManageBody()
+                        onchange()
                     }
                 }
             } catch (error) {
@@ -242,6 +195,7 @@ export default function GetManageBody({ctx}) {
                             icon: 'success',
                         })  
                         fetchManageBody()
+                        onchange()
                     }
                 }
             } catch (error) {
@@ -261,6 +215,9 @@ export default function GetManageBody({ctx}) {
             <ComponentLoading type="button"/>
         )
     } else {
+        // Every test only has some of the metrics, so a metric without any number has no column
+        const columns = input_metrics.filter(({ key }) => itemsBodyInfo.some(dt => isFilled(dt[key])))
+
         return (
             <>
                 <button className='btn btn-primary' onClick={fetchManageBody}
@@ -306,10 +263,7 @@ export default function GetManageBody({ctx}) {
                                                                 'To Deleted'
                                                         }
                                                     </th>
-                                                    <th scope="col">Blood Pressure</th>
-                                                    <th scope="col">Glucose</th>
-                                                    <th scope="col">Gout</th>
-                                                    <th scope="col">Cholesterol</th>
+                                                    {columns.map(dt => <th scope="col" key={dt.key}>{dt.name}</th>)}
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -325,51 +279,27 @@ export default function GetManageBody({ctx}) {
                                                                             <input className="form-check-input check-delete-body_info" type="checkbox" value={dt.id}></input>
                                                                     }
                                                                 </td>
-                                                                <td>{dt.blood_pressure}</td>
-                                                                <td>{dt.blood_glucose} mg/dL</td>
-                                                                <td>{dt.gout} mg/dL</td>
-                                                                <td>{dt.cholesterol} mg/dL</td>
+                                                                {columns.map(({ key, unit }) => <td key={key}>{isFilled(dt[key]) ? `${dt[key]} ${unit}` : '-'}</td>)}
                                                             </tr>
                                                         )
                                                     })
                                                 }
                                                 {
-                                                    showInputRow && (
-                                                        <tr className='tr-form'>
-                                                            <td><button className='btn btn-success w-100'><FontAwesomeIcon icon={faDroplet}/> Check</button></td>
-                                                            <td><input aria-label="Blood Pressure" type="text" className="form-control" onChange={(e)=>setBloodPressure(e.target.value)}/></td>
-                                                            <td><input aria-label="Glucose" type="number" className="form-control" onChange={(e)=>setGlucose(e.target.value)}/></td>
-                                                            <td><input aria-label="Gout" type="number" className="form-control" onChange={(e)=>setGout(e.target.value)}/></td>
-                                                            <td><input aria-label="Cholesterol" type="number" className="form-control" onChange={(e)=>setCholesterol(e.target.value)}/></td>
-                                                        </tr>
-                                                    )
-                                                }
-                                                {
                                                     !showChecboxBodyInfo ?
-                                                        !showInputRow ? 
-                                                            <tr>
-                                                                <td colSpan={1}>
-                                                                    <button className='btn btn-danger w-100' onClick={(e) => handleToogleDelete('body_info')}><FontAwesomeIcon icon={faTrash}/> Delete</button>
-                                                                </td>
-                                                                <td colSpan={4}>
-                                                                    <button className='btn btn-success w-100' onClick={handleAddNewTestClick}><FontAwesomeIcon icon={faPlus}/> Add New Test</button>
-                                                                </td>
-                                                            </tr>
-                                                        :
-                                                            <tr>
-                                                                <td colSpan={1}>
-                                                                    <button className='btn btn-danger w-100' onClick={cancelAddTest}><FontAwesomeIcon icon={faXmark}/> Cancel</button>
-                                                                </td>
-                                                                <td colSpan={4}>
-                                                                    <button className='btn btn-success w-100' onClick={handleSubmitBodyInfo}><FontAwesomeIcon icon={faPaperPlane}/> Submit</button>
-                                                                </td>
-                                                            </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <button className='btn btn-danger w-100' onClick={(e) => handleToogleDelete('body_info')}><FontAwesomeIcon icon={faTrash}/> Delete</button>
+                                                            </td>
+                                                            <td colSpan={Math.max(columns.length, 1)}>
+                                                                <button className='btn btn-success w-100' data-bs-toggle="modal" data-bs-target={`#${body_test_modal}`}><FontAwesomeIcon icon={faPlus}/> Add New Test</button>
+                                                            </td>
+                                                        </tr>
                                                     :
                                                         <tr>
                                                             <td colSpan={1}>
                                                                 <button className='btn btn-danger w-100' onClick={cancelDeleteBodyInfo}><FontAwesomeIcon icon={faXmark}/> Cancel</button>
                                                             </td>
-                                                            <td colSpan={4}>
+                                                            <td colSpan={Math.max(columns.length, 1)}>
                                                                 <button className='btn btn-danger w-100' onClick={(e) => handleToogleDelete('body_info')}><FontAwesomeIcon icon={faTrash}/> Delete</button>
                                                             </td>
                                                         </tr>

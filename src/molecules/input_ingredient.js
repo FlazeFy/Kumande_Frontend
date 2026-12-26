@@ -1,8 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
 
+// Font awesome
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
+
 // Modules
 import { detectIngredients, findIngredient, normalizeName, searchIngredients } from "../modules/ingredient/match_ingredient"
-import useIngredient from "../modules/ingredient/use_ingredient"
+import { body_levels } from "./body_check"
 
 const steps = { ArrowDown: 1, ArrowUp: -1 }
 
@@ -11,13 +14,14 @@ const steps = { ArrowDown: 1, ArrowUp: -1 }
  * @param {Object} props - The props object
  * @param {string} props.id - Id of the input
  * @param {string} props.value - The name of the ingredient. It can be one that is not in the list
- * @param {string} props.consume_name - The guess comes from this name
+ * @param {string} props.consume_name - The guess comes from this name. Without it, there is no guess
+ * @param {Object} props.body - Result of useBodyCheck. It has the list of ingredients, and marks the ones to watch
  * @param {function} props.onchange - Called with the new name
  *
  * @returns {React.Element}
  */
-export default function InputIngredient({id, value, consume_name, onchange}) {
-    const index = useIngredient()
+export default function InputIngredient({id, value, consume_name, body, onchange}) {
+    const { index } = body
     const [isOpen, setIsOpen] = useState(false)
     const [active, setActive] = useState(-1)
     const listRef = useRef(null)
@@ -25,11 +29,21 @@ export default function InputIngredient({id, value, consume_name, onchange}) {
     const results = useMemo(() => isOpen ? searchIngredients(index, value) : [], [index, isOpen, value])
     const guesses = useMemo(() => detectIngredients(index, consume_name), [index, consume_name])
     const is_new = isOpen && results.length === 0 && value.trim().length > 2
-    const is_list = results.length > 0
+    // A complete name needs no list, and the list would cover the check below the field
+    const is_list = results.length > 1 || (results.length === 1 && results[0].row !== findIngredient(index, value))
 
     useEffect(() => {
         listRef.current?.children[active]?.scrollIntoView({ block: 'nearest' })
     }, [active])
+
+    // Only about the ingredient itself. The rest of the meal is part of the check below the field
+    const getMark = (name, is_safe_shown) => {
+        const level = body.status === 'ready' ? body.check(name).level : null
+        if(!['prohibited', 'warning'].includes(level) && !(is_safe_shown && level === 'safe')) return null
+
+        const { label, tone, icon } = body_levels[level]
+        return <span className={`ingredient-mark is-${tone}`} title={label}><FontAwesomeIcon icon={icon}/><span className='visually-hidden'>{label}</span></span>
+    }
 
     const close = () => {
         setIsOpen(false)
@@ -88,7 +102,7 @@ export default function InputIngredient({id, value, consume_name, onchange}) {
                                     // The keyboard picks an option from the input
                                     // eslint-disable-next-line jsx-a11y/click-events-have-key-events
                                     <li key={row.name} id={`${id}-${idx}`} role="option" aria-selected={idx === active} onClick={() => pick(row.name)}>
-                                        <span><b>{row.name}</b>{normalizeName(matched) !== normalizeName(row.name) && <small> {matched}</small>}</span>
+                                        <span>{getMark(row.name)}<b>{row.name}</b>{normalizeName(matched) !== normalizeName(row.name) && <small> {matched}</small>}</span>
                                         {row.category && <span className='level-chip'>{row.category}</span>}
                                     </li>
                                 ))
@@ -104,7 +118,7 @@ export default function InputIngredient({id, value, consume_name, onchange}) {
                         <div className='tag-picker' role="group" aria-labelledby={`${id}-guess`}>
                             {
                                 guesses.map(row => (
-                                    <button type='button' key={row.name} aria-pressed={normalizeName(value) === normalizeName(row.name)} onClick={() => pick(row.name)}>{row.name}</button>
+                                    <button type='button' key={row.name} aria-pressed={normalizeName(value) === normalizeName(row.name)} onClick={() => pick(row.name)}>{getMark(row.name, true)}{row.name}</button>
                                 ))
                             }
                         </div>

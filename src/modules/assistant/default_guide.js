@@ -37,10 +37,10 @@ const defaultGuide = [
     web('/add_consume', 'exact', 'default', "Had something to eat or drink? Tell me about it here, and I'll keep it in your history.", [
         "Type the **Name** first. If you had it before, pick it from the list and I fill in the rest. Press **Start over** if it's the wrong one.",
         "Type the **Main ingredient** in English or Indonesian and pick it from the list, or tap one that I guessed from the name.",
+        "Read the box below it. It says if the ingredient is **Safe to consume**, a **Warning**, or **Prohibited** for you, and why. It uses your body info and allergies.",
         "Add a photo if you like. It can be a JPG or PNG under 7 MB.",
         "Check **Consume at**. The time decides if it counts as breakfast, lunch, or dinner.",
-        "Choose **Free** or **Gift** as the **Method** when you didn't pay. You don't need a price then.",
-        "Press the save button at the bottom when you're done."
+        "Choose **Free** or **Gift** as the **Method** when you didn't pay. You don't need a price then."
     ]),
     web('/consume', 'prefix', 'default', "This page is all about one meal: where it came from, what it cost, and when it's planned.", [
         "Press **Toggle Edit** to change the name, calorie, tags, and more. Press **Save Changes** when you're done.",
@@ -98,9 +98,10 @@ const defaultGuide = [
     ]),
     web('/medstory/mybody', 'exact', 'default', "Your latest body data, and how your meals relate to it. It's only a guide, so bring your results to a doctor.", [
         "Read the label on each card to see if a number is low, normal, or high.",
-        "Press **See History** to see your older results.",
-        "Press **Add New Test** there to add your blood pressure, glucose, gout, and cholesterol.",
-        "Press **Add New Data** there to add your weight, height, and daily calorie target.",
+        "Press **Add New Test** to add your results, like blood pressure, glucose, or LDL. Fill in only what you have.",
+        "Press **See History** to see your older results. Press **Add New Data** there to add your weight, height, and daily calorie target.",
+        "Type a food under **Ingredients and Your Body** to see if it's safe for you, and why.",
+        "Look below it for the ingredients of your last meals, with the ones to avoid first.",
         "Scroll to **What You Ate** to see which meals to watch."
     ]),
     web('/medstory/allergic', 'exact', 'default', "Tell me what you can't eat, and I check the name of every meal for it.", [
