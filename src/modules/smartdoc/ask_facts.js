@@ -4,11 +4,10 @@ import { critical_texts, getLinkText, getMealCount, getNumberTitle } from './bri
 import { getWeekDay } from './plan_check.js'
 import { getSuspectText } from './report.js'
 
-// Change it when more is sent, or when it goes to someone else. Then every user is asked again
-// The API has one version for each company : 1 is Anthropic, 2 is Google
-export const consent_version = 2
+// Change it when more is sent or saved, or when it goes to someone else. Then every user is asked again
+// The API has the same number for the company it uses now. 1 and 2 are older texts, from before the chat was saved
+export const consent_version = 3
 export const max_question = 500
-export const max_history = 3
 const max_fact = 60
 const max_text = 600
 const max_food = 10

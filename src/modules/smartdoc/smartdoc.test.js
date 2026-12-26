@@ -6,6 +6,7 @@ import { getCycleAlerts, getReadingNotes } from '../body/haid_relation.js'
 import { getReadings, metrics } from '../body/metric.js'
 import { getDayPhase, getHaidSummary, toDate, toDay } from '../helpers/haid.js'
 import { createIndex } from '../ingredient/match_ingredient.js'
+import { getChatTime, groupChat, readSaved } from './ask_chat.js'
 import { ask_parts, checkFoods, getFacts, getSuggestions, getUrgent, readAnswer } from './ask_facts.js'
 import { getBriefing, getLinkText, joinNames } from './briefing.js'
 import { food_days, getFoodLinks, getTrend } from './food_link.js'
@@ -429,4 +430,21 @@ test('an answer without a fact is not shown', () => {
     assert.deepEqual(getSuggestions(full, all_parts).length, 3)
     assert.match(getSuggestions(full, all_parts)[0], /^What does my Gout of 7.8 mean\?$/)
     assert.deepEqual(getSuggestions(full, []), ['What should I ask my doctor?'])
+})
+
+test('the saved chat is grouped by the day of the user', () => {
+    const at = (day, hour) => new Date(2026, 11, day, hour, 5).toISOString()
+    const row = (created_at, data = {}) => readSaved({ id: created_at, question: 'Why?', kind: 'explain', answer: ' Because. ', used: ['Gout 7.8'], created_at, ...data })
+    // Late in the evening and early in the morning can be the same day in UTC
+    const groups = groupChat([row(at(20, 9)), row(at(25, 23)), row(at(26, 1)), row(at(26, 8))], Date.UTC(2026, 11, 26) / 86400000)
+    assert.deepEqual(groups.map(dt => [dt.label, dt.rows.length]), [['Sunday, December 20, 2026', 1], ['Yesterday', 1], ['Today', 2]])
+    assert.equal(getChatTime(at(26, 8)), '08:05')
+    assert.deepEqual(groupChat([], 1), [])
+})
+
+test('a saved answer follows the same rules as a new one', () => {
+    const base = { id: 'a', question: 'Why?', kind: 'explain', answer: 'Because.', used: ['Gout 7.8'], created_at: '2026-12-26T01:00:00.000Z' }
+    assert.deepEqual(readSaved(base).answer, { kind: 'explain', text: 'Because.', used: [{ id: 'F1', text: 'Gout 7.8' }] })
+    assert.equal(readSaved({ ...base, used: [] }).answer.kind, 'not_in_data')
+    assert.match(readSaved({ ...base, kind: 'ask_doctor', answer: null, used: null }).answer.text, /doctor or pharmacist/)
 })

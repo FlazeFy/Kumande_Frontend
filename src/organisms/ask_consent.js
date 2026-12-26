@@ -30,9 +30,11 @@ export default function ComponentAskConsent({parts, getPreview, onsave, onstop, 
                 <ul>
                     <li>The answers are written by <b>Gemini</b>, an AI of <b>Google</b>, a company in the United States. Your question and the parts you pick below are sent to it, and can be processed in any country where Google works.</li>
                     <li>Your name, email, notes, and the names of your meals are never added. Don't type them in a question.</li>
-                    <li>Kumande doesn't save your questions or the answers. Google keeps them for up to 55 days to find misuse, and its staff can read a question that is flagged. It doesn't use them to improve its products.</li>
+                    <li>Kumande saves your questions, the answers, and the findings behind them in your account, and encrypts them. They stay until you delete them. You can delete one message, or the whole chat.</li>
+                    <li>So the AI can follow the conversation, up to 3 answered questions of the last hour are sent again with a new one.</li>
+                    <li>Google keeps what is sent for up to 55 days to find misuse, and its staff can read a question that is flagged. It doesn't use it to improve its products. Deleting a message here doesn't delete it there.</li>
                     <li>The AI only explains what SmartDoc found. It can't say what is safe, find an illness, or give advice about medicine, and it can be wrong.</li>
-                    <li>You can stop at any time. The rest of SmartDoc works the same without it.</li>
+                    <li>You can stop at any time. That also deletes the saved chat. The rest of SmartDoc works the same without it.</li>
                 </ul>
             </div>
             <fieldset className='ask-parts'>
@@ -55,7 +57,7 @@ export default function ComponentAskConsent({parts, getPreview, onsave, onstop, 
             }
             <label className='form-check'>
                 <input type='checkbox' className='form-check-input' name='agree' checked={isAgreed} onChange={(e) => setIsAgreed(e.target.checked)}/>
-                <span>I'm 18 or older, and I agree that Kumande sends my questions and the health data I picked to Google.</span>
+                <span>I'm 18 or older, and I agree that Kumande sends my questions and the health data I picked to Google, and saves the chat in my account.</span>
             </label>
             {error && <p className='haid-error' role='alert'>{error}</p>}
             <div className='ask-actions'>

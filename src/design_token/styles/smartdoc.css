@@ -314,6 +314,18 @@
 .ask-actions .btn-light {
     background: var(--primaryMistBG) !important;
 }
+/* The conversation scrolls by itself, so a long chat doesn't push the form away */
+.ask-body.is-chat {
+    position: relative;
+    margin-bottom: 14px;
+    border-radius: 12px;
+}
+@media (max-width: 1199.98px) {
+    .ask-body.is-chat {
+        max-height: 60vh;
+        overflow-y: auto;
+    }
+}
 .ask-chat {
     display: grid;
     gap: 18px;
@@ -321,20 +333,75 @@
     padding: 0;
     list-style: none;
 }
-.ask-chat > li {
+.ask-chat > li, .ask-pending {
     display: grid;
-    gap: 10px;
-    max-width: 860px;
+    gap: 8px;
+}
+.ask-chat .body-check {
+    justify-self: start;
+    max-width: min(94%, 720px);
+    border-bottom-left-radius: 6px;
 }
 .ask-question {
     justify-self: end;
     max-width: 85%;
-    margin: 0;
     padding: 10px 18px;
     border-radius: 20px;
+    border-bottom-right-radius: 6px;
     background: var(--primaryMistBG);
     color: var(--blackColor);
     overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+.ask-meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-left: 6px;
+    font-size: var(--textSM);
+}
+.ask-meta button {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--darkColor);
+}
+.ask-meta button:hover {
+    background: var(--dangerSoftBG);
+    color: var(--blackColor);
+}
+#ask-help .btn-link {
+    min-height: 0;
+    font-size: inherit !important;
+    line-height: inherit;
+}
+/* The date of what is read now stays on top */
+.ask-day {
+    display: grid;
+    justify-items: stretch;
+}
+.ask-panel .ask-date, .ask-older {
+    justify-self: center;
+    margin: 0 auto 12px;
+    font-size: var(--textSM);
+    font-weight: 500;
+}
+.ask-panel .ask-date {
+    position: sticky;
+    top: 4px;
+    z-index: 1;
+    background: var(--canvasBG);
+}
+.ask-older {
+    display: block;
+    border: 0;
+}
+.ask-older:hover {
+    background: var(--primarySoftBG);
 }
 .body-check .ask-facts ul {
     padding-left: 18px;
