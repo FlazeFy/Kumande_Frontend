@@ -1,0 +1,10 @@
+[
+{"name":"Beef liver","traits":["organ_meat","high_cholesterol","high_iron"]},
+{"name":"Shrimp","traits":["high_purine","high_cholesterol","shellfish"]},
+{"name":"Salmon","traits":["omega_3","fish"]},
+{"name":"Instant noodle","traits":["high_sodium","fast_carb","saturated_fat","gluten"]},
+{"name":"Rice","traits":["fast_carb"]},
+{"name":"Coffee","traits":["caffeine","iron_blocker"]},
+{"name":"Tempeh","traits":["high_iron","high_fiber","soy","high_calcium"]},
+{"name":"Avocado","traits":["high_potassium","high_fiber","healthy_fat"]}
+]

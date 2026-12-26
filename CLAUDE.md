@@ -126,6 +126,13 @@ The only part that sends health data to an outside company (Google, for Gemini, 
 - The levels of food are not saved. Under an old answer they are the ones of today, and the text says so.
 - The API adds the questions before a new one, and only when every part they used is still shared.
 
+## Landing page
+
+`src/pages/index.js` with the `src/organisms/landing_*.js` sections. Only promise what works in the app.
+
+- The food check and the haid ring use the real rules and phases, with a made up person. The foods are in `landing_check.json`, because `main_ingredient.json` is too big for the first page. `npm run test:body` checks that their traits are the same.
+- A new part that fades in must be in `revealed`, and can't have its own `transition`, or it never finishes.
+
 ## Styling
 
 Bootstrap 5 classes plus the CSS variables in `src/design_token/styles/global.css` (`--spaceMD`, `--textMD`, `--primaryColor`, ...), often used in inline styles. Global stylesheets must be imported in `gatsby-browser.js`, after Bootstrap so they can override it, and also listed in `styleguide.config.js` to appear in the component docs. Shared option lists are in `src/design_token/variable/`.

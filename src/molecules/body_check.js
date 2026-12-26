@@ -29,7 +29,7 @@ export function ComponentBodyReason({result}) {
         <ul>
             {
                 result.reasons.map(dt => (
-                    <li key={`${dt.title}_${dt.level}`}>
+                    <li key={`${dt.level}_${dt.text}`}>
                         <span className={`level-chip is-${body_levels[dt.level].tone}`}>{dt.level === 'safe' ? 'Good' : body_levels[dt.level].label}</span> <b>{dt.title}</b>
                         <p>{dt.text}</p>
                     </li>

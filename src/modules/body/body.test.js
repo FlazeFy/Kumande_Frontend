@@ -236,3 +236,7 @@ test('a phase gives tips, but never changes the level', () => {
     assert.deepEqual(inPhase('Spinach', null, good_body).tips, [])
     assert.deepEqual(inPhase('Something new', 'haid', good_body).tips, [])
 })
+
+test('the sample foods of the landing page are the same as in the list', () => {
+    for(const { name, traits } of read('landing_check')) assert.deepEqual(traits, rows.find(row => row.name === name)?.traits, name)
+})

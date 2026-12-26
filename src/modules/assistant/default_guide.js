@@ -6,11 +6,17 @@ const defaultGuide = [
     web('/', 'exact', 'default', "Welcome to Kumande! It's a diary for your meals, calories, food budget, and weekly plan. I'm Kuma, and I can explain every page to you.", [
         "Press **Sign in** to open your own diary.",
         "Press **See the features** to read what you can do here.",
+        "Scroll to **Know before the first bite**. Change what the sample person has, then tap a food to see if they can have it, and why.",
+        "Tap a phase under **Eat along with your haid** to see what helps in it.",
+        "Tap a question under **Good to know before you start** to read the answer.",
         "Press **Telegram bot** at the bottom to open our bot."
     ]),
     web('/', 'exact', 'user', "Welcome back! You're already signed in, so your diary is one tap away.", [
         "Press **Open dashboard** to see your day.",
         "Press **See the features** to read what you can do here.",
+        "Scroll to **Know before the first bite**. Change what the sample person has, then tap a food to see if they can have it, and why.",
+        "Tap a phase under **Eat along with your haid** to see what helps in it.",
+        "Tap a question under **Good to know before you start** to read the answer.",
         "Press **Telegram bot** at the bottom to open our bot."
     ]),
     web('/login', 'exact', 'default', "This is the door to your food diary. You can use your email or your username.", [

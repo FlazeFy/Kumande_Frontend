@@ -295,6 +295,276 @@ html:has(.landing) {
     margin: 0;
 }
 
+/* Text below the title of a section */
+.landing-lead {
+    max-width: 60ch;
+    margin: 20px 0 0;
+    font-size: 16px;
+}
+
+/* Food check. The person and the food on the left, the answer on the right */
+.check-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: var(--gap);
+    margin-top: 40px;
+}
+.check-grid h3 {
+    margin: 0;
+}
+.check-grid .card-box {
+    padding: 26px;
+}
+.check-foods {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 16px;
+}
+.check-foods button {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+    min-height: 44px;
+    padding: 8px 10px 8px 16px;
+    border: 0;
+    border-radius: 22px;
+    background: var(--surfaceAltBG);
+    color: var(--blackColor);
+    font-weight: 500;
+    text-align: left;
+}
+.check-foods button:hover {
+    background: var(--primaryMistBG);
+}
+.check-foods button[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 2px var(--blackColor);
+}
+.check-grid .body-check {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(24px, 2.6vw, 38px);
+    border-radius: var(--roundedCard);
+    font-size: var(--textXMD);
+}
+.check-grid .body-check .check-level {
+    margin: 2px 0 0;
+    font-size: clamp(28px, 3vw, 42px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+}
+.check-grid .body-check ul {
+    gap: 16px;
+    margin-top: 22px;
+}
+.check-grid .body-check-note {
+    margin-top: auto;
+    padding-top: 22px;
+}
+
+/* SmartDoc */
+.smart-land {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 64px);
+    margin-top: 40px;
+}
+.smart-tools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 clamp(20px, 3vw, 44px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.smart-tools > li {
+    display: flex;
+    gap: 16px;
+    padding: 24px 0;
+    border-top: 1.5px solid var(--lineStrongColor);
+}
+.smart-tools h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+}
+.smart-tools p {
+    margin: 0;
+}
+.smart-chat.card-box {
+    display: grid;
+    gap: 12px;
+    height: auto;
+    padding: 26px;
+}
+.smart-chat h3, .smart-chat > p {
+    margin: 0;
+}
+.smart-chat-date {
+    justify-self: center;
+}
+.smart-chat .ask-question {
+    margin-top: -2px;
+}
+.smart-chat .body-check {
+    justify-self: start;
+    max-width: 94%;
+    border-bottom-left-radius: 6px;
+}
+.smart-chat .body-check > p:first-child {
+    margin-top: 0;
+}
+
+/* Haid */
+.haid-band {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(24px, 5vw, 80px);
+    align-items: center;
+    padding: clamp(24px, 4.5vw, 68px);
+    border-radius: 40px;
+    background: var(--whiteColor);
+}
+.haid-band .phase-ring {
+    width: min(100%, 360px);
+    margin-inline: auto;
+}
+.haid-band .phase-ring-text {
+    font-size: 16px;
+}
+.haid-band .phase-ring-text b {
+    font-size: clamp(48px, 5vw, 72px);
+}
+.haid-band .phase-tabs {
+    margin: 26px 0 18px;
+}
+/* The longest phase needs two lines */
+.haid-band .phase-summary {
+    min-height: 3.2em;
+    margin: 0;
+}
+.haid-band-food {
+    display: grid;
+    gap: 12px;
+    margin: 18px 0 22px;
+}
+.haid-band-food > div {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 6px 12px;
+    align-items: baseline;
+}
+.haid-band-food dt {
+    font-weight: 600;
+    color: var(--blackColor);
+}
+.haid-band-food dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+}
+.haid-band-food .level-chip {
+    white-space: normal;
+}
+
+/* Start. The cards get a stronger color with every step */
+.start-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+    margin: 40px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.start-list li {
+    display: flex;
+    flex-direction: column;
+    padding: 26px;
+    border-radius: var(--roundedCard);
+    background: var(--whiteColor);
+}
+.start-list li:nth-child(2) { background: var(--primaryMistBG); }
+.start-list li:nth-child(3) { background: var(--primarySoftBG); }
+.start-list li:nth-child(n + 2) p { color: var(--blackColor); }
+.start-list h3 {
+    margin: 2px 0 8px;
+    font-size: 22px;
+}
+.start-list p {
+    margin: 0;
+}
+.start-list .card-caption {
+    margin-top: 18px;
+}
+.start-list .start-result {
+    margin-top: auto;
+    padding-top: 18px;
+    font-weight: 600;
+    color: var(--blackColor);
+}
+
+/* Questions */
+.landing-questions {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(28px, 5vw, 80px);
+    align-items: start;
+}
+.landing-questions img {
+    width: min(100%, 300px);
+    height: auto;
+    margin-top: 24px;
+}
+.question-list details {
+    border-bottom: 1.5px solid var(--lineStrongColor);
+}
+.question-list summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 4px;
+    color: var(--blackColor);
+    font-size: 18px;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+}
+.question-list summary::-webkit-details-marker {
+    display: none;
+}
+.question-list summary::after {
+    content: "+";
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--primaryMistBG);
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1;
+}
+.question-list details[open] summary::after {
+    content: "\2212";
+    background: var(--primarySoftBG);
+}
+.question-list summary:hover::after {
+    background: var(--primarySoftBG);
+}
+.question-list p {
+    max-width: 66ch;
+    margin: 0;
+    padding: 0 4px 24px;
+    font-size: 15px;
+}
+
 /* End */
 .landing-end {
     display: grid;
@@ -316,8 +586,16 @@ html:has(.landing) {
     padding: 24px var(--pageGutter) 36px;
     border-top: 1.5px solid var(--lineColor);
 }
+.landing-footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+}
 
 @media (max-width: 1199.98px) {
+    .smart-land {
+        grid-template-columns: minmax(0, 1fr);
+    }
     .landing-menu {
         display: none !important;
     }
@@ -368,11 +646,22 @@ html:has(.landing) {
         border-top: 0;
         border-left: 2px dashed var(--lineStrongColor);
     }
-    .feature-history, .medstory-band {
+    .feature-history, .medstory-band, .check-grid, .haid-band, .start-list, .landing-questions {
         grid-template-columns: minmax(0, 1fr);
     }
-    .medstory-band {
+    .medstory-band, .haid-band {
         border-radius: 32px;
+    }
+    /* The height of two reasons, so the page doesn't jump with every tap */
+    .check-grid .body-check {
+        grid-area: auto;
+        min-height: 290px;
+    }
+    .haid-band .phase-ring {
+        width: min(70%, 240px);
+    }
+    .landing-questions img {
+        display: none;
     }
     .medstory-band dl > div {
         grid-template-columns: 1fr;
@@ -381,6 +670,15 @@ html:has(.landing) {
 }
 @media (max-width: 575.98px) {
     .feature-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .smart-tools, .check-foods {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .check-grid .card-box, .check-grid .body-check, .smart-chat.card-box {
+        padding: 20px;
+    }
+    .haid-band-food > div {
         grid-template-columns: minmax(0, 1fr);
     }
     .demo-plate {
