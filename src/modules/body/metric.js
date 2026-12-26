@@ -1,3 +1,5 @@
+import { getToday } from '../helpers/haid.js'
+
 // Every body metric of the app. The status of a value is the last range that starts at or below it.
 // "male" and "female" are only used where the limits differ. The rules in body_rule.json use the same key and status.
 // Sources : CDC (BMI), ADA (glucose, HbA1c), Harvard Health and AHA (blood pressure), NCEP (cholesterol, triglycerides), WHO (hemoglobin),
@@ -33,7 +35,7 @@ export const metrics = [
     { key: 'potassium', name: 'Potassium', unit: 'mmol/L', group: 'Kidney and uric acid', min: 1, max: 10, step: 0.1, gauge: [3.5, 6], normal: 'Normal 3.5 to 5 mmol/L',
         ranges: both([[0, 'Low'], [3.5, 'Normal'], [5.01, 'High'], [6, 'Very High']]) },
     { key: 'hemoglobin', name: 'Hemoglobin', unit: 'g/dL', group: 'Blood, liver, and body', min: 2, max: 25, step: 0.1, gauge: { male: [8, 17.5], female: [8, 15.5] }, normal: { male: 'Normal 13 to 17.5 g/dL', female: 'Normal 12 to 15.5 g/dL' },
-        ranges: { male: [[0, 'Low'], [13, 'Normal'], [17.51, 'High']], female: [[0, 'Low'], [12, 'Normal'], [15.51, 'High']] } },
+        ranges: { male: [[0, 'Very Low'], [8, 'Low'], [13, 'Normal'], [17.51, 'High']], female: [[0, 'Very Low'], [8, 'Low'], [12, 'Normal'], [15.51, 'High']] } },
     { key: 'sgpt', name: 'SGPT', hint: 'ALT, liver', unit: 'U/L', group: 'Blood, liver, and body', min: 1, max: 5000, step: 1, gauge: { male: [0, 50], female: [0, 35] }, normal: { male: 'Normal up to 50 U/L', female: 'Normal up to 35 U/L' },
         ranges: { male: [[0, 'Normal'], [51, 'High'], [150, 'Very High']], female: [[0, 'Normal'], [36, 'High'], [105, 'Very High']] } },
     { key: 'waist', name: 'Waist', unit: 'cm', group: 'Blood, liver, and body', min: 30, max: 250, step: 1, gauge: { male: [50, 90], female: [50, 80] }, normal: { male: 'Healthy below 90 cm', female: 'Healthy below 80 cm' },
@@ -70,7 +72,7 @@ const getPressure = (metric, value) => {
         systolic, systolic_status, diastolic, diastolic_status }
 }
 
-// { gout : { value, text, status, tone, ... } }, without the metrics that are not filled in. Older data has a zero for those
+// { gout : { value, text, status, tone, tested_at, ... } }, without the metrics that are not filled in. Older data has a zero for those
 export const getReadings = (item) => {
     // Without a gender the stricter limits are used
     const gender = item?.gender === 'male' ? 'male' : 'female'
@@ -94,11 +96,16 @@ export const getReadings = (item) => {
             normal: pick(metric.normal), percentage: (value - bottom) / (top - bottom) * 100 }
     })
 
+    // The numbers can come from different tests, so each one has its own date. The BMI comes from the calorie data
+    Object.keys(readings).forEach(key => {
+        readings[key].tested_at = (key === 'bmi' ? item.calorie_updated : item.tested_at?.[key]) ?? null
+    })
+
     return readings
 }
 
 // Checks the form of a new test. Every metric is optional, but an empty test makes no sense
-export const getTestData = (form) => {
+export const getTestData = (form, today = getToday()) => {
     const data = {}
     const errors = {}
     const getNumber = (key) => String(form[key] ?? '').trim() === '' ? null : Number(String(form[key]).replace(',', '.'))
@@ -121,5 +128,14 @@ export const getTestData = (form) => {
         else data[key] = value
     })
 
-    return { data, errors, is_empty: Object.keys(data).length === 0 && Object.keys(errors).length === 0 }
+    const is_empty = !input_metrics.some(({ key }) => key in data || key in errors)
+    // The haid phase is taken from this day, and a result is often typed in a few days later
+    if(form.test_date){
+        if(form.test_date > today) errors.test_date = "The date can't be in the future"
+        else data.test_date = form.test_date
+    } else {
+        errors.test_date = 'Pick the day of the test'
+    }
+
+    return { data, errors, is_empty }
 }

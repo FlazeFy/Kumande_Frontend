@@ -37,7 +37,7 @@ export const createIndex = (rows) => {
         })
     })
 
-    return { names, dishes, terms }
+    return { rows, names, dishes, terms }
 }
 
 // The ingredient with exactly this name, in any of its languages

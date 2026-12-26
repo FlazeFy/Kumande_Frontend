@@ -10,7 +10,10 @@ import { add_firestore } from '../../../../modules/firebase/command'
 import Axios from 'axios'
 import $ from 'jquery'
 import { input_metrics } from '../../../../modules/body/metric'
+import { getDayPhase, toDate } from '../../../../modules/helpers/haid'
+import { getLocalDay } from '../../../../modules/helpers/date'
 import { body_test_modal } from './post_body_info'
+import ComponentPhaseChip from '../../../../atoms/phase_chip'
 import ComponentBodyBoxDashboard from '../../../../organisms/container_body_info'
 import ComponentAlertBox from '../../../../molecules/alert_box'
 import ComponentLoading from '../../../../atoms/loading'
@@ -18,7 +21,7 @@ import ComponentLoading from '../../../../atoms/loading'
 // Older data has a zero for a metric that was not measured
 const isFilled = (val) => Number(val ?? 0) !== 0
 
-export default function GetManageBody({ctx, onchange}) {
+export default function GetManageBody({ctx, haid_summary, onchange}) {
     //Initial variable
     const [error, setError] = useState(null)
     const [isLoaded, setIsLoaded] = useState(false)
@@ -217,6 +220,7 @@ export default function GetManageBody({ctx, onchange}) {
     } else {
         // Every test only has some of the metrics, so a metric without any number has no column
         const columns = input_metrics.filter(({ key }) => itemsBodyInfo.some(dt => isFilled(dt[key])))
+        const total_column = Math.max(columns.length, 1) + (haid_summary ? 1 : 0)
 
         return (
             <>
@@ -263,22 +267,27 @@ export default function GetManageBody({ctx, onchange}) {
                                                                 'To Deleted'
                                                         }
                                                     </th>
+                                                    {haid_summary && <th scope="col">Haid Phase</th>}
                                                     {columns.map(dt => <th scope="col" key={dt.key}>{dt.name}</th>)}
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 {
                                                     itemsBodyInfo.map((dt, idx)=>{
+                                                        const day = getLocalDay(dt.test_date ?? dt.created_at)
+                                                        const phase = haid_summary && getDayPhase(haid_summary, day)
+
                                                         return (
                                                             <tr key={`tbody_body_data_${idx}`}>
                                                                 <td>
                                                                     {
                                                                         !showChecboxBodyInfo ?
-                                                                            convertDatetime(dt.created_at,'datetime')
+                                                                            toDate(day)
                                                                         : 
                                                                             <input className="form-check-input check-delete-body_info" type="checkbox" value={dt.id}></input>
                                                                     }
                                                                 </td>
+                                                                {haid_summary && <td>{phase ? <ComponentPhaseChip phase={phase}/> : '-'}</td>}
                                                                 {columns.map(({ key, unit }) => <td key={key}>{isFilled(dt[key]) ? `${dt[key]} ${unit}` : '-'}</td>)}
                                                             </tr>
                                                         )
@@ -290,7 +299,7 @@ export default function GetManageBody({ctx, onchange}) {
                                                             <td>
                                                                 <button className='btn btn-danger w-100' onClick={(e) => handleToogleDelete('body_info')}><FontAwesomeIcon icon={faTrash}/> Delete</button>
                                                             </td>
-                                                            <td colSpan={Math.max(columns.length, 1)}>
+                                                            <td colSpan={total_column}>
                                                                 <button className='btn btn-success w-100' data-bs-toggle="modal" data-bs-target={`#${body_test_modal}`}><FontAwesomeIcon icon={faPlus}/> Add New Test</button>
                                                             </td>
                                                         </tr>
@@ -299,7 +308,7 @@ export default function GetManageBody({ctx, onchange}) {
                                                             <td colSpan={1}>
                                                                 <button className='btn btn-danger w-100' onClick={cancelDeleteBodyInfo}><FontAwesomeIcon icon={faXmark}/> Cancel</button>
                                                             </td>
-                                                            <td colSpan={Math.max(columns.length, 1)}>
+                                                            <td colSpan={total_column}>
                                                                 <button className='btn btn-danger w-100' onClick={(e) => handleToogleDelete('body_info')}><FontAwesomeIcon icon={faTrash}/> Delete</button>
                                                             </td>
                                                         </tr>

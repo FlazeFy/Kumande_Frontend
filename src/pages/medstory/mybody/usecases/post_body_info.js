@@ -8,6 +8,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faPaperPlane, faPlus } from '@fortawesome/free-solid-svg-icons'
 import { getLocal } from '../../../../modules/storages/local'
 import { getTestData, input_metrics, metric_groups } from '../../../../modules/body/metric'
+import { getToday } from '../../../../modules/helpers/haid'
 import ComponentModal from '../../../../molecules/modal'
 
 export const body_test_modal = 'addBodyTestModal'
@@ -16,7 +17,7 @@ export default function PostBodyInfo({onchange}) {
     //Initial variable
     const token = getLocal("token_key")
     const formRef = useRef(null)
-    const [form, setForm] = useState({})
+    const [form, setForm] = useState({ test_date: getToday() })
     const [errors, setErrors] = useState({})
     const [message, setMessage] = useState(null)
     const [isSubmitting, setIsSubmitting] = useState(false)
@@ -52,7 +53,7 @@ export default function PostBodyInfo({onchange}) {
                 }
             })
             formRef.current.closest('.modal').querySelector('.btn_close_modal').click()
-            setForm({})
+            setForm({ test_date: getToday() })
             onchange()
             Swal.fire({ icon: 'success', title: 'Success!', text: 'Body data saved' })
         } catch (error) {
@@ -77,6 +78,14 @@ export default function PostBodyInfo({onchange}) {
         <ComponentModal id={body_test_modal} title='Add New Test' size='modal-lg' button_class='btn btn-primary' button_icon={<FontAwesomeIcon icon={faPlus}/>} body={
             <form className='body-test-form' ref={formRef} onSubmit={handleSubmit} noValidate>
                 <p className='past-caption mb-0'>Everything is optional. Fill in only what you measured, and the rest keeps its latest number.</p>
+                <div className='body-test-date'>
+                    <div className='form-floating'>
+                        <input type='date' className={errors.test_date ? 'form-control is-invalid' : 'form-control'} id='body-test-date-input' data-metric='test_date' max={getToday()} aria-invalid={Boolean(errors.test_date)}
+                            aria-describedby='body-test_date-help' value={form.test_date} onChange={(e) => setField('test_date', 'test_date', e.target.value)}/>
+                        <label htmlFor='body-test-date-input'>Test date</label>
+                    </div>
+                    <p className={errors.test_date ? 'form-text text-danger' : 'form-text'} id='body-test_date-help'>{errors.test_date ?? 'The day of the test, not the day you got the result'}</p>
+                </div>
                 {
                     metric_groups.map(group => (
                         <fieldset key={group}>

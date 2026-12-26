@@ -4,6 +4,9 @@ import { readFileSync } from 'node:fs'
 import { createIndex } from '../ingredient/match_ingredient.js'
 import { checkIngredient } from './check_ingredient.js'
 import { getReadings, getTestData, input_metrics, metric_groups, metrics } from './metric.js'
+import { getCycleAlerts, getPhaseFoods, getReadingNotes } from './haid_relation.js'
+import { getDayPhase, getHaidSummary, phase_order, toDay } from '../helpers/haid.js'
+import { getLocalDay } from '../helpers/date.js'
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../design_token/variable/${name}.json`, import.meta.url), 'utf8'))
 const rows = read('main_ingredient')
@@ -56,7 +59,7 @@ test('the status changes at the right number', () => {
         ['triglyceride', 149, 'Normal'], ['triglyceride', 500, 'Very High'], ['creatinine', 1.2, 'Normal'], ['creatinine', 1.2, 'High', 'female'],
         ['egfr', 90, 'Normal'], ['egfr', 89, 'Slightly Low'], ['egfr', 59, 'Low'], ['egfr', 29, 'Very Low'],
         ['potassium', 3.4, 'Low'], ['potassium', 5, 'Normal'], ['potassium', 5.1, 'High'], ['potassium', 6, 'Very High'],
-        ['hemoglobin', 12.9, 'Low'], ['hemoglobin', 12, 'Normal', 'female'], ['heart_rate', 100, 'Normal'], ['heart_rate', 101, 'High'],
+        ['hemoglobin', 12.9, 'Low'], ['hemoglobin', 8, 'Low'], ['hemoglobin', 7.9, 'Very Low', 'female'], ['hemoglobin', 12, 'Normal', 'female'], ['heart_rate', 100, 'Normal'], ['heart_rate', 101, 'High'],
         ['waist', 89, 'Normal'], ['waist', 90, 'High'], ['waist', 80, 'High', 'female'], ['bmi', '24.9', 'Healthy Weight'], ['bmi', 30, 'Obesity'],
         ['blood_pressure', '120/80', 'Normal'], ['blood_pressure', '121/80', 'Pre-High'], ['blood_pressure', '118/95', 'High'], ['blood_pressure', '185/60', 'Very High'], ['blood_pressure', '85/75', 'Low'], ['blood_pressure', '88/95', 'High']
     ]) assert.equal(status(key, value, gender), expected, `${key} ${value} ${gender ?? ''}`)
@@ -69,10 +72,12 @@ test('a metric that is not filled in has no reading', () => {
 })
 
 test('the form only sends what is filled in', () => {
-    assert.deepEqual(getTestData({ hba1c: '5,8', systolic: '120', diastolic: '80', ldl: ' ' }), { data: { blood_pressure: '120/80', hba1c: 5.8 }, errors: {}, is_empty: false })
-    assert.ok(getTestData({}).is_empty && getTestData({ gout: '' }).is_empty)
+    assert.deepEqual(getTestData({ hba1c: '5,8', systolic: '120', diastolic: '80', ldl: ' ', test_date: '2026-12-20' }), { data: { blood_pressure: '120/80', hba1c: 5.8, test_date: '2026-12-20' }, errors: {}, is_empty: false })
+    assert.ok(getTestData({}).is_empty && getTestData({ gout: '', test_date: '2026-12-20' }).is_empty)
+    assert.deepEqual(getTestData({ gout: '5' }).errors, { test_date: 'Pick the day of the test' })
+    assert.ok(getTestData({ gout: '5', test_date: '2026-12-27' }, '2026-12-26').errors.test_date)
     for(const [form, key] of [[{ systolic: '120' }, 'blood_pressure'], [{ systolic: '80', diastolic: '120' }, 'blood_pressure'], [{ gout: 'abc' }, 'gout'], [{ gout: '0' }, 'gout'], [{ blood_glucose: '90.5' }, 'blood_glucose'], [{ potassium: '45' }, 'potassium']]){
-        const { errors, is_empty } = getTestData(form)
+        const { errors, is_empty } = getTestData({ ...form, test_date: '2026-12-20' })
         assert.deepEqual([Object.keys(errors), is_empty], [[key], false], JSON.stringify(form))
     }
 })
@@ -123,4 +128,111 @@ test('an allergy is found in the ingredient and in the name of the meal', () => 
 
     assert.equal(check('Tofu', healthy, ['Udang dan kedelai']).reasons.length, 1)
     assert.equal(check('Shrimp', {}, ['Udang']).level, 'prohibited')
+})
+
+// Cycles of 28 days : haid from 6 to 10 December, ovulation around the 19th, luteal from the 21st
+const food_rules = read('haid_food_rule')
+const metric_rules = read('haid_metric_rule')
+const haid = [{ id: 1, start_date: '2026-11-08', end_date: '2026-11-12' }, { id: 2, start_date: '2026-12-06', end_date: '2026-12-10' }]
+const summaryOf = (today, items = haid) => getHaidSummary(items, today)
+const readingsOf = (body, tested_at = {}) => getReadings({ gender: 'female', ...body, tested_at })
+const foodsOf = (phase, body = {}, allergies = []) => getPhaseFoods({ rows: index.rows, rules: food_rules, phase,
+    check: (name) => checkIngredient({ index, rules, readings: readingsOf(body), allergies, name }) })
+const alertsOf = (today, body, items) => getCycleAlerts({ rules: metric_rules, readings: readingsOf(body), summary: summaryOf(today, items) })
+
+test('every haid rule can be reached', () => {
+    const traits = new Set(rows.flatMap(row => row.traits))
+    const seen = new Set()
+    for(const rule of food_rules){
+        assert.deepEqual(Object.keys(rule), ['phase', 'trait', 'effect', 'title', 'reason'])
+        assert.ok(phase_order.includes(rule.phase) && traits.has(rule.trait) && ['good', 'limit'].includes(rule.effect), rule.trait)
+        assert.ok(!seen.has(`${rule.phase},${rule.trait}`), `${rule.phase} ${rule.trait} is in the list twice`)
+        seen.add(`${rule.phase},${rule.trait}`)
+    }
+    for(const rule of metric_rules){
+        assert.deepEqual(Object.keys(rule), ['kind', 'moment', 'metric', 'status', 'level', 'text'])
+        const metric = metrics.find(dt => dt.key === rule.metric)
+        const statuses = rule.metric === 'blood_pressure' ? ['Low', 'Normal', 'Pre-High', 'High', 'Very High'] : metric.ranges.female.map(([, name]) => name)
+        assert.ok([...phase_order, 'any', 'unusual_cycle', 'long_haid', 'low_hemoglobin'].includes(rule.moment), rule.moment)
+        assert.ok(rule.status === null || statuses.includes(rule.status), `${rule.metric} has no "${rule.status}"`)
+        assert.ok(['reading', 'now'].includes(rule.kind) && ['info', 'watch', 'doctor'].includes(rule.level) && rule.text.length <= 255)
+        const key = JSON.stringify([rule.kind, rule.moment, rule.metric, rule.status])
+        assert.ok(!seen.has(key), `${key} is in the list twice`)
+        seen.add(key)
+    }
+    assert.deepEqual([...new Set(food_rules.map(dt => dt.phase))], phase_order)
+})
+
+test('a number gets the phase of its own test, not the phase of today', () => {
+    const summary = summaryOf('2026-12-26')
+    assert.deepEqual([summary.current.name, getDayPhase(summary, toDay('2026-12-14')).name], ['luteal', 'follicular'])
+
+    const readings = readingsOf({ ldl: 135, heart_rate: 80, hemoglobin: 11, hba1c: 6, egfr: 95, gout: 5 },
+        { ldl: '2026-12-14', heart_rate: '2026-12-23', hemoglobin: '2026-12-07', hba1c: '2026-12-14', egfr: '2026-12-14', gout: '2025-01-01' })
+    const notes = getReadingNotes({ rules: metric_rules, readings, summary })
+    assert.match(notes.ldl.texts[0], /higher/)
+    assert.match(notes.heart_rate.texts[0], /few beats higher/)
+    assert.match(notes.hemoglobin.texts[0], /ferritin/)
+    assert.match(notes.hba1c.texts[0], /hemoglobin is low/)
+    // The kidneys don't follow the cycle, and there is no haid data that old
+    assert.deepEqual([notes.egfr.texts, notes.gout.phase, notes.gout.texts], [[], null, []])
+
+    const without_haid = getReadingNotes({ rules: metric_rules, readings, summary: null })
+    assert.deepEqual([without_haid.ldl.phase, without_haid.ldl.texts, without_haid.hba1c.texts.length], [null, [], 1])
+})
+
+test('the day of a test is the day for the user', () => {
+    assert.equal(getLocalDay('2026-12-20'), toDay('2026-12-20'))
+    const now = new Date(2026, 11, 20, 23, 30)
+    assert.equal(getLocalDay(now.toISOString()), toDay('2026-12-20'))
+    assert.equal(getLocalDay(now.toISOString().slice(0, 19).replace('T', ' ')), toDay('2026-12-20'))
+    assert.deepEqual([getLocalDay(null), getLocalDay('abc')], [null, null])
+})
+
+test('the numbers only ask for care in the right phase', () => {
+    const titles = (...args) => alertsOf(...args).map(dt => `${dt.level} ${dt.title.split(' ')[0]}`)
+    assert.deepEqual(titles('2026-12-07', { hemoglobin: 11, egfr: 50 }), ['doctor eGFR', 'watch Hemoglobin'])
+    assert.deepEqual(titles('2026-12-26', { hemoglobin: 11, egfr: 50 }), [])
+    assert.deepEqual(titles('2026-12-26', { hemoglobin: 7 }), ['doctor Hemoglobin'])
+    assert.deepEqual(titles('2026-12-26', { blood_glucose: 130, hba1c: 7 }), ['watch Glucose'])
+    assert.deepEqual(titles('2026-12-26', { hemoglobin: 13, blood_glucose: 90 }), [])
+
+    const long = [['2026-10-10', '2026-10-19'], ['2026-11-08', '2026-11-17'], ['2026-12-06', '2026-12-15']].map(([start_date, end_date], id) => ({ id, start_date, end_date }))
+    assert.match(alertsOf('2026-12-26', { hemoglobin: 11 }, long)[0].text, /longer than 7 days/)
+
+    const rare = ['2026-09-01', '2026-10-12', '2026-11-24'].map((start_date, id) => ({ id, start_date, end_date: null }))
+    assert.match(alertsOf('2026-12-10', { bmi: 31, waist: 95 }, rare)[0].title, /^Waist .* and BMI|^BMI .* and Waist/)
+})
+
+test('the food of a phase never goes against the body info or allergies', () => {
+    const iron = foodsOf('haid').find(dt => dt.trait === 'high_iron')
+    assert.ok(iron.picks.length === 6 && iron.avoided === null, iron.picks.join())
+    assert.ok(new Set(iron.picks.map(name => rows.find(row => row.name === name).category)).size >= 4, iron.picks.join())
+
+    const gout = foodsOf('haid', { gout: 9.5 }).find(dt => dt.trait === 'high_iron')
+    assert.ok(gout.picks.includes('Tofu') || gout.picks.includes('Spinach'), gout.picks.join())
+    assert.match(gout.avoided.because[0], /^Gout 9.5/)
+    assert.equal(rows.find(row => row.name === gout.avoided.names[0]).traits.some(trait => ['organ_meat', 'high_purine'].includes(trait)), true)
+
+    for(const phase of phase_order) for(const [body, allergies] of [[{ gout: 9.5, potassium: 6.1, ldl: 195 }, []], [{ egfr: 20, blood_glucose: 200 }, ['Susu', 'seafood', 'kacang']], [{}, ['ikan', 'kedelai']]]){
+        for(const food of foodsOf(phase, body, allergies).filter(dt => dt.effect === 'good')) for(const name of food.picks){
+            assert.ok(['safe', 'empty'].includes(checkIngredient({ index, rules, readings: readingsOf(body), allergies, name }).level), `${phase} ${name}`)
+        }
+    }
+    for(const phase of phase_order) for(const food of foodsOf(phase).filter(dt => dt.effect === 'good')) for(const name of food.picks) assert.ok(!rows.find(row => row.name === name).traits.includes('organ_meat'), name)
+    // Not the thing that blocks the iron next to the iron
+    for(const food of rows.filter(row => row.traits.includes('high_iron'))) assert.ok(!food.traits.includes('iron_blocker') && !food.name.includes('chocolate'), food.name)
+    // Not loaded yet, or failed. Nothing is picked, because nobody knows if it is safe
+    assert.ok(getPhaseFoods({ rows: index.rows, rules: food_rules, phase: 'haid', check: null }).filter(dt => dt.effect === 'good').every(dt => dt.picks.length === 0))
+})
+
+test('a phase gives tips, but never changes the level', () => {
+    const inPhase = (name, phase, body) => checkIngredient({ index, rules, readings: readingsOf(body), allergies: [], name, phase: phase && { name: phase }, phase_rules: food_rules })
+    const good_body = { gout: 4, blood_glucose: 90 }
+    assert.deepEqual([inPhase('Coffee', 'haid', good_body).level, inPhase('Coffee', 'haid', good_body).tips.map(dt => dt.effect)], ['safe', ['limit']])
+    assert.deepEqual(inPhase('Spinach', 'haid', good_body).tips.map(dt => dt.trait), ['high_iron'])
+    // "Good for iron" next to "prohibited" would be confusing
+    assert.deepEqual([inPhase('Beef liver', 'haid', { gout: 9.5 }).level, inPhase('Beef liver', 'haid', { gout: 9.5 }).tips], ['prohibited', []])
+    assert.deepEqual(inPhase('Spinach', null, good_body).tips, [])
+    assert.deepEqual(inPhase('Something new', 'haid', good_body).tips, [])
 })

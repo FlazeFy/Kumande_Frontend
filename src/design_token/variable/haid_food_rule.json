@@ -1,0 +1,19 @@
+[
+{"phase":"haid","trait":"high_iron","effect":"good","title":"Iron","reason":"You lose iron with the blood. This helps to refill it."},
+{"phase":"haid","trait":"vitamin_c","effect":"good","title":"Vitamin C","reason":"It helps your body take in the iron from plants. Have it in the same meal."},
+{"phase":"haid","trait":"omega_3","effect":"good","title":"Omega 3","reason":"It may ease cramps a little."},
+{"phase":"haid","trait":"ginger","effect":"good","title":"Ginger","reason":"It may ease cramps in the first days."},
+{"phase":"haid","trait":"iron_blocker","effect":"limit","title":"Tea, coffee, and cocoa","reason":"They block part of the iron in your food. Have them at least an hour after a meal."},
+{"phase":"haid","trait":"high_sodium","effect":"limit","title":"Salty food","reason":"Your body can hold more water these days, and salt adds to it."},
+{"phase":"follicular","trait":"high_iron","effect":"good","title":"Iron","reason":"A good time to refill the iron you lost in your haid."},
+{"phase":"follicular","trait":"vitamin_c","effect":"good","title":"Vitamin C","reason":"It helps your body take in the iron from plants. Have it in the same meal."},
+{"phase":"follicular","trait":"iron_blocker","effect":"limit","title":"Tea, coffee, and cocoa","reason":"They block part of the iron in your food. Have them at least an hour after a meal."},
+{"phase":"ovulation","trait":"high_fiber","effect":"good","title":"Vegetables, beans, and whole grains","reason":"This phase needs no special food. These are a good base for any day."},
+{"phase":"ovulation","trait":"omega_3","effect":"good","title":"Omega 3","reason":"This phase needs no special food, but it is good for your heart on any day."},
+{"phase":"ovulation","trait":"alcohol","effect":"limit","title":"Alcohol","reason":"The chance of pregnancy is highest now, and no amount is known to be safe for a baby."},
+{"phase":"luteal","trait":"high_calcium","effect":"good","title":"Calcium","reason":"It may ease the complaints before your haid, like mood changes."},
+{"phase":"luteal","trait":"high_fiber","effect":"good","title":"Fiber and slow carbs","reason":"They keep you full for longer, which helps when you crave sweets."},
+{"phase":"luteal","trait":"high_sodium","effect":"limit","title":"Salty food","reason":"Salt makes your body hold water, which adds to the bloating."},
+{"phase":"luteal","trait":"caffeine","effect":"limit","title":"Caffeine","reason":"It can make it harder to sleep, and affect your mood."},
+{"phase":"luteal","trait":"alcohol","effect":"limit","title":"Alcohol","reason":"It can affect your sleep and mood. If you could be pregnant, skip it."}
+]

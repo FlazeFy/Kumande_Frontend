@@ -111,6 +111,12 @@ export const getHaidSummary = (items, today_date = getToday()) => {
     return { ...summary, current: is_stale ? null : getDayPhase(summary, today) }
 }
 
+// Most adults have a cycle of 21 to 35 days and a haid of up to 7 days. One cycle is not enough to call it unusual
+export const getCycleFlags = ({ average_cycle, average_period, total_cycle }) => ({
+    is_unusual_cycle: total_cycle >= 2 && (average_cycle < 21 || average_cycle > 35),
+    is_long_haid: average_period > 7
+})
+
 // The phase of one day, or null when there is no data for it
 export const getDayPhase = (summary, day) => {
     const cycle = [...summary.cycles, ...summary.predictions].filter(dt => dt.start <= day).pop()

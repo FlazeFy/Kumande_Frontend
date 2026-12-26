@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react"
 // Font awesome
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faBan, faCircleCheck, faCircleQuestion, faTriangleExclamation } from "@fortawesome/free-solid-svg-icons"
+import ComponentPhaseChip from "../atoms/phase_chip"
 
 export const body_levels = {
     prohibited: { label: 'Prohibited', tone: 'danger', icon: faBan },
@@ -44,11 +45,12 @@ export function ComponentBodyReason({result}) {
  * @param {Object} props.body - Result of useBodyCheck
  * @param {string} props.name - The main ingredient
  * @param {string} props.consume_name - Allergies are searched in this name too
+ * @param {number} props.day - The day it is eaten, as a whole number like in haid.js. Today when it is left out
  * @param {boolean} props.is_body_page - Hides the link to the body info when the user is already there
  *
  * @returns {React.Element}
  */
-export default function ComponentBodyCheck({body, name, consume_name, is_body_page}) {
+export default function ComponentBodyCheck({body, name, consume_name, day, is_body_page}) {
     const [shown, setShown] = useState({ name, consume_name })
 
     useEffect(() => {
@@ -65,7 +67,7 @@ export default function ComponentBodyCheck({body, name, consume_name, is_body_pa
             </section>
         )
 
-        const result = body.check(shown.name, shown.consume_name)
+        const result = body.check(shown.name, shown.consume_name, day)
         const { label, tone, icon } = body_levels[result.level]
 
         return (
@@ -80,6 +82,22 @@ export default function ComponentBodyCheck({body, name, consume_name, is_body_pa
                             Add at least one body number to check it against your health.
                             {!is_body_page && <> <a href='/medstory/mybody' target='_blank' rel='noreferrer'>Open My Body Info</a></>}
                         </p>
+                }
+                {
+                    result.tips.length > 0 &&
+                        <div className='body-check-phase'>
+                            <ComponentPhaseChip phase={result.phase}/>
+                            <ul>
+                                {
+                                    result.tips.map(dt => (
+                                        <li key={dt.trait}>
+                                            <span className={dt.effect === 'good' ? 'level-chip is-good' : 'level-chip'}>{dt.effect === 'good' ? 'Good' : 'Go easy'}</span> <b>{dt.title}</b>
+                                            <p>{dt.reason}</p>
+                                        </li>
+                                    ))
+                                }
+                            </ul>
+                        </div>
                 }
                 {result.level !== 'empty' && result.level !== 'unknown' && <p className='body-check-note'>Only a guide from your latest numbers and the main ingredient. It doesn't replace your doctor.</p>}
             </section>

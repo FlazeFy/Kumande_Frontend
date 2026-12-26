@@ -18,6 +18,7 @@ import InputIngredient from '../../../../molecules/input_ingredient'
 import ComponentBodyCheck from '../../../../molecules/body_check'
 import useBodyCheck from '../../../../modules/body/use_body_check'
 import { confirmBodyCheck } from '../../../../modules/body/confirm_check'
+import { getLocalDay } from '../../../../modules/helpers/date'
 
 export default function EditConsume(props){
     //Initial variable
@@ -208,7 +209,7 @@ export default function EditConsume(props){
                             <label htmlFor="floatingInput">Calorie</label>
                         </div>
                     </div>
-                    <ComponentBodyCheck body={body} name={consumeMainIng ?? ''} consume_name={consumeName}/>
+                    <ComponentBodyCheck body={body} name={consumeMainIng ?? ''} consume_name={consumeName} day={getLocalDay(props.data.consume_at ?? props.data.created_at) ?? undefined}/>
                 </div>
                 <div className='row mb-3'>
                     <div className='col'>

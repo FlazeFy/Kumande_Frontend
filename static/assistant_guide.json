@@ -211,8 +211,8 @@
     "role": "default",
     "intro": "Your latest body data, and how your meals relate to it. It's only a guide, so bring your results to a doctor.",
     "tips": [
-      "Read the label on each card to see if a number is low, normal, or high.",
-      "Press **Add New Test** to add your results, like blood pressure, glucose, or LDL. Fill in only what you have.",
+      "Read the label on each card to see if a number is low, normal, or high. With a haid saved, it also shows your phase on that day.",
+      "Press **Add New Test** to add your results, like blood pressure, glucose, or LDL. Fill in only what you have, and pick the day of the test.",
       "Press **See History** to see your older results. Press **Add New Data** there to add your weight, height, and daily calorie target.",
       "Type a food under **Ingredients and Your Body** to see if it's safe for you, and why.",
       "Look below it for the ingredients of your last meals, with the ones to avoid first.",
@@ -254,8 +254,9 @@
     "tips": [
       "Press **Add haid** and fill in the **First day**. Leave the **Last day** empty if it's still going.",
       "Press **Haid ended** on the day it stops.",
-      "Pick a phase to read what to eat and do in it.",
-      "Tap a past day in the calendar to add a haid, or tap a haid to change it.",
+      "Pick a phase to read what to eat and do in it. I leave out the food that doesn't fit your body info or allergies.",
+      "Read **Your body in this phase** to see what to watch now, like low hemoglobin during your haid.",
+      "Tap a past day in the calendar to add a haid, or tap a haid to change it. A dot is a day with a body test.",
       "Your phases are set by themselves. Choose **Set myself** in the form to change the days."
     ]
   }

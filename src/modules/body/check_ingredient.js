@@ -1,4 +1,5 @@
 import { detectIngredients, findIngredient, normalizeName } from '../ingredient/match_ingredient.js'
+import { getPhaseTips } from './haid_relation.js'
 
 const levels = ['safe', 'warning', 'prohibited']
 
@@ -71,8 +72,10 @@ const mergeReasons = (reasons) => {
  * - prohibited, warning, safe
  * - unknown : the ingredient is not in our list, so nobody can say it is safe
  * - empty : the user has no body number yet. Not being an allergy is not enough to call it safe
+ *
+ * tips come from the haid phase of that day. They never change the level
  */
-export const checkIngredient = ({ index, rules, readings, allergies, name, consume_name }) => {
+export const checkIngredient = ({ index, rules, readings, allergies, name, consume_name, phase, phase_rules = [] }) => {
     const main = findIngredient(index, name)
     const allergy_list = splitAllergies(allergies)
     const others = allergy_list.length > 0 ? detectIngredients(index, consume_name) : []
@@ -91,5 +94,6 @@ export const checkIngredient = ({ index, rules, readings, allergies, name, consu
     const worst = Math.max(...reasons.map(dt => levels.indexOf(dt.level)), 0)
     const level = worst > 0 ? levels[worst] : !main?.traits ? 'unknown' : total === 0 ? 'empty' : 'safe'
 
-    return { name: main?.name ?? String(name ?? '').trim(), level, reasons: level === 'unknown' ? [] : reasons, total, total_allergy: allergy_list.length }
+    return { name: main?.name ?? String(name ?? '').trim(), level, reasons: level === 'unknown' ? [] : reasons, total, total_allergy: allergy_list.length,
+        phase: phase ?? null, tips: phase ? getPhaseTips({ rules: phase_rules, phase: phase.name, traits: main?.traits, level }) : [] }
 }

@@ -21,6 +21,7 @@ import InputIngredient from '../../../molecules/input_ingredient'
 import ComponentBodyCheck from '../../../molecules/body_check'
 import useBodyCheck from '../../../modules/body/use_body_check'
 import { confirmBodyCheck } from '../../../modules/body/confirm_check'
+import { toDay } from '../../../modules/helpers/haid'
 
 const firestore_timeout = 5000
 const free_method = ['Free', 'Gift']
@@ -277,7 +278,7 @@ export default function PostConsume() {
                             <label htmlFor="consume-calorie-input">Calorie (Cal)</label>
                         </div>
                     </div>
-                    <ComponentBodyCheck body={body} name={form.main_ing} consume_name={form.consume_name}/>
+                    <ComponentBodyCheck body={body} name={form.main_ing} consume_name={form.consume_name} day={consumeAt ? toDay(consumeAt) : undefined}/>
                 </section>
                 <section className='form-card'>
                     <h2 className='card-title'>

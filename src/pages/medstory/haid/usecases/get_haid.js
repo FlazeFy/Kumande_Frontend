@@ -5,8 +5,9 @@ import { getLocal } from '../../../../modules/storages/local'
 //Font awesome classicon
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faDroplet, faPlus, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons'
-import { getDayText, getHaidSummary, getToday, toDate } from '../../../../modules/helpers/haid'
+import { getCycleFlags, getDayText, getHaidSummary, getToday, toDate } from '../../../../modules/helpers/haid'
 import { getListData } from '../../../../modules/helpers/converter'
+import useBodyCheck from '../../../../modules/body/use_body_check'
 import haidPhaseTokens from '../../../../design_token/variable/haid_phase'
 import ComponentAlertBox from '../../../../molecules/alert_box'
 import ComponentModal from '../../../../molecules/modal'
@@ -14,6 +15,7 @@ import ComponentPhaseRing from '../../../../molecules/phase_ring'
 import ComponentLoading from '../../../../atoms/loading'
 import GetHaidCalendar from './get_haid_calendar'
 import GetHaidHistory from './get_haid_history'
+import GetPhaseBody from './get_phase_body'
 import GetPhaseRecommendation from './get_phase_recommendation'
 import ManageHaid from './manage_haid'
 
@@ -29,6 +31,7 @@ export default function GetHaid({ctx}) {
     const [selected, setSelected] = useState({ key: 0, item: null })
     const token = getLocal('token_key')
     const summary = useMemo(() => getHaidSummary(items), [items])
+    const body = useBodyCheck(summary)
 
     const fetchHaid = useCallback(() => {
         return fetch(`${process.env.GATSBY_API_URL}/api/v1/haid`, {
@@ -65,9 +68,8 @@ export default function GetHaid({ctx}) {
     }
 
     const { latest, current, late, next_haid, is_stale, average_cycle, average_period, total_cycle, today } = summary
+    const { is_unusual_cycle, is_long_haid } = getCycleFlags(summary)
     const is_open = latest && !latest.item.end_date && current && today - latest.start < 15
-    const is_unusual_cycle = total_cycle >= 2 && (average_cycle < 21 || average_cycle > 35)
-    const is_long_period = items.length > 0 && average_period > 7
 
     return (
         <>
@@ -109,18 +111,19 @@ export default function GetHaid({ctx}) {
                             </div>
                             {total_cycle === 0 && <p className='card-caption'>Your own average starts after your second haid. Until then we use a 28 day cycle.</p>}
                         </section>
-                        <GetPhaseRecommendation current={current?.name}/>
+                        <GetPhaseRecommendation current={current?.name} body={body}/>
+                        <GetPhaseBody body={body} summary={summary}/>
                         {
-                            (is_unusual_cycle || is_long_period) &&
+                            (is_unusual_cycle || is_long_haid) &&
                                 <p className='haid-notice'><FontAwesomeIcon icon={faTriangleExclamation}/> 
-                                    <span>Your average {is_long_period ? `haid is ${getDayText(average_period)}` : `cycle is ${getDayText(average_cycle)}`}. Most adults have a cycle of 21 to 35 days and a haid of up to 7 days. It can be normal for you, but it is worth asking a doctor.</span>
+                                    <span>Your average {is_long_haid ? `haid is ${getDayText(average_period)}` : `cycle is ${getDayText(average_cycle)}`}. Most adults have a cycle of 21 to 35 days and a haid of up to 7 days. It can be normal for you, but it is worth asking a doctor.</span>
                                 </p>
                         }
-                        <GetHaidCalendar summary={summary} modal={modal} onadd={openAdd} onedit={openForm}/>
+                        <GetHaidCalendar summary={summary} gender={body.gender} modal={modal} onadd={openAdd} onedit={openForm}/>
                         <GetHaidHistory summary={summary} modal={modal} onedit={openForm}/>
                     </div>
             }
-            <p className='haid-disclaimer'>Phases and dates are estimates. Don't use them as birth control or in place of medical advice.</p>
+            <p className='haid-disclaimer'>Phases and dates are estimates. They don't fit if you are pregnant, breastfeeding, or using hormonal birth control. Don't use them as birth control or in place of medical advice.</p>
             {/* Only the form is reset, bootstrap needs the modal itself to stay */}
             <ComponentModal id='manageHaid' title={selected.item?.id ? 'Edit haid' : 'Add haid'} button_template={<></>} body={
                 <ManageHaid key={selected.key} item={selected.item} items={items} onchange={fetchHaid}/>

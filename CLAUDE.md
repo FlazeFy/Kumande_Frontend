@@ -13,7 +13,7 @@ npm run serve             # serve the production build on port 3001
 npm run guide             # write static/assistant_guide.json from the built-in guide text
 npm run test:assistant    # unit tests of the mascot (Node's own test runner, Node 22.7 or newer)
 npm run test:ingredient   # unit tests of the main ingredient list and its matching
-npm run test:body         # unit tests of the body metrics, and of the check against an ingredient
+npm run test:body         # unit tests of the body metrics, the check against an ingredient, and the relation with the haid
 npx styleguidist server   # component docs for src/atoms (examples in the sibling .md files)
 ```
 
@@ -83,6 +83,17 @@ The add and edit consume forms, the consume detail, and My Body Info say if a ma
 - Only say "safe" when something was compared: no body number is `empty`, and an ingredient that is not in the list is `unknown`. A failed request is an error, not an empty body info.
 - The level is never saved with the consume, because it changes with every new test. The numbers of a body test don't go to Firestore.
 - Run `npm run test:body` after a change of the metrics, rules, or traits. Check the medical source of a new limit first.
+
+## Haid and body info
+
+`src/modules/body/haid_relation.js` connects the haid phase to body numbers and food. It is used by the haid page, My Body Info, and the ingredient check.
+
+- **Phase and food:** `haid_food_rule.json`: in this phase, an ingredient with this trait is `good` or better to `limit`. A phase is not an illness, so it only gives a tip and never changes safe / warning / prohibited.
+- The haid page picks ingredients for the `good` rules, and leaves out what the body numbers or allergies speak against. So never name an ingredient in `haid_phase.js`.
+- **Phase and numbers:** `haid_metric_rule.json`. `reading` says how the phase **of the test day** can move a number. `now` says what a number means in the phase of today. `moment` is a phase, or `any`, `unusual_cycle`, `long_haid`, or `low_hemoglobin`.
+- Both files are the fallback of `GET /api/v1/haid/rule` (`{ food, metric }`), and the API seeds from a copy.
+- The phase of a number comes from `test_date`, the day of the test. Older tests only have `created_at`.
+- When the haid can't be loaded, only the phase tips are missing. The ingredient check still works.
 
 ## Styling
 

@@ -6,6 +6,11 @@ import ComponentSegmentBar from '../../../../molecules/segment_bar'
 import ComponentVitalCard from '../../../../molecules/vital_card'
 import { convertDatetime, getCleanTitleFromCtx, ucFirstChar, ucFirstWord } from '../../../../modules/helpers/converter'
 import { getReadings, metrics } from '../../../../modules/body/metric'
+import { getCycleAlerts, getReadingNotes } from '../../../../modules/body/haid_relation'
+import useHaidRelation from '../../../../modules/body/use_haid_relation'
+import { toDate } from '../../../../modules/helpers/haid'
+import ComponentCycleAlert from '../../../../molecules/cycle_alert'
+import ComponentPhaseChip from '../../../../atoms/phase_chip'
 import GetManageBody from './get_manage_body'
 import PostBodyInfo from './post_body_info'
 import Swal from 'sweetalert2'
@@ -28,6 +33,7 @@ export default function GetMyBodyInfo({ctx, onchange, children}) {
     const [isLoaded, setIsLoaded] = useState(false)
     const token = getLocal("token_key")
     const [items, setItems] = useState(null)
+    const { summary: haid_summary, metric_rules } = useHaidRelation()
 
     // Analyze
     const [itemsBloodPreasure, setItemsBloodPreasure] = useState(null)
@@ -211,8 +217,9 @@ export default function GetMyBodyInfo({ctx, onchange, children}) {
         const filled = metrics.filter(dt => readings[dt.key])
         const missing = metrics.filter(dt => !readings[dt.key])
         const summaries = { blood_pressure: summaryBloodPreasure, blood_glucose: summaryBloodGlucose, gout: summaryGout }
-        // The numbers can come from different tests, so each one has its own date
-        const getTestedAt = (key) => items.tested_at?.[key] ?? (key === 'bmi' ? items.calorie_updated : null)
+        const relation = { rules: metric_rules, readings, summary: haid_summary }
+        const notes = getReadingNotes(relation)
+        const phase = haid_summary?.current
 
         const analyzes = [
             { title: 'Blood Pressure', data: itemsBloodPreasure, columns: columnsBloodPreasure },
@@ -225,26 +232,28 @@ export default function GetMyBodyInfo({ctx, onchange, children}) {
                 <div className='card-head'>
                     <div>
                         <h2 className='card-title'>My Body Info</h2>
-                        {items && <p className='card-caption'>Last Updated at {convertDatetime(items.created_at,'calendar')}</p>}
+                        {items?.created_at && <p className='card-caption'>Last Updated at {convertDatetime(items.created_at,'calendar')}</p>}
                     </div>
                     <div className='d-flex flex-wrap gap-2'>
                         <PostBodyInfo onchange={handleChange}/>
-                        <GetManageBody ctx={"manage_body"} onchange={handleChange}/>
+                        <GetManageBody ctx={"manage_body"} haid_summary={haid_summary} onchange={handleChange}/>
                     </div>
                 </div>
                 {
                     summaryCalorieAll &&
                         <p className='vital-notice'><FontAwesomeIcon icon={faTriangleExclamation}/> {summaryCalorieAll}</p>
                 }
+                {phase && <p className='cycle-now'><ComponentPhaseChip phase={phase}/> Day {phase.day} of your cycle. <a href='/medstory/haid'>Open Haid Monitoring</a></p>}
+                <ComponentCycleAlert alerts={getCycleAlerts(relation)}/>
                 <div className='vital-grid'>
                     {
                         filled.map(({ key, name, hint, unit }) => {
                             const { value, status, tone, normal, percentage, ...reading } = readings[key]
-                            const tested_at = getTestedAt(key)
+                            const { day, phase: test_phase, texts } = notes[key]
 
                             return (
-                                <ComponentVitalCard key={key} title={name} status={status} tone={tone} value={value} unit={unit} percentage={percentage} summary={summaries[key]}
-                                    range={<>{hint && <>{ucFirstChar(hint)}<br/></>}{normal}{tested_at && <><br/>Tested {convertDatetime(tested_at, 'calendar')}</>}</>}>
+                                <ComponentVitalCard key={key} title={name} status={status} tone={tone} value={value} unit={unit} percentage={percentage} summary={summaries[key]} notes={texts}
+                                    range={<>{hint && <>{ucFirstChar(hint)}<br/></>}{normal}{day !== null && <><br/>Tested {toDate(day)}</>}{test_phase && <><br/><ComponentPhaseChip phase={test_phase}/></>}</>}>
                                     {
                                         key === 'blood_pressure' ?
                                             <div className='vital-pressure'>

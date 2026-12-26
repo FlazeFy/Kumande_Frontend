@@ -10,6 +10,7 @@
     gap: var(--gap);
 }
 @media (min-width: 992px) {
+    .haid-now.card-box { position: sticky; top: 96px; align-self: start; height: auto; }
     .haid-grid > :nth-last-child(2) { grid-column: 2; order: 2; }
     .haid-grid > :nth-last-child(1) { grid-column: 1; order: 1; }
 }
@@ -141,7 +142,7 @@
 .phase-tabs button[aria-pressed="true"] {
     background: var(--phaseSoftBG);
 }
-.phase-tabs i, .phase-legend i, .phase-name i {
+.phase-tabs i, .phase-legend i, .phase-name i, .phase-chip i {
     width: 11px;
     height: 11px;
     flex-shrink: 0;
@@ -173,6 +174,75 @@
     padding-left: 18px;
 }
 
+.phase-food {
+    margin-bottom: 14px;
+}
+.phase-food p {
+    margin: 2px 0 0;
+}
+.phase-pick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 6px;
+}
+.phase-avoid {
+    font-size: var(--textSM);
+}
+.level-chip.phase-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--whiteColor);
+    box-shadow: inset 0 0 0 1.5px var(--lineColor);
+}
+
+/* Body info next to the phase */
+.cycle-body {
+    grid-column: 1 / -1;
+}
+.cycle-body > .card-caption {
+    margin-bottom: 14px;
+}
+.cycle-body h3, .haid-test h3 {
+    margin: 18px 0 10px;
+    font-size: var(--textLG);
+    font-weight: 600;
+}
+.cycle-alert, .cycle-reading, .haid-test ul {
+    display: grid;
+    gap: 12px;
+    margin: 0 0 var(--gap);
+    padding: 0;
+    list-style: none;
+}
+.cycle-alert, .cycle-reading {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+.cycle-alert li, .cycle-reading li {
+    padding: 16px 18px;
+    border-radius: 20px;
+    background: var(--surfaceAltBG);
+    color: var(--blackColor);
+    font-size: var(--textMD);
+}
+.cycle-alert li.is-danger { background: var(--dangerMistBG); }
+.cycle-alert li.is-warning { background: var(--warningMistBG); }
+.cycle-alert p, .haid-test p {
+    margin: 6px 0 0;
+}
+.cycle-reading p {
+    margin: 0 0 6px;
+}
+.cycle-now {
+    margin-bottom: 14px;
+}
+.body-check-phase {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1.5px solid var(--lineColor);
+}
+
 /* Calendar */
 .haid-calendar {
     display: grid;
@@ -185,6 +255,7 @@
     text-align: center;
 }
 .haid-day {
+    position: relative;
     display: grid;
     place-items: center;
     min-height: 48px;
@@ -204,6 +275,23 @@ button.haid-day:hover {
 .haid-day.is-today {
     box-shadow: inset 0 0 0 2.5px var(--blackColor);
     font-weight: 700;
+}
+.haid-test-dot {
+    position: absolute;
+    bottom: 5px;
+    left: calc(50% - 3px);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--blackColor);
+}
+.haid-test ul {
+    margin: 0;
+}
+.phase-legend .is-test i {
+    width: 6px;
+    height: 6px;
+    background: var(--blackColor);
 }
 .phase-legend {
     display: flex;

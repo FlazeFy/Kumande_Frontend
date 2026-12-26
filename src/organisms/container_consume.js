@@ -114,7 +114,7 @@ export default function ComponentContainerConsume({items, type, func, fetchConsu
                         {chips}
                         <span className='btn btn-primary rounded-pill px-3 py-1 consume-from-holder'>{items['consume_from']}</span>
                     </div>
-                    <GetBodyCheck main_ing={detail['main_ing']} consume_name={items['consume_name']}/>
+                    <GetBodyCheck main_ing={detail['main_ing']} consume_name={items['consume_name']} consume_at={items['consume_at'] ?? items['created_at']}/>
                     <h2 className='card-title'>Tags</h2>
                     <div className='consume-chips'>
                         {tags && tags.length > 0 ? tags : <ComponentTextMessageNoData is_with_image={false} message="No Tag found"/>}
