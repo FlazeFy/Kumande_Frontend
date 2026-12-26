@@ -158,10 +158,18 @@ const defaultGuide = [
         "Your phases are set by themselves. Choose **Set myself** in the form to change the days.",
         "Ask about your phase in **Ask SmartDoc**. An AI answers there, so you choose first what you share."
     ]),
+    web('/medstory/symptom', 'exact', 'default', "This is your symptom diary. Write down how you feel, and I look for what may be behind it.", [
+        "Press **Log a symptom**, pick what you felt and how bad it is, and set the time it started. The right time matters.",
+        "Tap a symptom in **Symptom diary** to change or delete it.",
+        "Read **What it shows** to see if a food, a body number, or your haid may be linked. Food needs at least 3 times of the same symptom.",
+        "When a food may be behind an allergy, press the button below it to add it to your allergies.",
+        "Take your symptoms to your doctor with **Doctor report** in **SmartDoc**. Trouble breathing or a swollen face? Get emergency help right away.",
+        "Ask about a pattern in **Ask SmartDoc**. An AI answers there, so you choose first what you share."
+    ]),
     web('/medstory/smartdoc', 'exact', 'default', "SmartDoc puts your meals, body info, allergies, and haid together. It's only a guide, so see a doctor when something worries you.", [
         "Start with **What matters now**. It has the 3 most important things. Press **Doctor report** to take everything to your doctor.",
         "Look at **Next 7 days** to see if your planned meals fit you, and what to swap.",
-        "Press **Log a symptom** when you feel something, with the time it started. After 3 times, I look for a food that often comes before it. Tap it in **Your diary** to change it.",
+        "Press **Log a symptom** when you feel something, with the time it started. Your diary and its patterns are in **Symptoms**.",
         "Read **Food behind your numbers** to see what you ate before a test that was not normal.",
         "Check **When to test again**. Press **Remind me** to get a message on that day, without your numbers in it.",
         "Ask what a finding means in **Ask SmartDoc**. An AI answers there, so you choose first what you share. Your chat is saved by day, and you can delete it."

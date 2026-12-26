@@ -41,7 +41,7 @@ const getNumberItems = (readings, links) => Object.entries(readings).flatMap(([k
 
 const getSymptomItems = (patterns, today) => patterns.flatMap(pattern => {
     const { key, name, last, links, suspects, phase, is_urgent, is_recent } = pattern
-    const action = { label: 'See your symptoms', href: '#symptom' }
+    const action = { label: 'See your symptoms', href: '/medstory/symptom' }
     const is_new = today - last.day <= recent_symptom
     const items = []
 

@@ -107,6 +107,7 @@ The add and edit consume forms, the consume detail, and My Body Info say if a ma
 - A food is only a suspect after 3 episodes, when the symptom follows at least half of its meals, twice as often as the other meals, and it is unlikely to be chance. When a symptom belongs to a haid phase, food is only compared within that phase.
 - **Briefing** (`briefing.js`): the 3 most serious findings, with a score for each kind. One number is only shown once.
 - Write "may be linked", never "caused by". Too little data is "not enough", and a request that failed is an error, never "nothing found". `fetchRows` knows the difference between an empty list and an API without the route.
+- The diary and its patterns are on their own page, `/medstory/symptom`. SmartDoc only has the button, the most serious patterns in the briefing, and a link. Both use the form in `src/organisms/manage_symptom.js`.
 - Symptoms are health data. They don't go to Firestore, logs, or messages.
 - **Test again** (`retest.js`): `retest_rule.json` has the days until each test that was not normal is repeated. `days: null` means a doctor decides, so there is no date. Check the medical source of a new row first.
 - The reminder uses `POST /reminder/add` with the type `Once`. Its text goes to Telegram or LINE, so it never names the test or the number.

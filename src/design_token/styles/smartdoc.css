@@ -207,29 +207,18 @@
 }
 
 /* Symptom diary */
-.smart-symptom {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
-    gap: 24px;
-}
-.smart-symptom .haid-history {
-    margin: 12px 0 0;
+.haid-history.symptom-list {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    margin: 0;
     padding: 0;
     list-style: none;
 }
 .smart-pattern {
     display: grid;
     gap: 12px;
-    margin-top: 12px;
 }
 .smart-pattern .btn-light {
     margin-top: 10px;
-}
-/* Narrow on a phone, and next to Ask SmartDoc */
-@media (max-width: 991.98px), (min-width: 1200px) and (max-width: 1499.98px) {
-    .smart-symptom {
-        grid-template-columns: minmax(0, 1fr);
-    }
 }
 @media (max-width: 767.98px) {
     .smart-plan > li {

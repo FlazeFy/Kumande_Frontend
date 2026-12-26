@@ -2,14 +2,18 @@
 import React, { useRef, useState } from 'react'
 import Axios from 'axios'
 import Swal from 'sweetalert2'
-import { getLocal } from '../../../../modules/storages/local'
+import { getLocal } from '../modules/storages/local'
 
 //Font awesome classicon
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faFloppyDisk, faTrash } from '@fortawesome/free-solid-svg-icons'
-import { parseUTCDatetime } from '../../../../modules/helpers/date'
-import { severities } from '../../../../modules/smartdoc/symptom_pattern'
-import symptomTokens from '../../../../design_token/variable/symptom.json'
+import { parseUTCDatetime } from '../modules/helpers/date'
+import { severities } from '../modules/smartdoc/symptom_pattern'
+import symptomTokens from '../design_token/variable/symptom.json'
+import ComponentModal from '../molecules/modal'
+
+// For every button that opens the form
+export const symptom_modal = { 'data-bs-toggle': 'modal', 'data-bs-target': '#manageSymptom' }
 
 const groups = [...new Set(symptomTokens.map(dt => dt.group))]
 export const urgent_text = 'Swelling of the face or trouble breathing can be a serious allergic reaction. If you have it now, get emergency help right away.'
@@ -17,7 +21,7 @@ export const urgent_text = 'Swelling of the face or trouble breathing can be a s
 // 2026-12-26T14:30 in the local time, for the datetime field
 const toInput = (date) => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
 
-export default function ManageSymptom({item, gender, onchange}) {
+const ManageSymptom = ({item, gender, onchange}) => {
     //Initial variable
     const [form, setForm] = useState({
         symptom: item?.symptom ?? '',
@@ -126,5 +130,29 @@ export default function ManageSymptom({item, gender, onchange}) {
             <button type='submit' className='btn btn-primary w-100' disabled={isSubmitting}><FontAwesomeIcon icon={faFloppyDisk}/> {isSubmitting ? 'Saving...' : 'Save'}</button>
             {item && <button type='button' className='btn btn-light w-100' disabled={isSubmitting} onClick={handleDelete}><FontAwesomeIcon icon={faTrash}/> Delete this symptom</button>}
         </form>
+    )
+}
+
+// The record in the form, key resets the form every time it is opened
+export const useSymptomForm = () => {
+    const [selected, setSelected] = useState({ key: 0, item: null })
+    const openForm = (item) => setSelected(prev => ({ key: prev.key + 1, item: item ?? null }))
+
+    return { selected, openForm }
+}
+
+/**
+ * The form of a symptom, for SmartDoc and the Symptoms page
+ *
+ * @param {Object} props.selected - From useSymptomForm. Without an item it is a new symptom
+ * @param {string} props.gender - Haid cramps are not shown for a male user
+ * @param {Function} props.onchange - Loads the symptoms again
+ */
+export default function ComponentSymptomModal({selected, gender, onchange}) {
+    // Only the form is reset, bootstrap needs the modal itself to stay
+    return (
+        <ComponentModal id='manageSymptom' title={selected.item ? 'Edit symptom' : 'Log a symptom'} button_template={<></>} body={
+            <ManageSymptom key={selected.key} item={selected.item} gender={gender} onchange={onchange}/>
+        }/>
     )
 }

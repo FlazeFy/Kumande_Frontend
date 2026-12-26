@@ -7,24 +7,15 @@ import { getLocal } from '../../../../modules/storages/local'
 //Font awesome classicon
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
-import { parseUTCDatetime } from '../../../../modules/helpers/date'
 import { getMealCount, joinNames } from '../../../../modules/smartdoc/briefing'
-import { severities } from '../../../../modules/smartdoc/symptom_pattern'
-import symptomTokens from '../../../../design_token/variable/symptom.json'
 import haidPhaseTokens from '../../../../design_token/variable/haid_phase'
 import ComponentLoading from '../../../../atoms/loading'
-import { urgent_text } from './manage_symptom'
+import { urgent_text } from '../../../../organisms/manage_symptom'
 
-const max_shown = 5
-const names = Object.fromEntries(symptomTokens.map(dt => [dt.key, dt.name]))
-const getTimeText = (val) => parseUTCDatetime(val).toLocaleString('en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })
-
-export default function GetSymptom({doc, modal, onopen}) {
+export default function GetSymptomPattern({doc}) {
     //Initial variable
     const { body, patterns, sources: { symptoms, meals } } = doc
-    const [isAll, setIsAll] = useState(false)
     const [adding, setAdding] = useState(null)
-    const sorted = [...symptoms.rows].sort((a, b) => parseUTCDatetime(b.started_at) - parseUTCDatetime(a.started_at))
 
     // Services
     const addAllergy = async (name) => {
@@ -101,45 +92,21 @@ export default function GetSymptom({doc, modal, onopen}) {
     }
 
     const getContent = () => {
-        if(symptoms.status === 'loading' || body.status === 'loading' || meals.status === 'loading') return <ComponentLoading type='picks'/>
-        if(symptoms.status === 'error') return <p className='mb-0'>We couldn't load your symptoms. <button type='button' className='btn btn-link p-0 align-baseline' onClick={symptoms.refresh}>Try again</button></p>
-        if(sorted.length === 0) return <p className='mb-0'>No symptom yet. When you feel something, log it here with the time it started. After 3 times, SmartDoc looks for the food that often comes before it.</p>
+        if(body.status === 'loading' || meals.status === 'loading') return <ComponentLoading type='picks'/>
 
-        return (
-            <div className='smart-symptom'>
-                <div>
-                    <h3>Your diary</h3>
-                    <ul className='haid-history'>
-                        {
-                            sorted.slice(0, isAll ? undefined : max_shown).map(dt => (
-                                <li key={dt.id}>
-                                    <button type='button' {...modal} onClick={() => onopen(dt)} title='Edit this symptom'>
-                                        <span className='haid-history-head'><b>{names[dt.symptom] ?? dt.symptom}</b><span className='level-chip'>{severities.find(item => item.key === Number(dt.severity))?.name}</span></span>
-                                        <span>{getTimeText(dt.started_at)}</span>
-                                        {dt.note && <span className='haid-note'>{dt.note}</span>}
-                                    </button>
-                                </li>
-                            ))
-                        }
-                    </ul>
-                    {sorted.length > max_shown && <button type='button' className='btn btn-link p-0 mt-2' onClick={() => setIsAll(prev => !prev)}>{isAll ? 'Show less' : `Show all ${sorted.length}`}</button>}
-                </div>
-                <div>
-                    <h3>What it shows</h3>
-                    <div className='smart-pattern'>{patterns.map(getPattern)}</div>
-                </div>
-            </div>
-        )
+        return <div className='smart-pattern'>{patterns.map(getPattern)}</div>
     }
 
+    // The diary above already says that it is empty, or that it can't be loaded
+    if(symptoms.rows.length === 0) return null
+
     return (
-        <section className='card-box' id='symptom'>
+        <section className='card-box' id='symptom-pattern'>
             <div className='smart-head'>
                 <div>
-                    <h2 className='card-title'>Symptom diary</h2>
-                    <p className='card-caption'>Log how you feel, and see what may be behind it. A pattern is a hint for your doctor, not a proof.</p>
+                    <h2 className='card-title'>What it shows</h2>
+                    <p className='card-caption'>Your symptoms next to your meals, body numbers, and haid. A pattern is a hint for your doctor, not a proof.</p>
                 </div>
-                <button type='button' className='btn btn-light' {...modal} onClick={() => onopen()}><FontAwesomeIcon icon={faPlus}/> Add symptom</button>
             </div>
             {getContent()}
         </section>
