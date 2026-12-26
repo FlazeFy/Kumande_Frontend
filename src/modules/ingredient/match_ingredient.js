@@ -44,7 +44,7 @@ export const createIndex = (rows) => {
 export const findIngredient = (index, text) => index.names.get(normalizeName(text))?.[0] ?? null
 
 // Walks through the words, the longest phrase first. So "kacang hijau" is a mung bean, and not a peanut
-const scan = (words, getRows) => {
+const scan = (words, getRows, is_negated = true) => {
     const found = []
     let start = 0
 
@@ -55,7 +55,7 @@ const scan = (words, getRows) => {
             rows = getRows(words.slice(start, start + size))
             if(rows.length > 0) break
         }
-        if(!negations.includes(words[start - 1])) found.push(...rows)
+        if(!is_negated || !negations.includes(words[start - 1])) found.push(...rows)
         start += Math.max(size, 1)
     }
 
@@ -75,6 +75,16 @@ export const detectIngredients = (index, consume_name) => {
     })
 
     return [...new Set(found)].slice(0, max_detect)
+}
+
+// These names are mostly something else in a sentence : a date, a bit, the air, or your own liver
+const unclear_words = ['date', 'bit', 'air', 'liver', 'kidney', 'ati', 'usus', 'paru', 'otak', 'lidah', 'buah', 'fruit']
+const unclear_phrases = /\bblood sugars?\b|\bgula darah\b/gi
+
+// The ingredients that are named in a sentence, like a question. Without the dishes, because those are only a guess
+export const findNamesInText = (index, text) => {
+    const rows = scan(getWords(String(text ?? '').replace(unclear_phrases, ' ')), words => unclear_words.includes(words.join(' ')) ? [] : index.names.get(words.join(' ')) ?? [], false)
+    return [...new Set(rows)]
 }
 
 // How many letters are different. Only used for typing mistakes, so it stops above the limit

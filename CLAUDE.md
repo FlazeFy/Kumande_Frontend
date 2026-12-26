@@ -14,7 +14,7 @@ npm run guide             # write static/assistant_guide.json from the built-in 
 npm run test:assistant    # unit tests of the mascot (Node's own test runner, Node 22.7 or newer)
 npm run test:ingredient   # unit tests of the main ingredient list and its matching
 npm run test:body         # unit tests of the body metrics, the check against an ingredient, and the relation with the haid
-npm run test:smartdoc     # unit tests of SmartDoc: food behind a number, weekly plan, symptom patterns, and the briefing
+npm run test:smartdoc     # unit tests of SmartDoc: food behind a number, weekly plan, symptom patterns, the briefing, test again, the report, and the facts for the AI
 npx styleguidist server   # component docs for src/atoms (examples in the sibling .md files)
 ```
 
@@ -107,6 +107,19 @@ The add and edit consume forms, the consume detail, and My Body Info say if a ma
 - **Briefing** (`briefing.js`): the 3 most serious findings, with a score for each kind. One number is only shown once.
 - Write "may be linked", never "caused by". Too little data is "not enough", and a request that failed is an error, never "nothing found". `fetchRows` knows the difference between an empty list and an API without the route.
 - Symptoms are health data. They don't go to Firestore, logs, or messages.
+- **Test again** (`retest.js`): `retest_rule.json` has the days until each test that was not normal is repeated. `days: null` means a doctor decides, so there is no date. Check the medical source of a new row first.
+- The reminder uses `POST /reminder/add` with the type `Once`. Its text goes to Telegram or LINE, so it never names the test or the number.
+- **Doctor report** (`report.js`, page `/document/health`): HTML that the browser prints, on one A4 page for normal data. The name and note of the user are only in the page state.
+
+### Ask SmartDoc
+
+The only part that sends health data to an outside company (Anthropic, through `POST /smartdoc/ask`). The AI explains what the rules found. It never decides what is safe.
+
+- **Consent** (`manage_ask_consent.js`): no box is ticked in advance, and the user sees exactly what is sent. Raise `consent_version` in `ask_facts.js`, and in the API, when the text or the shared data changes. Then everyone is asked again.
+- **Facts** (`ask_facts.js`): the AI only gets short sentences of finished findings, each with the parts it needs (`number`, `symptom`, `cycle`, `allergy`, `food`). A fact is only sent when all its parts are allowed. Never add a name, email, note, or meal name to a fact.
+- The levels under an answer come from `check()`, never from the AI. An answer that uses no known fact is replaced by a fixed text, and so is every answer about medicine or a diagnosis.
+- Words of an emergency are caught in the browser, before anything is sent.
+- Questions and answers are only in memory. Don't put them in localStorage, Firestore, or logs.
 
 ## Styling
 

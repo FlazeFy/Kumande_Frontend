@@ -73,7 +73,7 @@ export default function GetListReminder({ctx}) {
                 })
             }
             
-            if(response.status === 200){
+            if([200, 201].includes(response.status)){
                 fetchReminders()
                 Swal.fire({
                     title: "Success!",

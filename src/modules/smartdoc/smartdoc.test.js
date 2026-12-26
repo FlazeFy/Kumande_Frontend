@@ -2,14 +2,17 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { checkIngredient } from '../body/check_ingredient.js'
-import { getCycleAlerts } from '../body/haid_relation.js'
+import { getCycleAlerts, getReadingNotes } from '../body/haid_relation.js'
 import { getReadings, metrics } from '../body/metric.js'
 import { getDayPhase, getHaidSummary, toDate, toDay } from '../helpers/haid.js'
 import { createIndex } from '../ingredient/match_ingredient.js'
+import { ask_parts, checkFoods, getFacts, getSuggestions, getUrgent, readAnswer } from './ask_facts.js'
 import { getBriefing, getLinkText, joinNames } from './briefing.js'
 import { food_days, getFoodLinks, getTrend } from './food_link.js'
-import { getMealIngredients, getMeals } from './meals.js'
+import { countIngredients, getMealIngredients, getMeals } from './meals.js'
 import { getPlan, getSwaps, getWeekDay } from './plan_check.js'
+import { getReport } from './report.js'
+import { findReminder, getReminderData, getReminderDate, getReminderDays, getRetests } from './retest.js'
 import { getChance, getSymptomPatterns } from './symptom_pattern.js'
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../../design_token/variable/${name}.json`, import.meta.url), 'utf8'))
@@ -18,6 +21,7 @@ const body_rules = read('body_rule')
 const number_rules = read('number_food_rule')
 const tokens = read('symptom')
 const symptom_rules = read('symptom_metric_rule')
+const retest_rules = read('retest_rule')
 const index = createIndex(rows)
 const traits = new Set(rows.flatMap(row => row.traits))
 const today = toDay('2026-12-26')
@@ -222,7 +226,7 @@ test('a symptom is linked to a body number', () => {
 })
 
 const metric_rules = read('haid_metric_rule')
-const briefingOf = ({ body = {}, allergies = [], meals = [], symptoms = [], items = [], phase_food = null } = {}) => {
+const briefingOf = ({ body = {}, allergies = [], meals = [], symptoms = [], items = [], phase_food = null, due = [] } = {}) => {
     const readings = readingsOf(body)
     const check = checkOf(body, allergies)
     const all = mealsOf(meals)
@@ -231,7 +235,8 @@ const briefingOf = ({ body = {}, allergies = [], meals = [], symptoms = [], item
         alerts: getCycleAlerts({ rules: metric_rules, readings, summary: null }),
         links: getFoodLinks({ rules: number_rules, readings, meals: all, first_day: today - 199, gender: 'female' }),
         plan: planOf(items, body, allergies),
-        patterns: patternsOf(symptoms, meals, { body })
+        patterns: patternsOf(symptoms, meals, { body }),
+        retests: { groups: due.length > 0 ? [{ state: 'due', items: due.map(name => ({ reading: { metric: { name } } })) }] : [] }
     })
 }
 const titles = (options) => briefingOf(options).items.map(dt => dt.title)
@@ -266,4 +271,162 @@ test('the briefing covers every source, and one number only once', () => {
     assert.deepEqual(titles({ symptoms, meals: diary(shrimp) }), ['Itching or rash after Shrimp'])
     assert.match(titles({ phase_food: { title: 'Iron', reason: 'You lose iron now.', picks: ['Spinach', 'Tofu'] } })[0], /^Iron is good for you/)
     assert.equal(joinNames(['A', 'B', 'C']), 'A, B and C')
+})
+
+test('a test that is due is in the briefing, and the report gets all that needs a doctor', () => {
+    assert.deepEqual(titles({ due: ['HbA1c'] }), ['Time to test your HbA1c again'])
+    assert.deepEqual(titles({ due: ['LDL', 'HDL'] }), ['Time to repeat 2 tests'])
+    const result = briefingOf({ body: { potassium: 6.2, hemoglobin: 7, triglyceride: 600, blood_pressure: '185/110', gout: 7.8 } })
+    assert.equal(result.concerns.length, 4)
+    assert.ok(result.concerns.includes('Triglycerides 600 mg/dL, Very High') && !result.concerns.some(dt => dt.startsWith('Gout')))
+})
+
+const retestsOf = (body, { tests = [], tested_at, summary = null, day = today } = {}) => getRetests({ rules: retest_rules, readings: readingsOf(body, tested_at), tests, gender: 'female', summary, today: day })
+
+test('every retest rule can be reached, and every step has one answer', () => {
+    for(const rule of retest_rules){
+        assert.deepEqual(Object.keys(rule), ['metric', 'status', 'seen', 'days', 'cycle', 'text'])
+        const metric = metrics.find(dt => dt.key === rule.metric)
+        const statuses = rule.metric === 'blood_pressure' ? ['Low', 'Pre-High', 'High', 'Very High'] : metric.ranges.female.map(([, name]) => name)
+        assert.ok(rule.status.every(name => statuses.includes(name) && getTrend(name)), `${rule.metric} ${rule.status}`)
+        assert.ok(['any', 'first', 'again'].includes(rule.seen) && [null, 'same', 'after_haid'].includes(rule.cycle) && (rule.days === null || rule.days >= 14), rule.metric)
+        for(const status of rule.status){
+            const seen = retest_rules.filter(dt => dt.metric === rule.metric && dt.status.includes(status)).map(dt => dt.seen).sort()
+            assert.ok(['any', 'again,first'].includes(seen.join()), `${rule.metric} ${status} : ${seen}`)
+        }
+    }
+})
+
+test('a first abnormal result is confirmed soon, a second one is followed', () => {
+    const [first] = retestsOf({ hba1c: 7 }).groups
+    assert.deepEqual([toDate(first.day), first.state], ['2027-01-03', 'soon'])
+    const again = (hba1c) => toDate(retestsOf({ hba1c: 7 }, { tests: [{ test_date: '2026-12-20', hba1c: 7 }, { test_date: '2026-09-01', hba1c }] }).groups[0].day)
+    assert.deepEqual([again(7.2), again(6)], ['2027-03-20', '2027-01-03'])
+
+    // The latest test counts, so a normal one ends it
+    assert.deepEqual(retestsOf({ hba1c: 5.2, bmi: 31, waist: 95, heart_rate: 110 }), { groups: [], doctor: [], unknown: [] })
+    assert.deepEqual(retestsOf({ hba1c: 7 }, { tested_at: { hba1c: '2026-10-01' } }).groups.map(dt => [dt.day, dt.state]), [[today, 'due']])
+})
+
+test('a dangerous number has no date, only a doctor', () => {
+    const result = retestsOf({ potassium: 6.4, hemoglobin: 7, blood_pressure: '185/110', egfr: 20, gout: 7.8, cholesterol: 100 })
+    assert.deepEqual(result.groups, [])
+    assert.deepEqual(result.doctor.map(dt => dt.key).sort(), ['blood_pressure', 'egfr', 'gout', 'hemoglobin', 'potassium'])
+    assert.deepEqual(result.unknown.map(dt => dt.key), ['cholesterol'])
+    assert.equal(retestsOf({ gout: 7.8, potassium: 6.4 }).doctor[0].key, 'potassium')
+})
+
+test('tests of one day are together, and the haid moves them a little', () => {
+    const body = { cholesterol: 250, ldl: 170, triglyceride: 220 }
+    assert.deepEqual(retestsOf(body).groups.map(dt => [toDate(dt.day), dt.items.length]), [['2027-03-14', 3]])
+
+    const summary = getHaidSummary(['2026-10-16', '2026-11-13', '2026-12-11'].map(start_date => ({ start_date, end_date: toDate(toDay(start_date) + 4) })), toDate(today))
+    const [group] = retestsOf(body, { summary }).groups
+    const tested = getDayPhase(summary, toDay('2026-12-20')).name
+    assert.deepEqual([getDayPhase(summary, group.day).name, group.items[0].moved, group.items[0].phase], [tested, 'same', tested])
+    assert.ok(Math.abs(group.day - toDay('2027-03-14')) <= 14)
+
+    // Due on the second day of a haid
+    const low = retestsOf({ hemoglobin: 11 }, { summary, tested_at: { hemoglobin: '2026-12-12' } }).groups[0]
+    assert.deepEqual([toDate(low.day), low.items[0].moved], ['2027-01-13', 'after_haid'])
+})
+
+test('a reminder never says which test it is', () => {
+    const data = getReminderData('2027-03-14')
+    assert.ok(metrics.every(dt => !JSON.stringify(data).includes(dt.name)))
+    assert.deepEqual([data.reminder_type, data.reminder_context, data.is_active], ['Once', [{ time: '2027-03-14' }], true])
+
+    const row = { ...data, reminder_name: `Reminder : ${data.reminder_name}`, id_rel_reminder: '1' }
+    const days = getReminderDays([row, { ...row, id_rel_reminder: null }, { ...row, reminder_name: 'Reminder : Drink water' }, { ...row, reminder_context: [{ time: '2026-12-01' }] }, { ...row, reminder_context: null }], today)
+    assert.deepEqual(days, [toDay('2027-03-14')])
+    assert.deepEqual([findReminder(days, { day: toDay('2027-03-20') }), findReminder(days, { day: toDay('2027-06-20') })], [days[0], null])
+    assert.deepEqual([getReminderDate({ day: today }, today), getReminderDate({ day: today + 9 }, today)], ['2026-12-27', '2027-01-04'])
+})
+
+const doc = ({ body = {}, tests = [], meals = [], symptoms = [], allergies = [], items = [], starts = [] } = {}) => {
+    const readings = readingsOf(body)
+    const summary = starts.length > 0 ? getHaidSummary(starts.map(start_date => ({ start_date, end_date: toDate(toDay(start_date) + 4) })), toDate(today)) : null
+    const all = mealsOf(meals)
+    return {
+        readings, summary, tests, gender: 'female', today, symptoms, allergies, total_meal: all.length, concerns: [],
+        notes: getReadingNotes({ rules: metric_rules, readings, summary }), alerts: getCycleAlerts({ rules: metric_rules, readings, summary }),
+        links: getFoodLinks({ rules: number_rules, readings, meals: all, tests, first_day: today - 199, gender: 'female' }),
+        patterns: patternsOf(symptoms, meals, { body, summary }), plan: planOf(items, body, allergies), retests: retestsOf(body, { tests, summary }), all
+    }
+}
+const full = doc({
+    body: { gout: 7.8, hemoglobin: 11, hba1c: 5 }, tests: [{ test_date: '2026-12-20', gout: 7.8 }, { test_date: '2026-10-01', gout: 7.1 }, { test_date: '2026-08-01', gout: 6.4 }],
+    meals: [...diary({ 2: 'Shrimp', 9: 'Shrimp', 17: 'Shrimp', 25: 'Shrimp' }), meal(today - 1, 'Beef', 'Rendang Mama Rina')], symptoms: [2, 9, 17, 25].map(idx => ({ ...symptom('itching', today - 40 + idx), note: 'Fight with Budi' })),
+    allergies: ['Peanut'], items: [schedule('Rendang Mama Rina', 'Beef liver')], starts: ['2026-10-16', '2026-11-13', '2026-12-11']
+})
+
+test('the report has the numbers with the ones before, and only what was logged', () => {
+    const report = getReport({ ...full, meals: full.all })
+    assert.deepEqual(report.numbers.map(dt => dt.name), ['Blood sugar', 'Kidney and uric acid', 'Blood, liver, and body'])
+    const [gout] = report.numbers[1].rows
+    assert.deepEqual([gout.is_normal, gout.older.map(dt => dt.reading.value), toDate(gout.day), gout.phase.name], [false, [7.1, 6.4], '2026-12-20', getDayPhase(full.summary, toDay('2026-12-20')).name])
+    assert.deepEqual([report.cycle.average_cycle, report.cycle.average_period, toDate(report.cycle.last_day), report.cycle.is_unusual_cycle], [28, 5, '2026-12-15', false])
+
+    const [itching] = report.symptoms
+    assert.deepEqual([itching.total, itching.worst], [4, 'Moderate'])
+    assert.match(itching.foods[0], /^after 4 of 4 meals with Shrimp, and 0 of \d+ other meals$/)
+    assert.equal(report.eating.total, full.total_meal)
+    assert.ok(report.eating.logged <= report.eating.days && report.eating.groups.every(dt => dt.share > 0 && dt.share <= 100))
+
+    const empty = getReport({ ...doc(), meals: [] })
+    assert.deepEqual(empty, { concerns: [], numbers: [], cycle: null, symptoms: [], eating: null })
+})
+
+const all_parts = ask_parts.map(dt => dt.key)
+const factsOf = (data, options = {}) => getFacts({ data: { ...data, meals: countIngredients(data.all) }, allowed: all_parts, ...options })
+
+test('the AI only gets what the user allowed, and nothing personal', () => {
+    const facts = factsOf(full)
+    const text = JSON.stringify(facts)
+    assert.ok(!/Mama Rina|Budi/.test(text))
+    for(const word of ['Gout 7.8 mg/dL, High', 'may be linked to Shrimp', 'Saved allergies : Peanut', 'Prohibited', 'average cycle', 'Most eaten', 'Test Hemoglobin again']) assert.ok(text.includes(word), word)
+    assert.deepEqual([facts[0].id, new Set(facts.map(dt => dt.id)).size], ['F1', facts.length])
+    assert.ok(facts.length <= 60 && facts.every(dt => dt.text.length <= 600 && !dt.text.includes('undefined') && dt.parts.every(part => all_parts.includes(part))))
+
+    assert.deepEqual(factsOf(full, { allowed: [] }), [])
+    const symptoms = JSON.stringify(factsOf(full, { allowed: ['symptom'] }))
+    assert.ok(symptoms.includes('logged 4 times') && !/Shrimp|Gout|Peanut|phase/.test(symptoms))
+    const numbers = JSON.stringify(factsOf(full, { allowed: ['number'] }))
+    assert.ok(!/phase|Shrimp|Peanut|Itching|cycle/.test(numbers), numbers)
+    // Something that failed to load is not the same as nothing
+    assert.match(factsOf(doc(), { missing: ['symptoms'] })[0].text, /symptoms could not be loaded/)
+})
+
+test('the level of a food comes from the rules, for the question and the answer', () => {
+    const check = checkOf({ gout: 7.8 }, ['Peanut'])
+    const levels = (text) => checkFoods(text, { index, check }).map(dt => [dt.name, dt.level])
+    assert.deepEqual(levels('Can I eat beef liver or tofu?'), [['Beef liver', 'prohibited'], ['Tofu', 'safe']])
+    assert.deepEqual(levels('Boleh makan udang?')[0][0], 'Shrimp')
+    assert.deepEqual(levels('Your blood sugar on that date is a bit high, and your liver and kidneys are fine'), [])
+    assert.deepEqual(levels('Is it fine without peanuts?'), [['Peanut', 'prohibited']])
+
+    const foods = checkFoods('beef liver', { index, check })
+    assert.match(factsOf(full, { foods })[0].text, /^The user asks about Beef liver\. Answer of the rules : Prohibited\. Gout 7\.8/)
+    // The answer shows a body number, so it stays here when the numbers are not shared
+    assert.deepEqual(factsOf(doc(), { foods, allowed: ['food'] }), [])
+})
+
+test('an emergency is never sent to the AI', () => {
+    for(const text of ['I have chest pain now', 'dada saya, nyeri dada sejak pagi', "I can't breathe", 'I can’t breathe', 'sesak napas habis makan udang', 'my lips are swelling', 'bibir saya bengkak', 'I fainted', 'kejang']) assert.equal(getUrgent(text)?.type, 'emergency', text)
+    for(const text of ['I want to die', 'mau bunuh diri', 'thinking about suicide']) assert.equal(getUrgent(text)?.type, 'crisis', text)
+    for(const text of ['What does my uric acid mean?', 'Kenapa asam urat saya tinggi?', 'Is chicken breast fine?', 'Can I drink coffee during my haid?', 'Why did my number change?']) assert.equal(getUrgent(text), null, text)
+})
+
+test('an answer without a fact is not shown', () => {
+    const facts = [{ id: 'F1', parts: [], text: 'A' }, { id: 'F2', parts: [], text: 'B' }]
+    assert.deepEqual(readAnswer({ kind: 'explain', answer: ' Because. ', used: ['F2', 'F9'] }, facts), { kind: 'explain', text: 'Because.', used: [facts[1]] })
+    for(const data of [{ kind: 'explain', answer: 'You can eat it', used: [] }, { kind: 'explain', answer: 'Sure', used: ['F9'] }, { kind: 'explain', answer: '', used: ['F1'] }, { kind: 'other', answer: 'x', used: ['F1'] }, null]){
+        assert.equal(readAnswer(data, facts).kind, 'not_in_data')
+        assert.ok(!readAnswer(data, facts).text.includes('Sure'))
+    }
+    assert.match(readAnswer({ kind: 'ask_doctor', answer: 'Take 500 mg', used: ['F1'] }, facts).text, /doctor or pharmacist/)
+
+    assert.deepEqual(getSuggestions(full, all_parts).length, 3)
+    assert.match(getSuggestions(full, all_parts)[0], /^What does my Gout of 7.8 mean\?$/)
+    assert.deepEqual(getSuggestions(full, []), ['What should I ask my doctor?'])
 })

@@ -3,7 +3,7 @@ import React from 'react'
 
 //Font awesome classicon
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
+import { faFileMedical, faPlus } from '@fortawesome/free-solid-svg-icons'
 import ComponentCycleAlert from '../../../../molecules/cycle_alert'
 import ComponentLoading from '../../../../atoms/loading'
 
@@ -56,7 +56,10 @@ export default function GetBriefing({doc, modal, onadd}) {
                     <h2 className='card-title'>What matters now</h2>
                     <p className='card-caption'>The most important things first, 3 at most.</p>
                 </div>
-                <button type='button' className='btn btn-primary' {...modal} onClick={onadd}><FontAwesomeIcon icon={faPlus}/> Log a symptom</button>
+                <div className='smart-actions'>
+                    <a className='btn btn-light' href='/document/health'><FontAwesomeIcon icon={faFileMedical}/> Doctor report</a>
+                    <button type='button' className='btn btn-primary' {...modal} onClick={onadd}><FontAwesomeIcon icon={faPlus}/> Log a symptom</button>
+                </div>
             </div>
             <div aria-live='polite'>{getContent()}</div>
         </section>

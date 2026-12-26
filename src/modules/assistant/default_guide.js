@@ -57,6 +57,12 @@ const defaultGuide = [
         "Use the buttons on top of the preview to download or print it.",
         "Press **Back** to return to your budgets."
     ]),
+    web('/document/health', 'exact', 'default', "This is your health report for a doctor: numbers, symptoms, haid, allergies, and food.", [
+        "Choose under **What to show** which parts you want on paper.",
+        "Fill in **Your medicines and questions**, so you don't forget them at the doctor. It is not saved.",
+        "Press **Print or save as PDF**. In the next window you can pick a printer or a PDF file.",
+        "Press **Back** to return to SmartDoc."
+    ]),
     web('/list', 'exact', 'default', "Lists keep meals that belong together, so you can compare their calories and price.", [
         "Press a list to open it.",
         "Change **List Name** or **Description**, then press **Save Changes**.",
@@ -125,12 +131,12 @@ const defaultGuide = [
         "Your phases are set by themselves. Choose **Set myself** in the form to change the days."
     ]),
     web('/medstory/smartdoc', 'exact', 'default', "SmartDoc puts your meals, body info, allergies, and haid together. It's only a guide, so see a doctor when something worries you.", [
-        "Start with **What matters now**. It has the 3 most important things, and where to read more.",
+        "Start with **What matters now**. It has the 3 most important things. Press **Doctor report** to take everything to your doctor.",
         "Look at **Next 7 days** to see if your planned meals fit you, and what to swap.",
-        "Press **Log a symptom** when you feel something, like itching or a headache. Fill in when it started, because I compare it with the meals before it.",
-        "After 3 times, I look for a food that often comes before it. If you agree, you can add it to your allergies right there.",
-        "Tap a symptom in **Your diary** to change or delete it.",
-        "Read **Food behind your numbers** to see what you ate before a test that was not normal."
+        "Press **Log a symptom** when you feel something, with the time it started. After 3 times, I look for a food that often comes before it. Tap it in **Your diary** to change it.",
+        "Read **Food behind your numbers** to see what you ate before a test that was not normal.",
+        "Check **When to test again**. Press **Remind me** to get a message on that day, without your numbers in it.",
+        "Ask what a finding means in **Ask SmartDoc**. An AI answers there, so you choose first what you share. It explains, but it never decides what is safe."
     ])
 ]
 

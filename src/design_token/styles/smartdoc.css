@@ -141,3 +141,124 @@
         gap: 8px;
     }
 }
+
+.smart-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.smart-day .btn-light {
+    margin-top: 6px;
+    background: var(--primaryMistBG) !important;
+}
+.smart-day .btn-light:hover {
+    background: var(--primarySoftBG) !important;
+}
+
+/* Ask SmartDoc */
+.ask-consent, .ask-form {
+    max-width: 860px;
+}
+.ask-consent ul, .ask-facts ul {
+    display: grid;
+    gap: 6px;
+    margin: 8px 0 0;
+    padding-left: 18px;
+    list-style: disc;
+}
+.ask-parts {
+    display: grid;
+    gap: 10px;
+}
+.ask-parts legend {
+    margin: 0;
+    font-size: var(--textLG);
+    font-weight: 600;
+    color: var(--blackColor);
+}
+.ask-parts .form-check, .ask-consent > .form-check {
+    display: flex;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    color: var(--blackColor);
+    cursor: pointer;
+}
+.ask-parts .form-check-input, .ask-consent > .form-check .form-check-input {
+    flex-shrink: 0;
+    float: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+}
+.ask-parts .card-caption {
+    display: block;
+}
+.ask-facts {
+    margin-top: 10px;
+}
+.ask-facts summary {
+    width: fit-content;
+    color: var(--blackColor);
+    text-decoration: underline;
+    cursor: pointer;
+}
+.ask-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.ask-actions .btn-light {
+    background: var(--primaryMistBG) !important;
+}
+.ask-chat {
+    display: grid;
+    gap: 18px;
+    margin: 0 0 18px;
+    padding: 0;
+    list-style: none;
+}
+.ask-chat > li {
+    display: grid;
+    gap: 10px;
+    max-width: 860px;
+}
+.ask-question {
+    justify-self: end;
+    max-width: 85%;
+    margin: 0;
+    padding: 10px 18px;
+    border-radius: 20px;
+    background: var(--primaryMistBG);
+    color: var(--blackColor);
+    overflow-wrap: anywhere;
+}
+.body-check .ask-facts ul {
+    padding-left: 18px;
+    list-style: disc;
+}
+.ask-suggestions {
+    margin-bottom: 14px;
+}
+.ask-suggestions .level-chip {
+    padding: 8px 16px;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+}
+.ask-suggestions .level-chip:hover {
+    background: var(--primarySoftBG);
+}
+.ask-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: end;
+    margin-bottom: 8px;
+}
+@media (max-width: 575.98px) {
+    .ask-form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

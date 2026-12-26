@@ -1,0 +1,176 @@
+/* The report for a doctor. On the screen it looks like the paper it is printed on */
+.report-grid {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: var(--gap);
+    align-items: start;
+}
+.report-options {
+    position: sticky;
+    top: 96px;
+    display: grid;
+    gap: 14px;
+    height: auto;
+}
+.report-options textarea.form-control {
+    min-height: 130px;
+}
+.report-options .smart-notice {
+    margin: 0;
+}
+.report {
+    max-width: 900px;
+    padding: clamp(18px, 4vw, 44px);
+    border-radius: var(--roundedMD);
+    background: var(--whiteColor);
+    color: var(--blackColor);
+    font-size: 14px;
+    line-height: 1.5;
+}
+.report h2, .report h3, .report p, .report ul {
+    margin: 0;
+}
+.report h2, .report h3, .report b {
+    color: inherit;
+}
+.report h2 {
+    font-size: 26px;
+    font-weight: 700;
+}
+.report h3 {
+    margin-bottom: 6px;
+    font-size: 16px;
+    font-weight: 700;
+}
+.report header {
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--blackColor);
+}
+.report section {
+    margin-top: 18px;
+}
+.report p + p, .report p + ul, .report-scroll + p {
+    margin-top: 6px;
+}
+.report ul {
+    padding-left: 18px;
+}
+.report p, .report li, .report td {
+    overflow-wrap: anywhere;
+}
+.report-note {
+    white-space: pre-line;
+}
+.report-scroll {
+    overflow-x: auto;
+}
+.report table {
+    width: 100%;
+    min-width: 620px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.report th, .report td {
+    padding: 6px 10px 6px 0;
+    border-bottom: 1px solid var(--lineColor);
+    text-align: left;
+    vertical-align: top;
+}
+.report tbody th {
+    padding-top: 12px;
+    font-weight: 600;
+}
+.report td small {
+    display: block;
+    font-size: 11px;
+}
+.report .report-older {
+    display: inline-block;
+    margin-right: 14px;
+}
+.report footer {
+    margin-top: 22px;
+    padding-top: 10px;
+    border-top: 1px solid var(--lineColor);
+    font-size: 12px;
+}
+@media (max-width: 1099.98px) {
+    .report-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .report-options {
+        position: static;
+    }
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 11mm 12mm;
+    }
+    body:has(.report) {
+        background: #FFFFFF;
+    }
+    body:has(.report) .topbar, body:has(.report) .page-head, .report-options {
+        display: none;
+    }
+    body:has(.report) #content {
+        max-width: none;
+        padding: 0;
+    }
+    .report-grid {
+        display: block;
+    }
+    .report {
+        max-width: none;
+        padding: 0;
+        border-radius: 0;
+        color: #000000;
+        font-size: 9.5pt;
+        line-height: 1.3;
+    }
+    .report section {
+        margin-top: 7pt;
+    }
+    .report h2 { font-size: 16pt; }
+    .report h3 {
+        margin-bottom: 2pt;
+        font-size: 11pt;
+        break-after: avoid;
+    }
+    .report header {
+        padding-bottom: 5pt;
+    }
+    .report p + p, .report p + ul, .report-scroll + p {
+        margin-top: 2pt;
+    }
+    .report-scroll {
+        overflow: visible;
+    }
+    .report table {
+        min-width: 0;
+        font-size: 8.5pt;
+    }
+    .report th, .report td {
+        padding-block: 2pt;
+    }
+    .report tbody th {
+        padding-top: 4pt;
+    }
+    .report td:nth-child(2) {
+        white-space: nowrap;
+    }
+    .report td small {
+        display: inline;
+        margin-left: 4pt;
+        font-size: 7.5pt;
+    }
+    .report tr, .report li {
+        break-inside: avoid;
+    }
+    .report footer {
+        margin-top: 7pt;
+        padding-top: 4pt;
+        font-size: 8pt;
+    }
+}

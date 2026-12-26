@@ -341,7 +341,7 @@ export default function PostListReminder({fetchReminders}) {
                 }
             })
             
-            if(response.status === 200){
+            if([200, 201].includes(response.status)){
                 fetchReminders()
                 Swal.fire({
                     title: "Success!",

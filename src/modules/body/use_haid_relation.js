@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 
 import haidFoodRuleTokens from "../../design_token/variable/haid_food_rule.json"
 import haidMetricRuleTokens from "../../design_token/variable/haid_metric_rule.json"
@@ -15,19 +15,24 @@ const isMetricRule = (dt) => dt && isText(dt.moment, dt.metric, dt.text) && ['re
  * The haid of the user, with the rules that connect a phase to food and to body numbers
  *
  * @param {Object} own_summary - Result of getHaidSummary, for a page that already loaded the haid
- * @returns {Object} summary (null without any haid, or when it could not be loaded), food_rules, and metric_rules
+ * @returns {Object} summary (null without any haid, or when it could not be loaded), status (loading, error, or ready, to know which of the two),
+ * food_rules, metric_rules, and refresh()
  */
 export default function useHaidRelation(own_summary) {
     const token = getLocal("token_key")
     const is_own = own_summary !== undefined
-    const [items, setItems] = useState([])
+    const [data, setData] = useState({ status: is_own ? 'ready' : 'loading', items: [] })
     // The built-in rules are used until the API has them
     const [rules, setRules] = useState({ food: haidFoodRuleTokens, metric: haidMetricRuleTokens })
 
+    // Without the haid there are only no phase tips. The check of the body numbers doesn't need it
+    const refresh = useCallback(() => fetchData('/haid', token)
+        .then(result => setData({ status: 'ready', items: getListData(result) ?? [] }))
+        .catch(() => setData({ status: 'error', items: [] })), [token])
+
     useEffect(() => {
-        // Without the haid there are only no phase tips. The check of the body numbers doesn't need it
-        if(!is_own) fetchData('/haid', token).then(result => setItems(getListData(result) ?? [])).catch(() => {})
-    }, [is_own, token])
+        if(!is_own) refresh()
+    }, [is_own, refresh])
 
     useEffect(() => {
         fetchData('/haid/rule', token)
@@ -40,7 +45,7 @@ export default function useHaidRelation(own_summary) {
     }, [token])
 
     return useMemo(() => {
-        const summary = is_own ? own_summary : getHaidSummary(items)
-        return { summary: summary?.latest ? summary : null, food_rules: rules.food, metric_rules: rules.metric }
-    }, [is_own, own_summary, items, rules])
+        const summary = is_own ? own_summary : getHaidSummary(data.items)
+        return { summary: summary?.latest ? summary : null, status: data.status, food_rules: rules.food, metric_rules: rules.metric, refresh }
+    }, [is_own, own_summary, data, rules, refresh])
 }

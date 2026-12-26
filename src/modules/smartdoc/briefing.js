@@ -6,7 +6,7 @@ const recent_symptom = 7
 const recent_meal = 14
 const max_food = 2
 
-const critical_texts = {
+export const critical_texts = {
     blood_pressure: 'Wait at least a minute and measure it again. If it is still this high, contact a doctor right away. With chest pain, trouble breathing, or weakness, get emergency help.',
     potassium: 'A level this high can disturb your heartbeat. Contact a doctor today. With chest pain or weak muscles, get emergency help.'
 }
@@ -82,15 +82,23 @@ const getPlanItems = (plan) => {
         text: `${getWeekDay(first.day)} ${first.category.toLowerCase()}, ${first.name}. ${first.result.reasons[0].title}.` }]
 }
 
+const getRetestItems = ({ groups }) => {
+    const names = groups.filter(dt => dt.state === 'due').flatMap(dt => dt.items.map(item => item.reading.metric.name))
+    if(names.length === 0) return []
+    return [{ topics: ['retest'], score: 48, level: 'watch', title: names.length === 1 ? `Time to test your ${names[0]} again` : `Time to repeat ${names.length} tests`, action: { label: 'See when to test again', href: '#retest' },
+        text: `${names.length === 1 ? 'It was' : `${joinNames(names)} were`} not normal last time. A new test shows if it changed.` }]
+}
+
 /**
  * The most important things of all health data, the most serious first. One body number is only shown once
  *
  * @param {Array} alerts - Result of getCycleAlerts. Some of them are for everyone, also without a haid
  * @param {boolean} is_haid - If the user has a haid saved
  * @param {Object} phase_food - A rule of getPhaseFoods with its picks, for when there is little to worry about
- * @returns {Object} items (3 at most, for the page), and more (how many are left out)
+ * @param {Object} retests - Result of getRetests
+ * @returns {Object} items (3 at most, for the page), more (how many are left out), and concerns (the titles of all that need a doctor, for the report)
  */
-export const getBriefing = ({ readings, alerts, links, plan, patterns, meals, check, today, phase_food, is_haid }) => {
+export const getBriefing = ({ readings, alerts, links, plan, patterns, meals, check, today, phase_food, is_haid, retests }) => {
     const number_action = is_haid ? { label: 'See your phase', href: '/medstory/haid' } : { label: 'See your numbers', href: '/medstory/mybody' }
     const all = [
         ...getNumberItems(readings, links),
@@ -98,6 +106,7 @@ export const getBriefing = ({ readings, alerts, links, plan, patterns, meals, ch
         ...getSymptomItems(patterns, today),
         ...getAllergyItems(meals, check, today),
         ...getPlanItems(plan),
+        ...getRetestItems(retests),
         ...(phase_food ? [{ topics: ['phase_food'], score: 10, level: 'info', title: `${phase_food.title} is good for you in this phase`, text: `${phase_food.reason} For example ${joinNames(phase_food.picks.slice(0, 3))}.`, action: { label: 'See your phase', href: '/medstory/haid' } }] : [])
     ].sort((a, b) => b.score - a.score)
 
@@ -107,5 +116,9 @@ export const getBriefing = ({ readings, alerts, links, plan, patterns, meals, ch
         dt.topics.forEach(topic => used.add(topic))
         return is_new
     })
-    return { items: items.slice(0, max_item).map(({ level, title, text, action }) => ({ level, title, text, action })), more: Math.max(0, items.length - max_item) }
+    return {
+        items: items.slice(0, max_item).map(({ level, title, text, action }) => ({ level, title, text, action })),
+        more: Math.max(0, items.length - max_item),
+        concerns: items.filter(dt => dt.level === 'doctor').map(dt => dt.title)
+    }
 }
