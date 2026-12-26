@@ -13,3 +13,6 @@ export const getLocalDay = (val) => {
     const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000
     return Number.isNaN(day) ? null : day
 }
+
+// "26 Dec", or with other options. The day is a whole number, so the timezone can't move it
+export const getDayLabel = (day, options = { day: 'numeric', month: 'short' }) => new Date(day * 86400000).toLocaleDateString('en-US', { ...options, timeZone: 'UTC' })

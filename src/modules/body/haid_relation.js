@@ -47,8 +47,12 @@ export const getCycleAlerts = ({ rules, readings, summary }) => {
             const { metric, text, status } = readings[rule.metric]
             const title = `${metric.name} ${text}, ${status}`
             const same = alerts.find(dt => dt.text === rule.text)
-            if(same) same.title = `${same.title} and ${title}`
-            else alerts.push({ level: rule.level, title, text: rule.text })
+            if(same){
+                same.title = `${same.title} and ${title}`
+                same.metrics.push(rule.metric)
+            } else {
+                alerts.push({ level: rule.level, title, text: rule.text, metrics: [rule.metric] })
+            }
         })
 
     return alerts.sort((a, b) => alert_levels.indexOf(b.level) - alert_levels.indexOf(a.level))

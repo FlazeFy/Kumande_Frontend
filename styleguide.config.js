@@ -38,6 +38,7 @@ module.exports = {
     path.join(__dirname, 'src/design_token/styles/bars.css'),
     path.join(__dirname, 'src/design_token/styles/dashboard.css'),
     path.join(__dirname, 'src/design_token/styles/haid.css'),
+    path.join(__dirname, 'src/design_token/styles/smartdoc.css'),
     path.join(__dirname, 'src/design_token/styles/assistant.css'),
   ],
 }

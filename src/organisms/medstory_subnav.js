@@ -7,7 +7,7 @@ export default function ComponentMedstorySubNav({active}) {
             <ComponentButton button_type="submenu" active={active} url="/medstory/mybody" button_name="My Body"/>
             <ComponentButton button_type="submenu" active={active} url="/medstory/allergic" button_name="Allergic"/>
             <ComponentButton button_type="submenu" active={active} url="/medstory/reminder" button_name="Reminder"/>
-            <ComponentButton button_type="submenu" active={active} url="/medstory/smartdoc" is_soon={true} button_name="SmartDoc"/>
+            <ComponentButton button_type="submenu" active={active} url="/medstory/smartdoc" button_name="SmartDoc"/>
             <ComponentButton button_type="submenu" active={active} url="/medstory/haid" button_name="Haid Monitoring"/>
             <ComponentButton button_type="submenu" active={active} url="/medstory/history" is_soon={true} button_name="History"/>
         </nav>

@@ -259,5 +259,20 @@
       "Tap a past day in the calendar to add a haid, or tap a haid to change it. A dot is a day with a body test.",
       "Your phases are set by themselves. Choose **Set myself** in the form to change the days."
     ]
+  },
+  {
+    "platform": "web",
+    "path": "/medstory/smartdoc",
+    "match_type": "exact",
+    "role": "default",
+    "intro": "SmartDoc puts your meals, body info, allergies, and haid together. It's only a guide, so see a doctor when something worries you.",
+    "tips": [
+      "Start with **What matters now**. It has the 3 most important things, and where to read more.",
+      "Look at **Next 7 days** to see if your planned meals fit you, and what to swap.",
+      "Press **Log a symptom** when you feel something, like itching or a headache. Fill in when it started, because I compare it with the meals before it.",
+      "After 3 times, I look for a food that often comes before it. If you agree, you can add it to your allergies right there.",
+      "Tap a symptom in **Your diary** to change or delete it.",
+      "Read **Food behind your numbers** to see what you ate before a test that was not normal."
+    ]
   }
 ]

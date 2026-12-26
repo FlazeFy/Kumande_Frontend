@@ -1,0 +1,15 @@
+[
+{"key":"itching","name":"Itching or rash","group":"Allergy","hours":8,"is_allergy":true,"is_urgent":false,"traits":["dairy","egg","fish","shellfish","gluten","soy","peanut","tree_nut","sesame"]},
+{"key":"swelling","name":"Swollen lips or face","group":"Allergy","hours":8,"is_allergy":true,"is_urgent":true,"traits":["dairy","egg","fish","shellfish","gluten","soy","peanut","tree_nut","sesame"]},
+{"key":"breathing","name":"Trouble breathing","group":"Allergy","hours":8,"is_allergy":true,"is_urgent":true,"traits":["dairy","egg","fish","shellfish","gluten","soy","peanut","tree_nut","sesame"]},
+{"key":"nausea","name":"Nausea or vomiting","group":"Stomach","hours":8,"is_allergy":true,"is_urgent":false,"traits":["dairy","egg","fish","shellfish","gluten","soy","peanut","tree_nut","sesame","alcohol","saturated_fat"]},
+{"key":"stomach_pain","name":"Stomach pain","group":"Stomach","hours":12,"is_allergy":true,"is_urgent":false,"traits":["dairy","gluten","soy","egg","shellfish","saturated_fat","caffeine","alcohol"]},
+{"key":"bloating","name":"Bloating","group":"Stomach","hours":12,"is_allergy":true,"is_urgent":false,"traits":["dairy","gluten","soy","egg","shellfish","saturated_fat","caffeine","alcohol"]},
+{"key":"diarrhea","name":"Diarrhea","group":"Stomach","hours":12,"is_allergy":true,"is_urgent":false,"traits":["dairy","gluten","soy","egg","shellfish","saturated_fat","caffeine","alcohol"]},
+{"key":"heartburn","name":"Heartburn","group":"Stomach","hours":4,"is_allergy":false,"is_urgent":false,"traits":["saturated_fat","caffeine","alcohol"]},
+{"key":"headache","name":"Headache","group":"Body","hours":12,"is_allergy":false,"is_urgent":false,"traits":["alcohol","caffeine"]},
+{"key":"joint_pain","name":"Joint pain","group":"Body","hours":48,"is_allergy":false,"is_urgent":false,"traits":["high_purine","organ_meat","red_meat","alcohol"]},
+{"key":"cramps","name":"Haid cramps","group":"Body","hours":null,"is_allergy":false,"is_urgent":false,"traits":[]},
+{"key":"tiredness","name":"Tired or weak","group":"Body","hours":null,"is_allergy":false,"is_urgent":false,"traits":[]},
+{"key":"dizziness","name":"Dizziness","group":"Body","hours":null,"is_allergy":false,"is_urgent":false,"traits":[]}
+]

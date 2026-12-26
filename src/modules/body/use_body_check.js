@@ -16,7 +16,7 @@ const isRule = (dt) => dt && ['safe', 'warning', 'prohibited'].includes(dt.level
  * The body info, allergies, and haid phase of the user, ready to be compared with a main ingredient
  *
  * @param {Object} own_summary - Result of getHaidSummary, for a page that already loaded the haid
- * @returns {Object} index for the ingredient field, status (loading, error, or ready), readings, gender, haid (from useHaidRelation), refresh(),
+ * @returns {Object} index for the ingredient field, status (loading, error, or ready), readings, allergies, gender, haid (from useHaidRelation), refresh(),
  * and check(name, consume_name, day). The day is a whole number like in haid.js, and today when it is left out
  */
 export default function useBodyCheck(own_summary) {
@@ -52,5 +52,5 @@ export default function useBodyCheck(own_summary) {
         phase: haid.summary ? getDayPhase(haid.summary, day ?? haid.summary.today) : null, phase_rules: haid.food_rules 
     }), [index, rules, data, haid])
 
-    return useMemo(() => ({ index, status: data.status, readings: data.readings, gender: data.gender, haid, check, refresh }), [index, data, haid, check, refresh])
+    return useMemo(() => ({ index, status: data.status, readings: data.readings, allergies: data.allergies, gender: data.gender, haid, check, refresh }), [index, data, haid, check, refresh])
 }

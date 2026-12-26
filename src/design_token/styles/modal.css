@@ -1,4 +1,5 @@
 .modal {
+    outline: 0;
     color: var(--darkColor);
 }
 .modal-content {

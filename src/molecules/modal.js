@@ -14,7 +14,8 @@ export default function ComponentModal(props){
             {
                 props.button_template ?? <ComponentButton button_type="modal" icon={props.button_icon} text="Sign Out" class={props.button_class} target={props.id} button_name={props.title}/>
             }
-            <div className="modal fade" id={props.id} aria-labelledby="exampleModalLabel">
+            {/* Without the tabIndex, bootstrap moves the focus to the close button on every click next to a field. That scrolls up, and the click is lost */}
+            <div className="modal fade" id={props.id} tabIndex="-1" aria-labelledby="exampleModalLabel">
                 <div className={`modal-dialog ${props.size ?? ''}`}>
                     <div className="modal-content">
                         <div className="modal-header">

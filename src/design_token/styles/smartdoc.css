@@ -1,0 +1,143 @@
+.smart-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap);
+}
+/* The links of the briefing stop below the top bar */
+.smart-grid > section {
+    height: auto;
+    scroll-margin-top: 96px;
+}
+.smart-grid h3 {
+    margin: 0;
+    font-size: var(--textLG);
+    font-weight: 600;
+}
+.smart-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+/* The light button is white, and so is the card */
+.smart-head .btn-light, .smart-plan + .btn-light {
+    background: var(--primaryMistBG) !important;
+}
+.smart-head .btn-light:hover, .smart-plan + .btn-light:hover {
+    background: var(--primarySoftBG) !important;
+}
+.smart-head, .smart-grid > section > .card-caption {
+    margin-bottom: 16px;
+}
+.smart-notice {
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: var(--warningMistBG);
+    color: var(--blackColor);
+}
+.smart-missing, .smart-foods, .smart-swap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+.smart-missing .level-chip {
+    border: 0;
+    text-decoration: none;
+}
+.smart-missing .level-chip:hover {
+    background: var(--primarySoftBG);
+}
+
+/* Next 7 days */
+.smart-plan, .smart-plan ul {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.smart-plan {
+    margin-bottom: 16px;
+}
+.smart-plan > li {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 16px;
+    padding-top: 14px;
+    border-top: 1.5px solid var(--lineColor);
+}
+.smart-day {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 4px;
+}
+.smart-plan ul > li, .smart-links article {
+    padding: 14px 18px;
+    border-radius: 20px;
+    background: var(--surfaceAltBG);
+    color: var(--blackColor);
+    font-size: var(--textMD);
+}
+.smart-plan ul > li.is-danger { background: var(--dangerMistBG); }
+.smart-plan ul > li.is-warning { background: var(--warningMistBG); }
+.smart-plan p {
+    margin: 0;
+}
+.smart-plan p + p {
+    margin-top: 6px;
+}
+
+/* Food behind the numbers */
+.smart-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+    gap: 14px;
+    align-items: start;
+    margin-bottom: 16px;
+}
+.smart-links p, .smart-links ul {
+    margin: 8px 0 0;
+}
+.smart-links ul {
+    padding-left: 18px;
+}
+
+/* Symptom diary */
+.smart-symptom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+    gap: 24px;
+}
+.smart-symptom .haid-history {
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.smart-pattern {
+    display: grid;
+    gap: 12px;
+    margin-top: 12px;
+}
+.smart-pattern .btn-light {
+    margin-top: 10px;
+}
+@media (max-width: 991.98px) {
+    .smart-symptom {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (max-width: 767.98px) {
+    .smart-plan > li {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+    .smart-day {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+}

@@ -1,0 +1,16 @@
+[
+{"symptom":"joint_pain","metric":"gout","status":["High","Very High"],"level":"doctor","text":"Pain in a joint together with high uric acid can be gout, mostly when the joint is red, warm, or swollen. Ask a doctor to check it."},
+{"symptom":"headache","metric":"blood_pressure","status":["Very High"],"level":"doctor","text":"A bad headache together with a blood pressure this high needs a doctor now."},
+{"symptom":"headache","metric":"blood_pressure","status":["High"],"level":"watch","text":"Measure your blood pressure when you have a headache, and show the numbers to your doctor."},
+{"symptom":"dizziness","metric":"blood_pressure","status":["Low"],"level":"watch","text":"Low blood pressure can make you dizzy. Stand up slowly, drink enough water, and see a doctor if you faint."},
+{"symptom":"dizziness","metric":"blood_pressure","status":["High","Very High"],"level":"doctor","text":"Dizziness together with high blood pressure is worth a check by a doctor."},
+{"symptom":"dizziness","metric":"hemoglobin","status":["Low","Very Low"],"level":"doctor","text":"With low hemoglobin your blood carries less oxygen, which can make you dizzy. Ask a doctor to find the cause."},
+{"symptom":"dizziness","metric":"blood_glucose","status":["Low"],"level":"doctor","text":"Low blood sugar can make you dizzy. Eat or drink something sweet when it happens, and ask a doctor for the cause."},
+{"symptom":"tiredness","metric":"hemoglobin","status":["Low","Very Low"],"level":"doctor","text":"Low hemoglobin is a common reason to feel tired or weak. Ask a doctor to find the cause."},
+{"symptom":"tiredness","metric":"blood_glucose","status":["Diabetes"],"level":"doctor","text":"High blood sugar can make you tired. Ask a doctor to check it."},
+{"symptom":"tiredness","metric":"hba1c","status":["Diabetes"],"level":"doctor","text":"High blood sugar can make you tired. Ask a doctor to check it."},
+{"symptom":"tiredness","metric":"potassium","status":["High","Very High","Low"],"level":"doctor","text":"Potassium outside the normal range can make your muscles weak. Contact a doctor about it."},
+{"symptom":"tiredness","metric":"egfr","status":["Low","Very Low"],"level":"doctor","text":"Weak kidneys can make you tired. Tell your doctor about it."},
+{"symptom":"cramps","metric":"egfr","status":["Low","Very Low"],"level":"doctor","text":"Don't take ibuprofen or mefenamic acid for cramps before asking a doctor. They can harm weak kidneys."},
+{"symptom":"cramps","metric":"creatinine","status":["High"],"level":"doctor","text":"Don't take ibuprofen or mefenamic acid for cramps before asking a doctor. They can harm weak kidneys."}
+]

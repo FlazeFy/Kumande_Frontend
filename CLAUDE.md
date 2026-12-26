@@ -14,6 +14,7 @@ npm run guide             # write static/assistant_guide.json from the built-in 
 npm run test:assistant    # unit tests of the mascot (Node's own test runner, Node 22.7 or newer)
 npm run test:ingredient   # unit tests of the main ingredient list and its matching
 npm run test:body         # unit tests of the body metrics, the check against an ingredient, and the relation with the haid
+npm run test:smartdoc     # unit tests of SmartDoc: food behind a number, weekly plan, symptom patterns, and the briefing
 npx styleguidist server   # component docs for src/atoms (examples in the sibling .md files)
 ```
 
@@ -94,6 +95,18 @@ The add and edit consume forms, the consume detail, and My Body Info say if a ma
 - Both files are the fallback of `GET /api/v1/haid/rule` (`{ food, metric }`), and the API seeds from a copy.
 - The phase of a number comes from `test_date`, the day of the test. Older tests only have `created_at`.
 - When the haid can't be loaded, only the phase tips are missing. The ingredient check still works.
+
+## SmartDoc
+
+`/medstory/smartdoc` combines the meals, body info, allergies, haid, and symptoms over time. `useSmartDoc` (`src/modules/smartdoc/use_smart_doc.js`) loads everything and makes all findings. The API only stores the data, so never save a finding.
+
+- **Food behind a number** (`food_link.js`): `number_food_rule.json` says which trait can raise or lower a metric. This is not `body_rule.json`, which says what to avoid: potassium is bad for weak kidneys, but doesn't make them weak. `food_days` is how many days of food are behind each metric. The test day doesn't count, because blood is mostly taken in the morning.
+- **Next 7 days** (`plan_check.js`): the schedule, checked with `useBodyCheck` for its own day. A swap must be `safe`, and what the user already eats comes first.
+- **Symptoms** (`symptom_pattern.js`): `symptom.json` has the kinds, with the hours in which food can be the reason (`null` means food is not searched). `symptom_metric_rule.json` links them to a body number. The API accepts the same keys.
+- A food is only a suspect after 3 episodes, when the symptom follows at least half of its meals, twice as often as the other meals, and it is unlikely to be chance. When a symptom belongs to a haid phase, food is only compared within that phase.
+- **Briefing** (`briefing.js`): the 3 most serious findings, with a score for each kind. One number is only shown once.
+- Write "may be linked", never "caused by". Too little data is "not enough", and a request that failed is an error, never "nothing found". `fetchRows` knows the difference between an empty list and an API without the route.
+- Symptoms are health data. They don't go to Firestore, logs, or messages.
 
 ## Styling
 
