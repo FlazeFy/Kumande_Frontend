@@ -1,0 +1,370 @@
+/* Chat page. The question stays at the bottom of the screen, also when the chat is still short */
+.chat {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    max-width: 860px;
+    min-height: calc(100vh - 290px);
+    margin-inline: auto;
+}
+.chat > .smart-notice {
+    margin: 0;
+}
+.chat-list {
+    display: grid;
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.chat-list > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    /* Below the menu */
+    scroll-margin-top: 92px;
+}
+/* An answer starts at its question, and the text field must not be in front of the end */
+.chat-list > li:last-child {
+    min-height: calc(100vh - 298px);
+    align-content: start;
+}
+.chat-list .ask-question {
+    background: var(--primarySoftBG);
+}
+.chat-answer {
+    justify-self: start;
+    min-width: 0;
+    max-width: 100%;
+    padding: 18px 22px;
+    border-radius: 22px;
+    border-top-left-radius: 6px;
+    background: var(--whiteColor);
+    color: var(--blackColor);
+}
+.chat-answer:has(.answer-chart) {
+    width: 100%;
+}
+.chat-answer > .level-chip {
+    margin-bottom: 10px;
+}
+.chat-answer > * + .answer-chart {
+    margin-top: 18px;
+}
+.chat-list .haid-error {
+    justify-self: start;
+    max-width: 100%;
+}
+.chat-list .haid-error .btn-light {
+    background: var(--whiteColor) !important;
+}
+.chat-wait {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 12px 4px;
+}
+.chat-wait i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--primaryColor);
+    animation: chat-wait 1.2s infinite ease-in-out;
+}
+.chat-wait i:nth-child(2) { animation-delay: 0.15s; }
+.chat-wait i:nth-child(3) { margin-right: 6px; animation-delay: 0.3s; }
+@keyframes chat-wait {
+    0%, 60%, 100% { opacity: 0.35; }
+    30% { opacity: 1; }
+}
+
+/* First visit */
+.chat-welcome {
+    margin-block: auto;
+}
+.chat-welcome h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--blackColor);
+}
+.chat-welcome > p {
+    margin: 6px 0 20px;
+    max-width: 60ch;
+}
+.chat-welcome ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.chat-welcome li {
+    display: grid;
+}
+.chat-welcome button {
+    min-height: 56px;
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--whiteColor);
+    color: var(--blackColor);
+    font-size: var(--textXMD);
+    font-weight: 500;
+    text-align: left;
+    transition: background 0.2s;
+}
+.chat-welcome button:hover {
+    background: var(--primarySoftBG);
+}
+
+/* The text field */
+.chat-bottom {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: grid;
+    gap: 10px;
+    margin-top: auto;
+    padding-block: 12px;
+    background: var(--canvasBG);
+}
+.chat-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 8px;
+    border: 1.5px solid var(--lineStrongColor);
+    border-radius: 26px;
+    background: var(--whiteColor);
+}
+.chat-form:focus-within {
+    border-color: var(--primaryColor);
+    box-shadow: 0 0 0 4px var(--primaryMistBG);
+}
+.chat-form textarea {
+    flex: 1;
+    min-width: 0;
+    max-height: 180px;
+    padding: 11px 12px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--blackColor);
+    /* Safari on a phone zooms in when it is smaller */
+    font-size: 16px;
+    line-height: 1.4;
+    resize: none;
+}
+.chat-form textarea::placeholder {
+    color: var(--placeholderColor);
+}
+.chat-form .btn {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    min-height: 0;
+    padding: 0;
+    border-radius: 50%;
+}
+.chat-help {
+    margin: 0;
+    font-size: var(--textSM);
+    text-align: center;
+}
+.chat-help a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+/* Text of the AI */
+.markdown {
+    overflow-wrap: anywhere;
+}
+.markdown > :first-child {
+    margin-top: 0;
+}
+.markdown > :last-child {
+    margin-bottom: 0;
+}
+.markdown p, .markdown ul, .markdown ol, .markdown pre, .markdown blockquote {
+    margin: 0 0 12px;
+}
+.markdown ul, .markdown ol {
+    padding-left: 22px;
+}
+.markdown ul {
+    list-style: disc;
+}
+.markdown li + li {
+    margin-top: 4px;
+}
+.markdown h3 {
+    margin: 16px 0 8px;
+    font-size: var(--textLG);
+    font-weight: 600;
+}
+.markdown pre {
+    overflow-x: auto;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: var(--surfaceAltBG);
+}
+.markdown code, .chat-routes code {
+    color: inherit;
+    font-size: var(--textSM);
+}
+.markdown blockquote {
+    padding-left: 14px;
+    border-left: 3px solid var(--lineStrongColor);
+}
+.markdown a:not(.mention-chip) {
+    color: inherit;
+    text-decoration: underline;
+}
+/* A wide table scrolls by itself, and not the page */
+.markdown-table {
+    overflow-x: auto;
+    margin-bottom: 12px;
+}
+.markdown-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--textMD);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: normal;
+}
+.markdown-table th, .markdown-table td {
+    padding: 10px 12px;
+    border-bottom: 1.5px solid var(--lineColor);
+    color: var(--blackColor);
+    text-align: left;
+}
+.markdown-table thead th {
+    background: var(--primaryMistBG);
+    font-weight: 600;
+    white-space: nowrap;
+}
+.markdown-table tbody th {
+    font-weight: 500;
+}
+.markdown-table tbody tr:last-child > * {
+    border-bottom: 0;
+}
+.markdown-table .is-number {
+    text-align: right;
+}
+/* A number stays on one line. The names get the space */
+.markdown-table .is-number, .markdown-table td[style*="right"] {
+    white-space: nowrap;
+}
+.markdown-table tr > :first-child {
+    min-width: 150px;
+}
+.mention-chip {
+    display: inline-block;
+    padding: 1px 10px;
+    border-radius: 12px;
+    background: var(--primaryMistBG);
+    color: var(--blackColor);
+    font-weight: 500;
+    text-decoration: none;
+}
+.mention-chip svg {
+    margin-right: 6px;
+    font-size: 0.85em;
+}
+.mention-chip:hover {
+    background: var(--primarySoftBG);
+    color: var(--blackColor);
+}
+
+/* A chart in an answer */
+.answer-chart {
+    min-width: 0;
+    margin: 0;
+    padding-top: 16px;
+    border-top: 1.5px solid var(--lineColor);
+}
+.answer-chart figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    margin-bottom: 12px;
+}
+.answer-chart h3 {
+    margin: 0;
+    font-size: var(--textLG);
+    font-weight: 600;
+}
+.answer-chart .btn-light {
+    background: var(--primaryMistBG) !important;
+}
+.answer-chart .btn-light:hover {
+    background: var(--primarySoftBG) !important;
+}
+.answer-chart .chart-legend {
+    margin-top: 12px;
+}
+.answer-chart .chart-legend span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.answer-chart .chart-legend b {
+    white-space: nowrap;
+}
+.answer-chart .chart-legend.is-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+}
+.answer-chart > .card-caption {
+    margin-top: 10px;
+}
+
+/* Where the numbers come from */
+.chat-routes {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1.5px solid var(--lineColor);
+    font-size: var(--textSM);
+}
+.chat-routes summary {
+    width: fit-content;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.chat-routes ul {
+    display: grid;
+    gap: 8px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.chat-routes code {
+    display: block;
+    color: var(--darkColor);
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 575.98px) {
+    .chat {
+        min-height: calc(100vh - 330px);
+    }
+    .chat-welcome ul {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .chat-welcome button {
+        min-height: 48px;
+    }
+    .chat-answer {
+        padding: 16px;
+    }
+}

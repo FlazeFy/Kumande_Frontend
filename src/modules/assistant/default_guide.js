@@ -40,6 +40,14 @@ const defaultGuide = [
         "**What you eat most** counts the ingredients in your meals of the last 30 days.",
         "Plan ahead with **Meal schedule**, **Today's workout**, and **Reminders**. Press the budget card to see your monthly budgets."
     ]),
+    web('/chat', 'exact', 'default', "Ask me... well, ask the AI anything about your meals and spending. It looks in your data and answers in your own language.", [
+        "Press a question to try it, or type your own and press Enter. **Shift + Enter** starts a new line.",
+        "Press the name of a meal or list in an answer to open it. Go back, and your chat is still here.",
+        "A chart is also a table. Press **Show table** to read the exact numbers.",
+        "Open **How I got this** to see where the numbers come from.",
+        "Press **New Chat** to start again. Your chat is also gone when you sign out or close this tab.",
+        "It can't change your data, and it doesn't know your health data. For that, use **Ask SmartDoc**."
+    ]),
     web('/history', 'exact', 'default', "Everything you ate and drank is here, sorted by day.", [
         "Press a meal to see all of its details.",
         "Use **Order By Date** to put the newest or the oldest first.",

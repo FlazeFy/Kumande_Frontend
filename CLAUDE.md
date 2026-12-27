@@ -17,6 +17,7 @@ npm run test:body         # unit tests of the body metrics, the check against an
 npm run test:smartdoc     # unit tests of SmartDoc: food behind a number, weekly plan, symptom patterns, the briefing, test again, the report, and the facts for the AI
 npm run test:register     # unit tests of the form of a new account
 npm run test:dashboard    # unit tests of the dashboard: the day of the user, days in a row, most eaten, and reminders
+npm run test:chat         # unit tests of the chat: links, charts, history, errors, and the sample answers
 npm run test:workout      # unit tests of the workouts: reading notes, calories, the week, the plan, and the forms
 npx styleguidist server   # component docs for src/atoms (examples in the sibling .md files)
 ```
@@ -140,6 +141,18 @@ The only part that sends health data to an outside company (Google, for Gemini, 
 - Today's meals and the most eaten ingredients only show a warning or prohibited level. A card that failed to load says so, and never looks like an empty or healthy one.
 - `price` of a meal and `next_at` of a reminder are `undefined` with an older API, and `null` when there is none.
 - On a phone the three columns are one list, and `is-first`, `is-second`, and `is-third` come first.
+
+## Chat
+
+`/chat` answers questions about meals, calories, spending, budgets, schedule, lists, and tags. The API asks Gemini and runs the queries (`POST /chat`), and the page only shows the answer. The logic is in `src/modules/chat/`.
+
+- **Sample answers:** `is_mock` in `send_chat.js` is the one flag. While it is `true` the page says so, and `mock_chat.js` answers. Its first lines have the words for the other cases, like `/error 429`.
+- **No health data:** the chat has no consent form like Ask SmartDoc, only a notice below the text field. So body info, haid, symptoms, allergies, and workouts must never be a part of it. When that changes, the text on the landing page (`landing_questions.js`) has to change too.
+- **The answer is never trusted.** `src/molecules/markdown.js` shows HTML as text, doesn't load pictures, and only opens what `readLink` (`mention.js`) allows.
+- **Mentions:** `[Label](mention:TYPE/ID)` is a chip only when the API sent the same pair in `mentions` and the type is in `mention_pages`. The id of a `consume` is its slug, because that is what its page uses.
+- **Charts** (`chart.js`, `src/molecules/answer_chart.js`): the colors are `--chart1` to `--chart6`, checked for color blind readers in light and dark mode. Keep the order, and never repeat one. A pie that can't be drawn becomes a bar.
+- The chat is in `sessionStorage` with the username, and `clearLocal` removes it. The history has the last 12 messages that worked.
+- A link in an answer uses `navigate` of Gatsby, so going back returns to the same spot. The rest of the app uses normal links.
 
 ## Workout
 

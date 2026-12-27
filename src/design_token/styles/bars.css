@@ -145,12 +145,14 @@
     background: var(--dangerMistBG);
 }
 
+@media (max-width: 1499.98px) {
+    .topbar-menu > li > a, .topbar-more {
+        padding-inline: 13px;
+    }
+}
 @media (max-width: 1399.98px) {
     .topbar-hello {
         display: none;
-    }
-    .topbar-menu > li > a, .topbar-more {
-        padding-inline: 13px;
     }
 }
 @media (max-width: 1199.98px) {

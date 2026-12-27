@@ -15,11 +15,11 @@ const questions = [
     },
     { 
         title: 'What does the AI get to see?', 
-        body: "Nothing until you agree. Then you tick what to share, like body numbers or food. Your question and short findings about those parts go to Google Gemini, without your name, email, or notes. So leave personal details out of your question."
+        body: "In Ask SmartDoc, nothing until you agree. Then you tick what to share, like body numbers or food. In Chat, your question goes to Google Gemini with the meals, calories, or spending it needs, and never with your health data. Your name, email, and notes are not added, so leave personal details out of your question."
     },
     { 
         title: 'Can I delete my chat with the AI?', 
-        body: 'Yes, one message or all of it. It is saved encrypted in your account, and it is also deleted when you stop sharing. Google keeps what was sent for up to 55 days to find misuse.'
+        body: 'Yes. Ask SmartDoc saves the chat encrypted in your account. You can delete one message or all of it, and it is also deleted when you stop sharing. Chat only keeps it in your browser, until you close the tab. Google keeps what was sent for up to 55 days to find misuse.'
     },
     { 
         title: 'Does it work on my phone?', 

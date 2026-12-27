@@ -86,6 +86,14 @@
     --warningInkColor : #8A4B00;
     --badInkColor : #B42318;
 
+    /* Parts of a chart, always in this order. Checked for color blind readers in both modes */
+    --chart1 : #00A7EA;
+    --chart2 : #F87469;
+    --chart3 : #3366FF;
+    --chart4 : #2EC193;
+    --chart5 : #F48C0D;
+    --chart6 : #9B51E0;
+
     /* States */
     --darkHoverBG : #2B2B2B;
     --dangerHoverBG : var(--dangerBG);
@@ -135,6 +143,13 @@
         --goodInkColor : #74DBB8;
         --warningInkColor : #F7BE73;
         --badInkColor : #FFA79E;
+
+        --chart1 : #00A7EA;
+        --chart2 : #EA6353;
+        --chart3 : #4F7BFF;
+        --chart4 : #1FA97F;
+        --chart5 : #E07F00;
+        --chart6 : #A865E8;
 
         --darkHoverBG : #FFFFFF;
         --dangerHoverBG : #95423B;

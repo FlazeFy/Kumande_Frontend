@@ -21,6 +21,7 @@
     "test:register": "node --no-warnings --test src/modules/helpers/register.test.js",
     "test:workout": "node --no-warnings --test src/modules/workout/workout.test.js",
     "test:dashboard": "node --no-warnings --test src/modules/dashboard/dashboard.test.js",
+    "test:chat": "node --no-warnings --test src/modules/chat/chat.test.js",
     "guide": "node --no-warnings scripts/build_assistant_guide.mjs"
   },
   "dependencies": {
@@ -56,7 +57,9 @@
     "react-apexcharts": "^1.4.1",
     "react-data-table-component": "^7.6.2",
     "react-dom": "^18.2.0",
+    "react-markdown": "^10.1.0",
     "react-toastify": "^10.0.4",
+    "remark-gfm": "^4.0.1",
     "sass": "^1.77.6",
     "stream-browserify": "^3.0.0",
     "sweetalert2": "^11.12.0",

@@ -17,8 +17,8 @@ import { getLocal, storeLocal } from "../modules/storages/local"
 
 const drag_distance = 6
 const key_step = 24
-// The zoom buttons of Google Maps are in the same corner
-const default_bottom = { '/maps': 130 }
+// The zoom buttons of Google Maps are in the same corner, and on a phone the send button of the chat
+const default_bottom = { '/maps': 130, '/chat': 170 }
 // Ask SmartDoc is in that corner on every MedStory page, from the width where it is a column in smartdoc.css
 // On the create account page it is the form, from the width where login.css puts it on the right
 const isLeft = (path) => (path.startsWith('/medstory/') && window.innerWidth >= 1200) || (path === '/register' && window.innerWidth >= 900)

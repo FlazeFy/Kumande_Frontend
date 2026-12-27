@@ -29,5 +29,7 @@ export const getLocal = (name) => {
 
 // Removes the data of the account. The spot of the mascot and the settings belong to the device, so they stay
 export const clearLocal = () => {
+    // The chat of this tab, see modules/chat/chat.js
+    sessionStorage.removeItem('chat_sess')
     Object.keys(localStorage).filter(name => !name.startsWith('assistant_') && !name.startsWith('setting_')).forEach(name => localStorage.removeItem(name))
 }

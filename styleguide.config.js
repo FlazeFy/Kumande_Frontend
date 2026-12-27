@@ -45,6 +45,7 @@ module.exports = {
     path.join(__dirname, 'src/design_token/styles/haid.css'),
     path.join(__dirname, 'src/design_token/styles/smartdoc.css'),
     path.join(__dirname, 'src/design_token/styles/workout.css'),
+    path.join(__dirname, 'src/design_token/styles/chat.css'),
     path.join(__dirname, 'src/design_token/styles/report.css'),
     path.join(__dirname, 'src/design_token/styles/assistant.css'),
   ],

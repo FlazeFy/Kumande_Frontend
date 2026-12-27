@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react"
 
 //Font awesome classicon
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faBars, faBell, faBookOpen, faBriefcaseMedical, faCalendar, faChartSimple, faChevronDown, faClockRotateLeft, faDumbbell, faGear, faHashtag, faList, faMap, faMoneyBill, faRightFromBracket, faTableColumns, faUser, faXmark } from "@fortawesome/free-solid-svg-icons"
+import { faBars, faBell, faBookOpen, faBriefcaseMedical, faCalendar, faChartSimple, faChevronDown, faClockRotateLeft, faCommentDots, faDumbbell, faGear, faHashtag, faList, faMap, faMoneyBill, faRightFromBracket, faTableColumns, faUser, faXmark } from "@fortawesome/free-solid-svg-icons"
 
 // Atoms
 import ComponentButton from "../atoms/button"
@@ -21,7 +21,8 @@ const main_menu = [
     { url: 'budget', icon: faMoneyBill, button_name: 'Budget' },
     { url: 'schedule', icon: faCalendar, button_name: 'Schedule' },
     { url: 'medstory/mybody', icon: faBriefcaseMedical, button_name: 'MedStory' },
-    { url: 'workout/overview', icon: faDumbbell, button_name: 'Workout' }
+    { url: 'workout/overview', icon: faDumbbell, button_name: 'Workout' },
+    { url: 'chat', icon: faCommentDots, button_name: 'Chat' }
 ]
 
 const more_menu = [

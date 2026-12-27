@@ -21,6 +21,8 @@ exports.onCreateWebpackConfig = ({ stage, loaders, plugins, actions }) => {
 
     if(stage === 'build-html' || stage === 'develop-html'){
         actions.setWebpackConfig({
+            // vfile, a part of the markdown package, asks for node:path here, and this version of webpack doesn't know that. Its files for the browser work too
+            plugins: [plugins.normalModuleReplacement(/^#min(path|proc|url)$/, resource => { resource.request = `./${resource.request.slice(1)}.browser.js` })],
             module: {
                 rules: [
                     { test: /node_modules[\\/](@?firebase|(react-)?apexcharts)[\\/]|src[\\/]modules[\\/]firebase[\\/]/, use: loaders.null() }

@@ -111,14 +111,14 @@ const urgent_words = {
     emergency: /\b((chest|heart) (pain|hurts?)|pain in my chest|(nyeri|sakit) (di )?dada|(trouble|difficulty|hard|struggl\w+)( \w+){0,2} breath\w*|(can'?t|cannot|can not) breath\w*|short\w* of breath|sesak (na[pf]as|dada)|(susah|sulit) (ber)?na[pf]as|swollen (\w+ ){0,2}(face|lips?|throat|tongue)|(face|lips?|throat|tongue) (is |are )?(swelling|swollen)|(wajah|muka|bibir|lidah|tenggorokan)( \w+)? bengkak|bengkak (di )?(wajah|muka|bibir|lidah|tenggorokan)|faint(ed|ing)?|passed out|pingsan|seizures?|kejang|strokes?|vomit\w* blood|cough\w* (up )?blood|(muntah|batuk) darah|overdos\w*|overdosis)\b/i
 }
 const urgent_texts = {
-    crisis: "I'm sorry you feel this way. You don't have to go through it alone. Please talk to someone you trust now, and call your local emergency number or a crisis line if you could hurt yourself. SmartDoc can't help with this, and nothing was sent.",
-    emergency: "If this happens now, get emergency help right away. Don't wait for an answer here, and don't drive yourself."
+    crisis: (name) => `I'm sorry you feel this way. You don't have to go through it alone. Please talk to someone you trust now, and call your local emergency number or a crisis line if you could hurt yourself. ${name} can't help with this, and nothing was sent.`,
+    emergency: () => "If this happens now, get emergency help right away. Don't wait for an answer here, and don't drive yourself."
 }
 
 // Checked before anything is sent. Nobody with chest pain should wait for an AI
-export const getUrgent = (question) => {
+export const getUrgent = (question, name = 'SmartDoc') => {
     const type = Object.keys(urgent_words).find(key => urgent_words[key].test(question.replace(/’/g, "'")))
-    return type ? { type, text: urgent_texts[type] } : null
+    return type ? { type, text: urgent_texts[type](name) } : null
 }
 
 // Questions that the facts can answer
