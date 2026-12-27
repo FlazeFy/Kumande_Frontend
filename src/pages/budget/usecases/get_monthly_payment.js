@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faBowlRice, faPrint, faXmark } from '@fortawesome/free-solid-svg-icons'
 
 import { getLocal } from '../../../modules/storages/local'
+import { getTimezoneQuery } from '../../../modules/helpers/date'
 import { convertDatetime, getListData } from '../../../modules/helpers/converter'
 import { type_icon } from '../../../organisms/container_consume'
 import ComponentBudgetDonut from '../../../molecules/budget_donut'
@@ -30,7 +31,7 @@ export default function GetMonthlyPayment({opened, onpage, onchange}) {
         let is_active = true
         setStatus('loading')
 
-        fetch(`${process.env.GATSBY_API_URL}/api/v1/payment/detail/month/${opened.budget.month}/year/${opened.budget.year}?page=${opened.page}`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/payment/detail/month/${opened.budget.month}/year/${opened.budget.year}?page=${opened.page}&${getTimezoneQuery()}`, {
             headers: {
                 Accept: 'application/json',
                 Authorization: `Bearer ${token}`

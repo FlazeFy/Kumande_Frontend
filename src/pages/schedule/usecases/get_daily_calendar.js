@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react'
 import { fetchData, fetchRows } from '../../../modules/body/fetch_data'
 import { numberToPrice } from '../../../modules/helpers/converter'
-import { parseUTCDatetime } from '../../../modules/helpers/date'
+import { parseUTCDatetime, getTimezoneQuery } from '../../../modules/helpers/date'
 import { getLocal } from '../../../modules/storages/local'
 
 //Font awesome classicon
@@ -14,7 +14,7 @@ const day_names = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
 const max_level = 4
 
 // Both give [{ context : day of the month, total }]
-const fetchTotals = (path) => (month, token) => fetchData(`${path}/month/${month.getMonth() + 1}/year/${month.getFullYear()}`, token)
+const fetchTotals = (path) => (month, token) => fetchData(`${path}/month/${month.getMonth() + 1}/year/${month.getFullYear()}?${getTimezoneQuery()}`, token)
 const fetchMeals = async (month, token) => {
     const next = new Date(month.getFullYear(), month.getMonth() + 1, 1)
     const query = new URLSearchParams({ from: month.toISOString(), to: new Date(next - 1000).toISOString() })

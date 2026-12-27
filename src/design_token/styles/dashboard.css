@@ -10,8 +10,15 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--gap);
 }
-.dash-left > .link-tile, .dash-left > #today-calorie-holder, .dash-left > div:not(.is-tile) {
+.dash-left > .link-tile, .dash-left > #top-ingredient, .dash-left > .is-wide, .dash-left > div:not(.is-tile) {
     grid-column: 1 / -1;
+}
+/* The cards on the white ground, a white button is not seen there */
+.dash-grid .card-box:not(.is-outline) .btn-light {
+    background: var(--primaryMistBG) !important;
+}
+.dash-grid .card-box:not(.is-outline) .btn-light:hover {
+    background: var(--primarySoftBG) !important;
 }
 .dash-main, .dash-right {
     display: grid;
@@ -63,6 +70,151 @@
 }
 .stat-strip .card-value {
     font-size: 19px;
+}
+
+/* What matters now, one finding */
+#health-alert .cycle-alert {
+    margin: 0;
+}
+#health-alert .cycle-alert + .smart-notice {
+    margin-top: 12px;
+}
+
+/* Days in a row */
+#log-streak .card-icon {
+    margin-bottom: 14px;
+}
+#log-streak .card-value {
+    margin-top: 18px;
+}
+.streak-strip {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    max-width: 280px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.streak-strip li {
+    display: grid;
+    place-items: center;
+    min-height: 24px;
+    border-radius: 8px;
+    background: var(--surfaceAltBG);
+    color: var(--darkColor);
+    font-size: var(--textXSM);
+}
+.streak-strip li.is-filled {
+    background: var(--successSoftBG);
+    color: var(--blackColor);
+    font-weight: 600;
+}
+
+/* Too small for a letter, the color still says it */
+@media (max-width: 359.98px) {
+    .streak-strip {
+        gap: 2px;
+    }
+    .streak-strip li > span:first-child {
+        display: none;
+    }
+}
+
+/* The haid tile has the color of its phase */
+.haid-tile .card-icon {
+    background: var(--phaseSoftBG, var(--primarySoftBG));
+}
+
+/* Today's meals */
+.meal-rows.today-meals {
+    margin: 0;
+}
+.meal-rows.today-meals li {
+    padding: 0;
+    background: var(--surfaceAltBG);
+}
+.today-meals a {
+    display: flex;
+    align-items: center;
+    gap: var(--spaceMD);
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 20px;
+    color: var(--darkColor);
+}
+.today-meals a:hover {
+    background: var(--primaryMistBG);
+}
+.today-meal-text {
+    display: grid;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.today-meal-check {
+    margin-top: 4px;
+}
+.today-meal-check small {
+    margin-left: 4px;
+    font-size: var(--textSM);
+}
+.today-meal-number {
+    display: grid;
+    flex-shrink: 0;
+    text-align: right;
+}
+.today-meal-number b {
+    font-size: var(--textXMD);
+    font-weight: 600;
+    color: var(--blackColor);
+}
+.today-meal-number small {
+    font-size: var(--textSM);
+}
+
+/* What you eat most */
+.top-ingredient {
+    display: grid;
+    gap: 14px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.top-ingredient p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+    margin: 0 0 6px;
+    font-size: var(--textMD);
+}
+.top-ingredient b {
+    font-weight: 600;
+    color: var(--blackColor);
+    overflow-wrap: anywhere;
+}
+.top-ingredient p > span:last-child {
+    margin-left: auto;
+}
+.top-bar {
+    display: block;
+    height: 10px;
+    border-radius: var(--roundedPill);
+    background: var(--primaryMistBG);
+}
+.top-bar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--primaryColor);
+}
+
+/* The time goes below a long name */
+.reminder-next li {
+    flex-wrap: wrap;
+    gap: 2px 10px;
 }
 
 /* Segment Bar */
@@ -299,9 +451,19 @@
     }
 }
 @media (max-width: 767.98px) {
+    /* One list, so the cards of today can be first. The small tiles stay next to each other */
     .dash-grid {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .dash-left, .dash-main, .dash-right {
+        display: contents;
+    }
+    .dash-main > *, .dash-right > * {
+        grid-column: 1 / -1;
+    }
+    .dash-grid > * > .is-first { order: -3; }
+    .dash-grid > * > .is-second { order: -2; }
+    .dash-grid > * > .is-third { order: -1; }
     .week-legend-day {
         margin-left: 0;
     }

@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 
 import { getLocal } from '../../../modules/storages/local'
+import { getTimezoneQuery } from '../../../modules/helpers/date'
 import { numberToPrice } from '../../../modules/helpers/converter'
 import ComponentBudgetDonut from '../../../molecules/budget_donut'
 import ComponentLoading from '../../../atoms/loading'
@@ -21,7 +22,7 @@ export default function GetBudgetDashboard({ctx}) {
 
     const fetchBudget = useCallback(() => {
         setError(false)
-        fetch(`${process.env.GATSBY_API_URL}/api/v1/budget/dashboard`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/budget/dashboard?${getTimezoneQuery()}`, {
             method: 'POST',
             headers: {
                 Accept: 'application/json',

@@ -2,6 +2,7 @@
 import React from 'react'
 import { useState, useEffect } from "react"
 import { getTodayDate } from '../../../modules/helpers/generator'
+import { getTimezoneQuery } from '../../../modules/helpers/date'
 import Swal from 'sweetalert2'
 import { getLocal } from '../../../modules/storages/local'
 
@@ -14,7 +15,8 @@ import ComponentAlertBox from '../../../molecules/alert_box'
 import { getCleanTitleFromCtx, getSingleData } from '../../../modules/helpers/converter'
 import ComponentLoading from '../../../atoms/loading'
 
-export default function GetFullfilCalorie({ctx}) {
+// meals : { status, total }, the calories of the local day. The API counts the day in UTC, so its total is only used when the meals can't be loaded
+export default function GetFullfilCalorie({ctx, meals}) {
     //Initial variable
     const [error, setError] = useState(null)
     const [isLoaded, setIsLoaded] = useState(false)
@@ -23,7 +25,7 @@ export default function GetFullfilCalorie({ctx}) {
     const date = getTodayDate('yyyy-MM-dd')
 
     useEffect(() => {
-        fetch(`${process.env.GATSBY_API_URL}/api/v1/count/calorie/fulfill/`+date, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/count/calorie/fulfill/`+date+`?${getTimezoneQuery()}`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
@@ -53,13 +55,13 @@ export default function GetFullfilCalorie({ctx}) {
 
     if (error) {
         return <ComponentAlertBox message={error.message} type='danger' context={getCleanTitleFromCtx(ctx)}/>
-    } else if (!isLoaded) {
+    } else if (!isLoaded || meals.status === 'loading') {
         return (
             <ComponentLoading type="stat"/>
         )
     } else {
         // total is null when nothing is logged today, target when the body data is empty
-        const total = parseInt(item?.total) || 0
+        const total = meals.status === 'ready' ? meals.total : parseInt(item?.total) || 0
         const target = parseInt(item?.target) || 0
 
         return (

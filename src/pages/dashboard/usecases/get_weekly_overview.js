@@ -6,6 +6,7 @@ import { faChevronLeft, faChevronRight, faFire, faWallet } from '@fortawesome/fr
 // Modules
 import { getLocal } from '../../../modules/storages/local'
 import { getListData } from '../../../modules/helpers/converter'
+import { getLocalDay, getTimezoneQuery } from '../../../modules/helpers/date'
 import ComponentAlertBox from '../../../molecules/alert_box'
 
 const day_names = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
@@ -14,22 +15,25 @@ const types = {
     calorie: {
         label: 'Calories',
         icon: faFire,
-        getUrl: (month, year) => `${process.env.GATSBY_API_URL}/api/v1/consume/total/day/cal/month/${month}/year/${year}`,
+        getUrl: (month, year) => `${process.env.GATSBY_API_URL}/api/v1/consume/total/day/cal/month/${month}/year/${year}?${getTimezoneQuery()}`,
         format: (val) => `${val.toLocaleString('en-US')} Cal`
     },
     spending: {
         label: 'Spending',
         icon: faWallet,
-        getUrl: (month, year) => `${process.env.GATSBY_API_URL}/api/v1/payment/total/month/${month}/year/${year}`,
+        getUrl: (month, year) => `${process.env.GATSBY_API_URL}/api/v1/payment/total/month/${month}/year/${year}?${getTimezoneQuery()}`,
         format: (val) => `Rp. ${val.toLocaleString('en-US')}`
     }
 }
 
 const addDays = (date, total) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + total)
+// The day as a whole number, like in haid.js
+const getDay = (date) => getLocalDay(date.toISOString())
 const getMonthKey = (date) => `${date.getMonth() + 1}_${date.getFullYear()}`
 const getDateLabel = (date) => date.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })
 
-export default function GetWeeklyOverview() {
+// meals : { status, totals, first_day }, the calories of each local day. Older weeks, and the spending, come from the API
+export default function GetWeeklyOverview({meals}) {
     //Initial variable
     const [error, setError] = useState(null)
     const [months, setMonths] = useState({})
@@ -42,12 +46,13 @@ export default function GetWeeklyOverview() {
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
     const start = addDays(today, weekOffset * 7 - today.getDay())
     // The API answers per month, and two weeks can touch up to three of them
-    const needed = [...new Set([-7, -1, 0, 6].map(dt => getMonthKey(addDays(start, dt))))].join(',')
+    const is_loaded = type === 'calorie' && meals.status !== 'error' && getDay(addDays(start, -7)) >= meals.first_day
+    const needed = is_loaded ? '' : [...new Set([-7, -1, 0, 6].map(dt => getMonthKey(addDays(start, dt))))].join(',')
 
     useEffect(() => {
         let is_active = true
 
-        needed.split(',').forEach(key => {
+        needed.split(',').filter(Boolean).forEach(key => {
             const [month, year] = key.split('_')
 
             fetch(types[type].getUrl(month, year), {
@@ -70,8 +75,9 @@ export default function GetWeeklyOverview() {
         }
     }, [type, needed, token])
 
-    const isReady = needed.split(',').every(key => `${type}_${key}` in months)
+    const isReady = is_loaded ? meals.status === 'ready' : needed.split(',').every(key => `${type}_${key}` in months)
     const getTotal = (date) => {
+        if(is_loaded) return meals.totals[getDay(date)] ?? 0
         const found = (months[`${type}_${getMonthKey(date)}`] ?? []).find(dt => parseInt(dt.context) === date.getDate())
         return found ? parseInt(found.total) : 0
     }

@@ -32,13 +32,13 @@ const defaultGuide = [
         "Press **Create account**. A red text below a field tells you what to fix.",
         "Already have an account? Press **Sign in** below the form."
     ]),
-    web('/dashboard', 'exact', 'default', "Here's your day at a glance: what you ate, what you spent, and what's planned next.", [
-        "Press **Add consume** when you eat or drink something.",
-        "Look at **Today Calories** to see how close you are to your target. Press it to open your history.",
+    web('/dashboard', 'exact', 'default', "Here's your day at a glance: what you ate, what needs your attention, and what comes next.", [
+        "Press **Add consume** when you eat or drink something. It shows up in **Today's meals**, with a warning when it doesn't fit your body info.",
+        "Look at **Today Calories** to see how close you are to your target. **Days in a row** counts how long you kept your diary.",
+        "Read **What matters now** first. It is the most important thing SmartDoc found in your data.",
         "Switch the week chart between **Calories** and **Spending**, and tap a day to compare it with the week before. The arrows show older weeks.",
-        "Pick a day in **Meal schedule** to see its plan, or press **Edit** to change it.",
-        "Look at **Today's workout** to see what you planned to do, or press **Weekly plan** to change it.",
-        "Press the budget card to see your monthly budgets."
+        "**What you eat most** counts the ingredients in your meals of the last 30 days.",
+        "Plan ahead with **Meal schedule**, **Today's workout**, and **Reminders**. Press the budget card to see your monthly budgets."
     ]),
     web('/history', 'exact', 'default', "Everything you ate and drank is here, sorted by day.", [
         "Press a meal to see all of its details.",

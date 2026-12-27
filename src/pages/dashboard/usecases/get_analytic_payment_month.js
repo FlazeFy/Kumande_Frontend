@@ -3,6 +3,7 @@ import React from 'react'
 import { useState, useEffect } from "react"
 import { getCleanTitleFromCtx, getSingleData, numberToPrice } from '../../../modules/helpers/converter'
 import { getTodayDate } from '../../../modules/helpers/generator'
+import { getTimezoneQuery } from '../../../modules/helpers/date'
 import Swal from 'sweetalert2'
 import { getLocal } from '../../../modules/storages/local'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -20,7 +21,7 @@ export default function GetAnalyticPaymentMonth({ctx}) {
     const yr =  getTodayDate('year')
 
     useEffect(() => {
-        fetch(`${process.env.GATSBY_API_URL}/api/v1/analytic/payment/month/`+mon+'/year/'+yr, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/analytic/payment/month/`+mon+'/year/'+yr+`?${getTimezoneQuery()}`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }

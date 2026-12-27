@@ -6,6 +6,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faMoneyBill } from '@fortawesome/free-solid-svg-icons'
 import ComponentHalfGauge from '../../../molecules/half_gauge'
 import { getCleanTitleFromCtx, getListData, numberToPrice } from '../../../modules/helpers/converter'
+import { getTimezoneQuery } from '../../../modules/helpers/date'
 import ComponentAlertBox from '../../../molecules/alert_box'
 import ComponentLoading from '../../../atoms/loading'
 
@@ -20,7 +21,7 @@ export default function GetCurrentMonthBudget({ctx}) {
         const now = new Date()
         const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Des']
 
-        fetch(`${process.env.GATSBY_API_URL}/api/v1/budget/dashboard`, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/budget/dashboard?${getTimezoneQuery()}`, {
             method: 'POST',
             headers: {
                 Authorization: `Bearer ${token}`,

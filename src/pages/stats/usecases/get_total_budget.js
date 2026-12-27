@@ -3,6 +3,7 @@ import { useState, useEffect } from "react"
 import { getCleanTitleFromCtx } from '../../../modules/helpers/converter'
 import { getTodayDate } from '../../../modules/helpers/generator'
 import { getLocal, storeLocal } from '../../../modules/storages/local'
+import { getTimezoneQuery } from '../../../modules/helpers/date'
 import ComponentAlertBox from '../../../molecules/alert_box'
 import ComponentLineChart from '../../../molecules/line_chart'
 import ComponentLoading from '../../../atoms/loading'
@@ -21,7 +22,7 @@ export default function GetTotalBudget({ctx, filter_name}) {
             sessionStorage.setItem(`Line_limit_${filter_name}`, 5);
         }
 
-        fetch(`${process.env.GATSBY_API_URL}/api/v1/budget/by/`+yr, {
+        fetch(`${process.env.GATSBY_API_URL}/api/v1/budget/by/`+yr+`?${getTimezoneQuery()}`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }

@@ -316,6 +316,3 @@
     color: var(--blackColor);
     overflow-wrap: anywhere;
 }
-#today-workout .btn-light {
-    background: var(--primaryMistBG) !important;
-}

@@ -16,6 +16,7 @@ npm run test:ingredient   # unit tests of the main ingredient list and its match
 npm run test:body         # unit tests of the body metrics, the check against an ingredient, and the relation with the haid
 npm run test:smartdoc     # unit tests of SmartDoc: food behind a number, weekly plan, symptom patterns, the briefing, test again, the report, and the facts for the AI
 npm run test:register     # unit tests of the form of a new account
+npm run test:dashboard    # unit tests of the dashboard: the day of the user, days in a row, most eaten, and reminders
 npm run test:workout      # unit tests of the workouts: reading notes, calories, the week, the plan, and the forms
 npx styleguidist server   # component docs for src/atoms (examples in the sibling .md files)
 ```
@@ -130,6 +131,15 @@ The only part that sends health data to an outside company (Google, for Gemini, 
 - **Chat** (`ask_chat.js`): `POST /smartdoc/ask` saves the question, the answer, and the text of the findings behind it, encrypted. `GET /smartdoc/chat` gives them back, and the page groups them by the day of the user. Stopping the consent deletes the chat. Don't put it in localStorage, Firestore, or logs.
 - The levels of food are not saved. Under an old answer they are the ones of today, and the text says so.
 - The API adds the questions before a new one, and only when every part they used is still shared.
+
+## Dashboard
+
+`src/pages/dashboard/usecases/get_dashboard.js` loads `useSmartDoc` once and gives it to the cards, so a finding or check is the same as on the SmartDoc page. The logic of the cards is in `src/modules/dashboard/summary.js`.
+
+- **The day of the user:** the API stores UTC. Count a day from the meals of `/consume/range` with `getLocalDay`, or send `getTimezoneQuery()` with every request that counts by day, month, or year. Without it an early breakfast in Indonesia belongs to the day before.
+- Today's meals and the most eaten ingredients only show a warning or prohibited level. A card that failed to load says so, and never looks like an empty or healthy one.
+- `price` of a meal and `next_at` of a reminder are `undefined` with an older API, and `null` when there is none.
+- On a phone the three columns are one list, and `is-first`, `is-second`, and `is-third` come first.
 
 ## Workout
 

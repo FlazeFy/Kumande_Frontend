@@ -14,6 +14,10 @@ export const getMeals = (rows, index) => rows
         id: dt.id,
         slug: dt.slug_name,
         name: dt.consume_name,
+        type: dt.consume_type,
+        calorie: Number(dt.calorie) || 0,
+        // Undefined when the API doesn't send it, and null for a meal without a payment
+        price: dt.price === undefined || dt.price === null ? dt.price : Number(dt.price),
         time: parseUTCDatetime(dt.consume_at).getTime(),
         day: getLocalDay(dt.consume_at),
         ingredients: getMealIngredients(index, dt.main_ing, dt.consume_name)

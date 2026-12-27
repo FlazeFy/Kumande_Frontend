@@ -4,6 +4,7 @@ import { getLocal } from '../../../../modules/storages/local';
 import ComponentPageLayout from '../../../../organisms/page_layout';
 import Swal from 'sweetalert2';
 import { getTodayDate } from '../../../../modules/helpers/generator';
+import { getTimezoneQuery } from '../../../../modules/helpers/date';
 import ComponentAlertBox from '../../../../molecules/alert_box';
 import ComponentTextMessageImageNoData from '../../../../molecules/text_message_image_no_data';
 import { getListData, numberToPrice } from '../../../../modules/helpers/converter';
@@ -81,7 +82,7 @@ export default function DocumentPage({ params }){
   const month_year = (params.month_year ?? '').split('_')
 
   const fetchConsume = () => {
-    fetch(`${process.env.GATSBY_API_URL}/api/v1/payment/detail/month/${month_year[0]}/year/${month_year[1]}?all=true`, {
+    fetch(`${process.env.GATSBY_API_URL}/api/v1/payment/detail/month/${month_year[0]}/year/${month_year[1]}?all=true&${getTimezoneQuery()}`, {
       headers: {
           Authorization: `Bearer ${token}`
       }
