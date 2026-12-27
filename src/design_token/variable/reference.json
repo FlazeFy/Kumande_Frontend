@@ -109,6 +109,12 @@
 {"title":"Guidelines for the management of iron deficiency anaemia in adults","publisher":"British Society of Gastroenterology","use":"Hemoglobin","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC8515119/"},
 {"title":"Elevated LFTs: To Repeat or Not to Repeat?","publisher":"American Family Physician","use":"SGPT","url":"https://www.aafp.org/pubs/afp/afp-community-blog/entry/elevated-lfts-to-repeat-or-not-to-repeat.html"}
 ]},
+{"key":"workout","name":"Workouts","text":"How many minutes to move in a week, and how the calories you burn are counted.","url":"/workout/overview","button":"Workout","note":"The calories are an estimate: the number of the activity, times your weight, times the hours. Studies show that the treadmill formula often gives too much. Kumande chose which number belongs to easy, medium, and hard, and counts a speed above 7 km/h as running. A machine or weight without its own number uses the one of general weight training.","sources":[
+{"title":"Physical activity","publisher":"WHO","use":"The goal of 150 active minutes and 2 days with weights","url":"https://www.who.int/initiatives/behealthy/physical-activity"},
+{"title":"World Health Organization 2020 guidelines on physical activity and sedentary behaviour","publisher":"British Journal of Sports Medicine","use":"From when a minute is active, and why hard minutes count twice","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/"},
+{"title":"Compendium of Physical Activities","publisher":"Compendium of Physical Activities","use":"How much energy each activity takes","url":"https://pacompendium.com/"},
+{"title":"Validation of FRIEND and ACSM Equations for Cardiorespiratory Fitness: Comparison to Direct Measurement in CAD Patients","publisher":"Journal of Clinical Medicine","use":"The formula for the speed and incline of a treadmill","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC7356312/"}
+]},
 {"key":"ai","name":"Ask SmartDoc and your data","text":"What happens with the text that is sent to the AI of Google, after you agree.","url":"/medstory/smartdoc","button":"SmartDoc","note":null,"sources":[
 {"title":"Gemini API Additional Terms of Service","publisher":"Google","use":"How Google may use what is sent","url":"https://aistudio.google.com/docs/terms"},
 {"title":"Abuse monitoring","publisher":"Google","use":"How long it is kept to find abuse","url":"https://aistudio.google.com/docs/usage-policies"},

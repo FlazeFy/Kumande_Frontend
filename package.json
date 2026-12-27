@@ -19,6 +19,7 @@
     "test:body": "node --no-warnings --test src/modules/body/body.test.js",
     "test:smartdoc": "node --no-warnings --test src/modules/smartdoc/smartdoc.test.js",
     "test:register": "node --no-warnings --test src/modules/helpers/register.test.js",
+    "test:workout": "node --no-warnings --test src/modules/workout/workout.test.js",
     "guide": "node --no-warnings scripts/build_assistant_guide.mjs"
   },
   "dependencies": {

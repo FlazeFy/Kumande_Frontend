@@ -1,0 +1,321 @@
+/* Overview, the week next to the idea and the goal */
+.workout-grid, .workout-main, .workout-side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--gap);
+}
+.workout-grid .card-box {
+    height: auto;
+}
+.workout-side h3, .workout-month h3, .workout-day h3 {
+    margin: 0;
+    font-size: var(--textLG);
+    font-weight: 600;
+    color: var(--blackColor);
+}
+/* The idea first on a phone, it is what the page is opened for */
+@media (max-width: 1199.98px) {
+    .workout-side {
+        order: -1;
+    }
+}
+@media (min-width: 768px) and (max-width: 1199.98px) {
+    .workout-side {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .workout-side > :only-child {
+        grid-column: 1 / -1;
+    }
+}
+@media (min-width: 1200px) {
+    .workout-grid {
+        grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 440px);
+    }
+}
+.week-stat.is-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.week-card .card-caption a, .week-card .btn-link {
+    color: inherit;
+    text-decoration: underline;
+}
+.workout-goal {
+    margin-top: 18px;
+}
+.workout-goal p {
+    margin: 0;
+}
+.workout-goal b {
+    color: var(--blackColor);
+    font-size: 20px;
+    font-weight: 600;
+}
+.workout-goal .segment-bar {
+    margin: 8px 0;
+}
+.workout-tips {
+    margin: 10px 0 0;
+    padding-left: 18px;
+}
+
+.workout-card, .workout-plan-text {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+}
+
+/* One exercise on each line, its numbers after the name */
+.exercise-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.exercise-list > * {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 12px;
+    overflow-wrap: anywhere;
+}
+.exercise-list b, .haid-history .exercise-list b {
+    font-size: var(--textMD);
+    font-weight: 500;
+    color: var(--blackColor);
+}
+.workout-total {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    color: var(--blackColor);
+    font-weight: 600;
+}
+.workout-month + .workout-month {
+    margin-top: 24px;
+}
+.workout-month .symptom-list {
+    margin-top: 10px;
+}
+
+/* Weekly plan */
+.workout-week {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.smart-notice + .workout-week {
+    margin-top: 16px;
+}
+.workout-week > li {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 24px;
+    background: var(--surfaceAltBG);
+}
+.workout-week > li.is-today {
+    box-shadow: inset 0 0 0 1.5px var(--primaryColor);
+}
+.workout-day {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.workout-day small {
+    font-size: var(--textSM);
+    font-weight: 400;
+    color: var(--darkColor);
+}
+.workout-day .topbar-round, .exercise-name .topbar-round {
+    flex-shrink: 0;
+    background: var(--primaryMistBG);
+}
+.workout-day .topbar-round:hover, .exercise-name .topbar-round:hover {
+    background: var(--primarySoftBG);
+}
+.workout-plan {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 18px;
+    background: var(--whiteColor);
+}
+.workout-side .workout-plan {
+    margin-top: 10px;
+    background: var(--surfaceAltBG);
+}
+.workout-plan-text {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--darkColor);
+    font-size: var(--textMD);
+    text-align: left;
+}
+.workout-plan-text:hover b {
+    text-decoration: underline;
+}
+.workout-plan .haid-history-head b {
+    font-size: var(--textXMD);
+    font-weight: 600;
+    color: var(--blackColor);
+    overflow-wrap: anywhere;
+}
+.workout-plan .btn-light, .workout-notes-action .btn-light {
+    background: var(--primaryMistBG) !important;
+}
+.workout-plan .btn-light:hover, .workout-notes-action .btn-light:hover {
+    background: var(--primarySoftBG) !important;
+}
+
+/* Form. The date field has a width of its own */
+#manageWorkout .haid-form, #managePlan .haid-form {
+    grid-template-columns: minmax(0, 1fr);
+}
+.workout-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 14px;
+}
+.workout-exercises {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    min-width: 0;
+}
+.workout-exercises legend {
+    margin: 0 0 8px;
+    font-size: var(--textLG);
+    font-weight: 600;
+    color: var(--blackColor);
+}
+.exercise-box, .workout-notes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 12px;
+    border-radius: 20px;
+    background: var(--surfaceAltBG);
+}
+.exercise-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.exercise-name > .ingredient-input {
+    flex: 1;
+    min-width: 0;
+}
+.exercise-kind {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+.exercise-kind .form-text {
+    margin: 0;
+}
+.exercise-kind .tag-picker button {
+    background: var(--whiteColor);
+}
+.exercise-kind .tag-picker button[aria-pressed="true"] {
+    background: var(--primarySoftBG);
+}
+.exercise-numbers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+    gap: 10px;
+}
+.exercise-numbers label > span, .workout-notes-label {
+    display: block;
+    margin: 0 0 4px 4px;
+    color: var(--blackColor);
+    font-size: var(--textSM);
+    white-space: nowrap;
+}
+.exercise-numbers small {
+    color: var(--darkColor);
+    font-size: var(--textXSM);
+}
+.exercise-numbers .form-control {
+    min-height: 46px;
+}
+/* The fields have the color of the box they are in */
+.exercise-box .form-control, .workout-notes .form-control {
+    background: var(--whiteColor);
+}
+.workout-notes pre {
+    margin: 6px 0 0;
+    padding: 12px;
+    overflow-x: auto;
+    border-radius: 14px;
+    background: var(--whiteColor);
+    color: var(--darkColor);
+    font-size: var(--textSM);
+    white-space: pre-wrap;
+}
+.workout-notes .exercise-list {
+    margin-top: 8px;
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--whiteColor);
+    font-size: var(--textMD);
+}
+.workout-notes .smart-notice {
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+}
+.workout-notes-action {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.workout-estimate {
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: var(--primaryMistBG);
+    color: var(--blackColor);
+}
+.workout-estimate a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+/* Dashboard */
+.today-workout {
+    display: grid;
+    gap: var(--spaceXSM);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.today-workout li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 18px;
+    background: var(--surfaceAltBG);
+}
+.today-workout b {
+    font-weight: 600;
+    color: var(--blackColor);
+    overflow-wrap: anywhere;
+}
+#today-workout .btn-light {
+    background: var(--primaryMistBG) !important;
+}

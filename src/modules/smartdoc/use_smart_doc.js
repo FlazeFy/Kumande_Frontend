@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 
 import numberFoodRuleTokens from "../../design_token/variable/number_food_rule.json"
 import retestRuleTokens from "../../design_token/variable/retest_rule.json"
@@ -8,7 +8,7 @@ import { fetchData, fetchRows } from "../body/fetch_data"
 import { getCycleAlerts, getPhaseFoods, getReadingNotes } from "../body/haid_relation"
 import useBodyCheck from "../body/use_body_check"
 import { getToday, toDay } from "../helpers/haid"
-import { getLocal } from "../storages/local"
+import useRows from "../helpers/use_rows"
 import { getBriefing } from "./briefing"
 import { getFoodLinks } from "./food_link"
 import { countIngredients, getMeals } from "./meals"
@@ -26,22 +26,6 @@ const getRange = () => {
     return { first_day: toDay(getToday()) - history_days + 1, query: `?from=${toISO(now - history_days * day_length)}&to=${toISO(now + day_length)}` }
 }
 const getTests = (token) => fetchData('/user/my_body_history', token).then(result => result?.body_info ?? [])
-
-// { status : loading, error, or ready, rows, refresh() }. One list that fails doesn't stop the others
-const useRows = (load) => {
-    const token = getLocal("token_key")
-    const [data, setData] = useState({ status: 'loading', rows: [] })
-
-    const refresh = useCallback(() => load(token)
-        .then(rows => setData({ status: 'ready', rows }))
-        .catch(() => setData({ status: 'error', rows: [] })), [load, token])
-
-    useEffect(() => {
-        refresh()
-    }, [refresh])
-
-    return useMemo(() => ({ ...data, refresh }), [data, refresh])
-}
 
 /**
  * Everything of SmartDoc. The API only stores the data, all the findings are made here and never saved

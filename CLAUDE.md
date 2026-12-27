@@ -16,6 +16,7 @@ npm run test:ingredient   # unit tests of the main ingredient list and its match
 npm run test:body         # unit tests of the body metrics, the check against an ingredient, and the relation with the haid
 npm run test:smartdoc     # unit tests of SmartDoc: food behind a number, weekly plan, symptom patterns, the briefing, test again, the report, and the facts for the AI
 npm run test:register     # unit tests of the form of a new account
+npm run test:workout      # unit tests of the workouts: reading notes, calories, the week, the plan, and the forms
 npx styleguidist server   # component docs for src/atoms (examples in the sibling .md files)
 ```
 
@@ -129,6 +130,18 @@ The only part that sends health data to an outside company (Google, for Gemini, 
 - **Chat** (`ask_chat.js`): `POST /smartdoc/ask` saves the question, the answer, and the text of the findings behind it, encrypted. `GET /smartdoc/chat` gives them back, and the page groups them by the day of the user. Stopping the consent deletes the chat. Don't put it in localStorage, Firestore, or logs.
 - The levels of food are not saved. Under an old answer they are the ones of today, and the text says so.
 - The API adds the questions before a new one, and only when every part they used is still shared.
+
+## Workout
+
+`/workout/overview`, `/workout/log`, and `/workout/plan`, with `useWorkout` (`src/modules/workout/use_workout.js`) for the data. The API only stores what the user did and planned, so never save a total, a level, or "done".
+
+- **Exercises:** `src/design_token/variable/exercise.json`, one row per line. `fields` are the numbers the form asks for, and `met` is the energy for easy, medium, and hard, from the Compendium. A name or alias belongs to one exercise only. Never rename a key, because it is saved. What the user typed stays the name, and an exercise that is not in the list has no key.
+- **Notes** (`parse_note.js`): one exercise on each line, with the date above it, the day first. `4,5` is a decimal and `36, 25 kg` a list. The user sees what was read before it is used, and a line that can't be read is shown, never guessed.
+- `reps` are always the ones of all sets together, so 3x12 is saved as 36 with 3 sets.
+- **Calories** (`calorie.js`): MET x kg x hours, and a formula for a treadmill. Without a weight or a time there is no number. An exercise without its own minutes gets a part of the time that is left of `duration`. Always write "about", and never add it to the calories the user may eat.
+- **Plan** (`getPlanWeek`): a plan is done when a workout of the same week (Sunday to Saturday) has its `workout_plan_id`.
+- **Idea for today** (`idea.js`): the plan, then the `move` tips of the haid phase, then what is missing for the goal of the WHO.
+- Workouts are personal health data. They don't go to Firestore, localStorage, logs, messages, or Ask SmartDoc.
 
 ## References
 

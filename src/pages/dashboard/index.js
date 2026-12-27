@@ -11,6 +11,7 @@ import GetBodySummary from "./usecases/get_body_summary"
 import GetCurrentMonthBudget from "./usecases/get_current_month_budget"
 import GetFullfilCalorie from "./usecases/get_fullfil_calorie"
 import GetMealSchedule from "./usecases/get_meal_schedule"
+import GetTodayWorkout from "./usecases/get_today_workout"
 import GetWeeklyOverview from "./usecases/get_weekly_overview"
 
 const DashboardPage = () => {
@@ -34,6 +35,7 @@ const DashboardPage = () => {
         </div>
         <div className="dash-right">
           <GetMealSchedule/>
+          <GetTodayWorkout/>
           <GetCurrentMonthBudget ctx="current_month_budget"/>
         </div>
       </div>

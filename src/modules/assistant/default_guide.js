@@ -35,9 +35,9 @@ const defaultGuide = [
     web('/dashboard', 'exact', 'default', "Here's your day at a glance: what you ate, what you spent, and what's planned next.", [
         "Press **Add consume** when you eat or drink something.",
         "Look at **Today Calories** to see how close you are to your target. Press it to open your history.",
-        "Switch the week chart between **Calories** and **Spending**, and use the arrows to see older weeks.",
-        "Tap a day in that chart to compare it with the week before.",
+        "Switch the week chart between **Calories** and **Spending**, and tap a day to compare it with the week before. The arrows show older weeks.",
         "Pick a day in **Meal schedule** to see its plan, or press **Edit** to change it.",
+        "Look at **Today's workout** to see what you planned to do, or press **Weekly plan** to change it.",
         "Press the budget card to see your monthly budgets."
     ]),
     web('/history', 'exact', 'default', "Everything you ate and drank is here, sorted by day.", [
@@ -134,6 +134,26 @@ const defaultGuide = [
         "Change your data under **My Data**, then press **Save Changes**.",
         "Press **Multi Login** to get a QR code. Send it to @KumandeBot on Telegram to connect your account. Don't share it with anybody else.",
         "Look at **Consume Total**, **Spending Info**, and **Body Info** for a short summary. The link on each card opens the full page."
+    ]),
+    web('/workout/overview', 'exact', 'default', "This is your week of moving at a glance, with an idea for today.", [
+        "Read **Idea for today**. It shows your plan of today, or a tip that fits the phase of your haid.",
+        "Press **Log a workout** when you did something. Every bit counts.",
+        "Tap a day in the chart to compare the calories you burned with the ones you ate. Use the arrows to see older weeks.",
+        "**Goal of this week** counts your active minutes and your days with weights.",
+        "The calories you burn need your weight. Add it in **MedStory**, under **My Body**. They are an estimate."
+    ]),
+    web('/workout/log', 'exact', 'default', "Everything you did is here, with the weights, reps, and minutes.", [
+        "Press **Log a workout**, then type an exercise, like \"treadmill\" or \"pull down\". The numbers it needs show up below it.",
+        "Do you write in the notes of your phone? Press **Paste notes**. Each line is one exercise, like \"Pull down: 60 kg, 36\". Check what I read, then press **Use**.",
+        "**Total reps** are the ones of all your sets together. In your notes, 3x12 becomes 36.",
+        "Fill in **Total minutes** to count the calories of your weights too.",
+        "Tap a workout to change or delete it."
+    ]),
+    web('/workout/plan', 'exact', 'default', "Plan what you want to do on each day. The same plan comes back every week.", [
+        "Press **Plan a workout**, or the plus next to a day. Pick the day and add your exercises.",
+        "Done? Press **Mark as done**. The form opens with the plan in it, so you can change what went differently, then press **Save**.",
+        "Did it on another day? It still counts for this week.",
+        "Tap a plan to change or delete it. The workouts you already did stay in your log."
     ]),
     web('/medstory/mybody', 'exact', 'default', "Your latest body data, and how your meals relate to it. It's only a guide, so bring your results to a doctor.", [
         "Read the label on each card to see if a number is low, normal, or high. With a haid saved, it also shows your phase on that day.",

@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react"
 
 //Font awesome classicon
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faBars, faBell, faBookOpen, faBriefcaseMedical, faCalendar, faChartSimple, faChevronDown, faClockRotateLeft, faGear, faHashtag, faList, faMap, faMoneyBill, faRightFromBracket, faTableColumns, faUser, faXmark } from "@fortawesome/free-solid-svg-icons"
+import { faBars, faBell, faBookOpen, faBriefcaseMedical, faCalendar, faChartSimple, faChevronDown, faClockRotateLeft, faDumbbell, faGear, faHashtag, faList, faMap, faMoneyBill, faRightFromBracket, faTableColumns, faUser, faXmark } from "@fortawesome/free-solid-svg-icons"
 
 // Atoms
 import ComponentButton from "../atoms/button"
@@ -18,14 +18,15 @@ import ComponentSignOut from "./sign_out"
 const main_menu = [
     { url: 'dashboard', icon: faTableColumns, button_name: 'Dashboard' },
     { url: 'history', icon: faClockRotateLeft, button_name: 'History' },
-    { url: 'list', icon: faList, button_name: 'Lists' },
     { url: 'budget', icon: faMoneyBill, button_name: 'Budget' },
     { url: 'schedule', icon: faCalendar, button_name: 'Schedule' },
-    { url: 'medstory/mybody', icon: faBriefcaseMedical, button_name: 'MedStory' }
+    { url: 'medstory/mybody', icon: faBriefcaseMedical, button_name: 'MedStory' },
+    { url: 'workout/overview', icon: faDumbbell, button_name: 'Workout' }
 ]
 
 const more_menu = [
     { label_menu: 'Insight' },
+    { url: 'list', icon: faList, button_name: 'Lists' },
     { url: 'stats', icon: faChartSimple, button_name: 'Statistics' },
     { url: 'tag', icon: faHashtag, button_name: 'Tags' },
     { label_menu: 'PinMarker' },

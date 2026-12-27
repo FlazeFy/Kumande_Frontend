@@ -32,6 +32,7 @@ import "./src/design_token/styles/login.css"
 import "./src/design_token/styles/landing.css"
 import "./src/design_token/styles/haid.css"
 import "./src/design_token/styles/smartdoc.css"
+import "./src/design_token/styles/workout.css"
 import "./src/design_token/styles/report.css"
 import "./src/design_token/styles/assistant.css"
 
