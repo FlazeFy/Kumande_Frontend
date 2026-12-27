@@ -123,6 +123,13 @@ const defaultGuide = [
         "Turn on **Dark mode** for light text on a dark background. It changes right away.",
         "Your choice is only for this device, and it stays after you sign out."
     ]),
+    web('/reference', 'exact', 'default', "Here you can see where the health information in Kumande comes from.", [
+        "Press a topic, like **Body numbers** or **Symptoms**, to see all its sources.",
+        "Search for a word, like \"potassium\", or for who wrote it, like \"WHO\".",
+        "Press a source to read it. It opens in a new tab.",
+        "**Used for** says which part of Kumande the source is behind.",
+        "The sources are general. For your own health, ask a doctor."
+    ]),
     web('/profile', 'exact', 'default', "This is you! Your account, and a short summary of your food and health data.", [
         "Change your data under **My Data**, then press **Save Changes**.",
         "Press **Multi Login** to get a QR code. Send it to @KumandeBot on Telegram to connect your account. Don't share it with anybody else.",

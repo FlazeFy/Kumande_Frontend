@@ -692,6 +692,70 @@
 }
 
 /* Settings */
+.reference-page {
+    display: grid;
+    gap: var(--spaceLG);
+}
+.reference-page > .card-box {
+    height: auto;
+    min-width: 0;
+}
+.reference-page .form-floating {
+    max-width: 480px;
+    margin: 14px 0;
+}
+.reference-page [role="status"]:empty {
+    display: none;
+}
+.reference-page [role="status"] {
+    margin: 12px 0 0;
+}
+.reference-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.reference-list a {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    height: 100%;
+    padding: 12px 16px;
+    border-radius: 18px;
+    background: var(--surfaceAltBG);
+    color: var(--blackColor);
+    font-size: var(--textMD);
+    text-decoration: none;
+}
+.reference-list a:hover, .reference-list a:focus-visible {
+    background: var(--primaryMistBG);
+}
+.reference-list a > span:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.reference-list b {
+    display: block;
+    font-weight: 600;
+}
+.reference-list small, .reference-use {
+    display: block;
+    color: var(--darkColor);
+    font-size: var(--textSM);
+}
+.reference-list svg {
+    flex-shrink: 0;
+    margin-top: 4px;
+    color: var(--darkColor);
+}
+@media (max-width: 767.98px) {
+    .reference-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
 .setting-card {
     max-width: 640px;
     height: auto;

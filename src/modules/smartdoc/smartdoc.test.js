@@ -82,6 +82,17 @@ test('every symptom is complete', () => {
     assert.deepEqual(tokens.filter(dt => dt.urgent).map(dt => dt.key).sort(), ['blood_stool', 'breathing', 'chest_pain', 'fainting', 'swelling'])
 })
 
+test('every source on the References page is complete', () => {
+    const topics = read('reference')
+    const sources = topics.flatMap(dt => dt.sources)
+    for(const { url, title, publisher, use } of sources){
+        assert.match(url, /^https:\/\/[^\s]+$/)
+        assert.ok([title, publisher, use].every(text => text && text === text.trim()), url)
+    }
+    assert.equal(new Set(sources.map(dt => dt.url)).size, sources.length)
+    assert.equal(new Set(topics.map(dt => dt.key)).size, topics.length)
+})
+
 test('symptoms are searched, grouped by type, and sorted by name', () => {
     const find = (text) => searchSymptoms(tokens, text)
     const names = (text) => find(text).flatMap(dt => dt.items.map(item => item.row.name))

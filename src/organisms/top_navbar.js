@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react"
 
 //Font awesome classicon
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faBars, faBell, faBriefcaseMedical, faCalendar, faChartSimple, faChevronDown, faClockRotateLeft, faGear, faHashtag, faList, faMap, faMoneyBill, faRightFromBracket, faTableColumns, faUser, faXmark } from "@fortawesome/free-solid-svg-icons"
+import { faBars, faBell, faBookOpen, faBriefcaseMedical, faCalendar, faChartSimple, faChevronDown, faClockRotateLeft, faGear, faHashtag, faList, faMap, faMoneyBill, faRightFromBracket, faTableColumns, faUser, faXmark } from "@fortawesome/free-solid-svg-icons"
 
 // Atoms
 import ComponentButton from "../atoms/button"
@@ -31,7 +31,8 @@ const more_menu = [
     { label_menu: 'PinMarker' },
     { url: 'maps', icon: faMap, button_name: 'Maps' },
     { label_menu: 'App' },
-    { url: 'setting', icon: faGear, button_name: 'Settings' }
+    { url: 'setting', icon: faGear, button_name: 'Settings' },
+    { url: 'reference', icon: faBookOpen, button_name: 'References' }
 ]
 
 export default function ComponentTopNavbar({active}) {

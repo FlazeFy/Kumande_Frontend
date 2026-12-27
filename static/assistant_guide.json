@@ -254,6 +254,20 @@
   },
   {
     "platform": "web",
+    "path": "/reference",
+    "match_type": "exact",
+    "role": "default",
+    "intro": "Here you can see where the health information in Kumande comes from.",
+    "tips": [
+      "Press a topic, like **Body numbers** or **Symptoms**, to see all its sources.",
+      "Search for a word, like \"potassium\", or for who wrote it, like \"WHO\".",
+      "Press a source to read it. It opens in a new tab.",
+      "**Used for** says which part of Kumande the source is behind.",
+      "The sources are general. For your own health, ask a doctor."
+    ]
+  },
+  {
+    "platform": "web",
     "path": "/profile",
     "match_type": "exact",
     "role": "default",

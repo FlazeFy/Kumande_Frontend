@@ -130,6 +130,14 @@ The only part that sends health data to an outside company (Google, for Gemini, 
 - The levels of food are not saved. Under an old answer they are the ones of today, and the text says so.
 - The API adds the questions before a new one, and only when every part they used is still shared.
 
+## References
+
+`/reference`, below Settings in the More menu, lists the sources of the health information, one row per line in `src/design_token/variable/reference.json`.
+
+- A new or changed limit, rule, symptom, or retest date also needs its source there. Open the page first, copy its real title, and say in `use` which part of the app it is behind. Never write a link from memory.
+- Each link is in the list once. When a rule and its source don't agree completely, like a lower limit for blood pressure, say so in the `note` of the topic.
+- What has no source (the traits of an ingredient, the calories, the patterns of SmartDoc) is named at the bottom of the page.
+
 ## Create account
 
 `/register` sends `POST /api/v1/user/create` without a token. The answer is the same as the one of login (`role`, `result`, `token`), so the user is signed in right away (`saveLogin` in `auth.js`). Without a token the page asks to sign in.
